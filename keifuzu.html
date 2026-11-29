@@ -313,7 +313,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-11-29-1021';
+const BUILD = '2026-11-29-1024';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -620,8 +620,8 @@ const EMBLEMS = {
 };
 const LEAF_GLYPH = '<path d="M35 8 C20 10 11 19 10 36 C25 35 36 26 37 11 C36.5 9 36 8 35 8 Z"/><path d="M13.5 33.5 C19 25.5 27 17.5 34 12"/>';
 function emblemSVG(name){
-  const inner = EMBLEMS[name] || LEAF_GLYPH;
-  return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  const inner = (EMBLEMS[name] || LEAF_GLYPH).split('currentColor').join('#f9efdb');
+  return '<svg viewBox="0 0 48 48" fill="none" stroke="#f9efdb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
 }
 function nodeHTML(w, pos){
   const h = health(w);
