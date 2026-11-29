@@ -25,7 +25,7 @@
   .msg{display:flex; gap:8px; margin:0 0 14px;}
   .msg .av{overflow:hidden; flex:0 0 34px;}
   .msg .av img{width:100%; height:100%; object-fit:cover; display:block;}
-  .msg .av.dummy{flex:0 0 34px; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; color:#fff; margin-top:2px;}
+  .msg .av{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; color:#fff; margin-top:2px; align-self:flex-start;}
   .msg .bd{flex:1; min-width:0;}
   .msg .hd{font-size:12px; color:var(--sub); margin-bottom:2px;}
   .msg .hd b{font-size:13px;}
@@ -132,7 +132,7 @@
 </div>
 
 <script>
-const BUILD = '2026-11-29-1402';
+const BUILD = '2026-11-29-1404';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
