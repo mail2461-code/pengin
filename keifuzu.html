@@ -306,7 +306,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-11-29-1046';
+const BUILD = '2026-11-29-1115';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -1168,7 +1168,7 @@ function renderDetail(w){
   const sibLabel = sib.key === 'root' ? '根っこの並び' : '兄弟の並び';
   const html =
     '<button class="x" type="button" data-close="1">✕</button>' +
-    '<div style="display:flex; justify-content:center; padding:4px 0 10px"><span style="width:84px; height:84px; border-radius:11px 50% 11px 50%; color:#f9efdb; display:flex; align-items:center; justify-content:center; background:' + healthColor(h) + '; box-shadow:0 2px 8px rgba(96,64,32,.3)"><span style="display:block; width:54px; height:54px">' + emblemSVG(w.name) + '</span></span></div>' +
+    '<div style="display:flex; justify-content:center; padding:4px 0 10px"><span style="position:relative; width:84px; height:84px; border-radius:11px 50% 11px 50%; color:#f9efdb; display:flex; align-items:center; justify-content:center; background:' + healthColor(h) + '; box-shadow:0 2px 8px rgba(96,64,32,.3)"><span style="position:absolute; inset:6px; border:1.2px solid rgba(249,239,219,.8); border-radius:8px 50% 8px 50%; pointer-events:none"></span><span style="display:block; width:54px; height:54px">' + emblemSVG(w.name) + '</span></span></div>' +
     '<h2>' + esc(w.name) + (h < 0.3 ? ' 🍂' : '') + '</h2>' +
     '<div class="meta">' +
       '<div class="row"><span class="k">系</span><span>' + esc(w.family || '—') + '</span></div>' +
