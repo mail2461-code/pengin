@@ -313,7 +313,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-11-29-1024';
+const BUILD = '2026-11-29-1029';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -619,9 +619,9 @@ const EMBLEMS = {
   '無宗教の国': '<path d="M8 17.5 C17 13.8 29 13.8 36.5 16.8"/><line x1="12.5" y1="23" x2="32.5" y2="23"/><line x1="16.5" y1="23" x2="16.5" y2="36.5"/><line x1="28.5" y1="23" x2="28.5" y2="36.5"/><line x1="22.5" y1="16" x2="22.5" y2="26.5"/><line x1="39.5" y1="9" x2="39.5" y2="21"/><path d="M39.5 9.5 H46 V14.5 H39.5 Z"/>'
 };
 const LEAF_GLYPH = '<path d="M35 8 C20 10 11 19 10 36 C25 35 36 26 37 11 C36.5 9 36 8 35 8 Z"/><path d="M13.5 33.5 C19 25.5 27 17.5 34 12"/>';
-function emblemSVG(name){
+function emblemSVG(name, sw){
   const inner = (EMBLEMS[name] || LEAF_GLYPH).split('currentColor').join('#f9efdb');
-  return '<svg viewBox="0 0 48 48" fill="none" stroke="#f9efdb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  return '<svg viewBox="0 0 48 48" fill="none" stroke="#f9efdb" stroke-width="' + (sw || 2.1) + '" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
 }
 function nodeHTML(w, pos){
   const h = health(w);
@@ -637,7 +637,7 @@ function nodeHTML(w, pos){
   const mrg = isMerged(w) ? '<span class="mrg">✨</span>' : '';
   return '<div class="node' + sel + '" data-open="' + w.id + '"' + style + '>' +
     '<span class="leaf" style="background:' + healthColor(h) + '"></span>' + syr + okb + mrg +
-    '<span class="tile" style="background:' + healthColor(h) + '">' + emblemSVG(w.name) + '</span>' +
+    '<span class="tile" style="background:' + healthColor(h) + '">' + emblemSVG(w.name, 3.4) + '</span>' +
     '<div class="n1">' +
     '<span class="nm">' + esc(w.name) + '</span>' + merge + '</div></div>';
 }
