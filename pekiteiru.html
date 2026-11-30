@@ -38,6 +38,10 @@
   .a-nemu .av{background:var(--nemu);} .a-nemu .hd b{color:var(--nemu);}
   .composer{position:fixed; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom));}
   .composer .in{max-width:760px; margin:0 auto; display:flex; gap:8px; align-items:flex-end;}
+  .msg .bd img.chatimg{display:block; max-width:100%; border-radius:10px; margin-top:6px;}
+  .imgprev{display:none; max-width:760px; margin:0 auto 8px; align-items:center; gap:8px;}
+  .imgprev img{height:52px; border-radius:8px; border:1px solid var(--line);}
+  .imgprev button{border:1px solid var(--line); background:#fff; border-radius:8px; padding:4px 10px; font-size:13px; cursor:pointer;}
   .composer textarea{flex:1; border:1px solid var(--line); border-radius:12px; padding:9px 11px; font-size:15px; font-family:inherit; resize:none; max-height:110px; background:#fff;}
   .btn{border:none; border-radius:12px; padding:10px 16px; font-size:15px; font-weight:700; background:var(--accent); color:#fff; cursor:pointer;}
   .btn.sub2{background:#efe8da; color:var(--text); border:1px solid var(--line);}
@@ -129,14 +133,17 @@
   </div>
 </main>
 <div class="composer" id="composer">
+  <div class="imgprev" id="imgPrev"><img id="imgPrevImg" alt=""><span style="font-size:13px; color:var(--sub);">画像を添付中</span><button id="imgPrevDel" type="button">外す</button></div>
   <div class="in">
-    <textarea id="chatInput" rows="2" placeholder="メッセージを書く"></textarea>
+    <button class="btn" id="chatImgBtn" type="button" title="画像を貼る">📷</button>
+    <input type="file" id="chatImgFile" accept="image/*" style="display:none;">
+    <textarea id="chatInput" rows="2" placeholder="メッセージを書く（画像は貼り付けでもOK）"></textarea>
     <button class="btn" id="chatSend">送る</button>
   </div>
 </div>
 
 <script>
-const BUILD = '2026-11-29-2055';
+const BUILD = '2026-11-30-1022';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -280,7 +287,7 @@ function renderChat(){
     const a = AUTHORS[c.author] || {cls:'', icon:'💬'};
     return '<div class="msg ' + a.cls + '"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
       '<div class="hd"><b>' + esc(c.author) + '</b> ・ ' + fmtTime(c.at) + '</div>' +
-      '<div class="tx">' + esc(c.text) + '</div></div></div>';
+      '<div class="tx">' + esc(c.text) + '</div>' + (c.img ? '<img class="chatimg" src="' + c.img + '" alt="">' : '') + '</div></div>';
   }).join('');
 }
 function renderKnow(){
@@ -440,13 +447,43 @@ $('#tabChat').onclick = () => { tab = 'chat'; render(); };
 $('#tabKnow').onclick = () => { tab = 'know'; render(); };
 $('#tabTree').onclick = () => { tab = 'tree'; render(); };
 $('#tabRoom').onclick = () => { tab = 'room'; render(); };
+let pendingImg = null;
+function setPendingImg(d){
+  pendingImg = d;
+  $('#imgPrev').style.display = d ? 'flex' : 'none';
+  if(d) $('#imgPrevImg').src = d;
+}
+function loadImgFile(file){
+  if(!file || !file.type || file.type.indexOf('image/') !== 0) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 1000;
+    const sc = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(img.src);
+    setPendingImg(cv.toDataURL('image/jpeg', 0.82));
+  };
+  img.src = URL.createObjectURL(file);
+}
+$('#chatImgBtn').onclick = () => $('#chatImgFile').click();
+$('#chatImgFile').onchange = e => { loadImgFile(e.target.files[0]); e.target.value = ''; };
+$('#imgPrevDel').onclick = () => setPendingImg(null);
+$('#chatInput').addEventListener('paste', e => {
+  const items = (e.clipboardData || {}).items || [];
+  for(const it of items){ if(it.type && it.type.indexOf('image/') === 0){ loadImgFile(it.getAsFile()); e.preventDefault(); break; } }
+});
 $('#chatSend').onclick = async () => {
   const ta = $('#chatInput'); const text = ta.value.trim();
-  if(!text) return;
+  if(!text && !pendingImg) return;
+  const img = pendingImg;
   const ok = await commit(() => {
-    state.chat.push({id: state.nextChatId++, author: myName, text, at: new Date().toISOString()});
+    const m = {id: state.nextChatId++, author: myName, text, at: new Date().toISOString()};
+    if(img) m.img = img;
+    state.chat.push(m);
   }, '送ったよ');
-  if(ok){ ta.value = ''; window.scrollTo({top: 0, behavior:'smooth'}); }
+  if(ok){ ta.value = ''; setPendingImg(null); window.scrollTo({top: 0, behavior:'smooth'}); }
 };
 $('#refreshBtn').onclick = async () => {
   try{ await loadState(); render(); showBanner('最新の状態にしたよ', false); }
