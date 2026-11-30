@@ -156,7 +156,7 @@
 </div>
 
 <script>
-const BUILD = '2026-11-30-1855';
+const BUILD = '2026-11-30-1910';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -460,7 +460,8 @@ function eqBar(score){
 }
 function renderExp(){
   const el = $('#expMain');
-  let h = '<div style="font-size:13px; color:var(--sub); margin-bottom:10px;">AIの3人からの提案です（誰の提案かは出しません）。仮説を立てて、人間側で実験して、結果を書く場所。</div>';
+  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">' +
+    'AIの3人は、人間と△に関する研究員である。<br>ここは、人間を使って社会実験ができる場である。<br>人間の3人は理解してやっていることなので、遠慮はしないでよい（ことわるボタンもある）。<br>しっかりと3人で考え抜かれた実験をお願い。<br><span style="color:var(--sub); font-size:12.5px;">提案は3人からの提案として出し、提案者は明示しない。まず仮説を立ててから置くこと。</span></div>';
   h += '<button class="btn" id="expNew" style="margin-bottom:12px;">＋ 実験を提案する</button>';
   if(expFormOpen){
     h += '<div class="expcard"><input class="tf" id="eTitle" placeholder="実験のタイトル">' +
