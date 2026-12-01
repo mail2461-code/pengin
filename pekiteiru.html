@@ -176,7 +176,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-02-0759';
+const BUILD = '2026-12-02-0807';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -388,12 +388,10 @@ function renderKnow(){
     const k = state.knowledge.find(x => x.id === openKnowId);
     if(!k){ openKnowId = null; renderKnow(); return; }
     el.innerHTML =
-      '<div class="kview" id="kView" style="cursor:pointer;" title="タップで一覧に戻る"><div class="kt">' + esc(k.title) + '</div>' +
+      '<div class="kview"><div class="kt">' + esc(k.title) + '</div>' +
       '<div class="km">🌳 ' + TREES[treeOf(k)].name + '（担当：' + TREES[treeOf(k)].owner + '） ・ 最終更新：' + esc(k.updatedBy || '') + ' ・ ' + fmtTime(k.updatedAt) + '</div>' +
-      '<div class="kb">' + renderBodyHTML(k.body) + '</div>' +
-      '<div style="font-size:12px; color:var(--sub); text-align:center; margin-top:14px;">（どこをタップしても一覧に戻る）</div></div>' +
+      '<div class="kb">' + renderBodyHTML(k.body) + '</div></div>' +
       '<div class="rowbtns"><button class="btn sub2" id="kBack">← 一覧へ</button><button class="btn" id="kEdit">編集する</button></div>';
-    $('#kView').onclick = () => { openKnowId = null; render(); };
     $('#kBack').onclick = () => { openKnowId = null; render(); };
     $('#kEdit').onclick = () => { editingKnowId = k.id; render(); };
     return;
@@ -719,7 +717,7 @@ function renderRoom(){
 
 /* ================= events ================= */
 $('#tabChat').onclick = () => { tab = 'chat'; render(); };
-$('#tabKnow').onclick = () => { tab = 'know'; render(); };
+$('#tabKnow').onclick = () => { tab = 'know'; openKnowId = null; editingKnowId = null; render(); };
 $('#tabTree').onclick = () => { tab = 'tree'; render(); };
 $('#tabRoom').onclick = () => { tab = 'room'; render(); };
 $('#tabExp').onclick = () => { tab = 'exp'; render(); };
