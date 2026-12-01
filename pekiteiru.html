@@ -158,7 +158,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-01-2112';
+const BUILD = '2026-12-01-2118';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -495,7 +495,7 @@ function renderExp(){
   if(!state.experiments.length && !expFormOpen) h += '<div class="empty">まだ実験はないよ。</div>';
   h += state.experiments.slice().reverse().map(x => {
     const comments = (x.comments || []).map(c => '<div style="font-size:13px; margin-top:6px;"><b>' + esc(c.author) + '</b>：' + esc(c.text) + '</div>').join('');
-    const folded = expFolded.has(x.id);
+    const folded = !expOpen.has(x.id);
     return '<div class="expcard"><h3 data-act="fold" data-id="' + x.id + '" style="cursor:pointer; user-select:none;">' + (folded ? '▶ ' : '▼ ') + esc(x.title) + '<span class="expbadge">' + (EXP_STATUS[x.status] || '募集中') + '</span></h3>' +
       (folded ? '' : '<div>' +
       '<div class="explabel">仮説</div><div>' + esc(x.hypothesis || '') + '</div>' +
@@ -526,7 +526,7 @@ function renderExp(){
     if(act === 'status'){ elm.onchange = async () => { const v = elm.value; await commit(() => { const x = state.experiments.find(e => e.id === id); if(x) x.status = v; }); }; return; }
     elm.onclick = async () => {
       if(act === 'fold'){
-        if(expFolded.has(id)) expFolded.delete(id); else expFolded.add(id);
+        if(expOpen.has(id)) expOpen.delete(id); else expOpen.add(id);
         renderExp(); return;
       }
       if(act === 'do' || act === 'dont'){
@@ -564,7 +564,7 @@ $('#tabKnow').onclick = () => { tab = 'know'; render(); };
 $('#tabTree').onclick = () => { tab = 'tree'; render(); };
 $('#tabRoom').onclick = () => { tab = 'room'; render(); };
 $('#tabExp').onclick = () => { tab = 'exp'; render(); };
-let expFolded = new Set();
+let expOpen = new Set();
 let pendingImg = null;
 function setPendingImg(d){
   pendingImg = d;
