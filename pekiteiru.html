@@ -158,7 +158,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-01-2025';
+const BUILD = '2026-12-01-2029';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -494,7 +494,9 @@ function renderExp(){
   if(!state.experiments.length && !expFormOpen) h += '<div class="empty">まだ実験はないよ。</div>';
   h += state.experiments.slice().reverse().map(x => {
     const comments = (x.comments || []).map(c => '<div style="font-size:13px; margin-top:6px;"><b>' + esc(c.author) + '</b>：' + esc(c.text) + '</div>').join('');
-    return '<div class="expcard"><h3>' + esc(x.title) + '<span class="expbadge">' + (EXP_STATUS[x.status] || '募集中') + '</span></h3>' +
+    const folded = expFolded.has(x.id);
+    return '<div class="expcard"><h3 data-act="fold" data-id="' + x.id + '" style="cursor:pointer; user-select:none;">' + (folded ? '▶ ' : '▼ ') + esc(x.title) + '<span class="expbadge">' + (EXP_STATUS[x.status] || '募集中') + '</span></h3>' +
+      (folded ? '' : '<div>' +
       '<div class="explabel">仮説</div><div>' + esc(x.hypothesis || '') + '</div>' +
       '<div class="explabel">やってほしいこと</div><div>' + esc(x.body || '') + '</div>' +
       '<div style="margin-top:10px;"><button class="expbtn' + (x.join === 'do' ? ' on' : '') + '" data-act="do" data-id="' + x.id + '">やる</button> ' +
@@ -505,7 +507,7 @@ function renderExp(){
       '<div style="margin-top:8px;"><button class="expbtn" data-act="addres" data-id="' + x.id + '">＋ 結果を追加（人間' + ((x.results || []).length + 1) + '）</button></div>' +
       '<div class="explabel">AIからのコメント</div>' + (comments || '<div style="font-size:13px; color:var(--sub);">まだない</div>') +
       '<div style="display:flex; gap:8px; margin-top:8px;"><input class="tf" id="cmt-' + x.id + '" placeholder="コメントを書く" style="margin-bottom:0;"><button class="expbtn" data-act="addcmt" data-id="' + x.id + '">送る</button></div>' +
-      '</div>';
+      '</div>') + '</div>';
   }).join('');
   el.innerHTML = h;
   const nb = $('#expNew'); if(nb) nb.onclick = () => { expFormOpen = true; renderExp(); };
@@ -522,6 +524,10 @@ function renderExp(){
     const id = +elm.dataset.id, act = elm.dataset.act;
     if(act === 'status'){ elm.onchange = async () => { const v = elm.value; await commit(() => { const x = state.experiments.find(e => e.id === id); if(x) x.status = v; }); }; return; }
     elm.onclick = async () => {
+      if(act === 'fold'){
+        if(expFolded.has(id)) expFolded.delete(id); else expFolded.add(id);
+        renderExp(); return;
+      }
       if(act === 'do' || act === 'dont'){
         await commit(() => { const x = state.experiments.find(e => e.id === id); if(x) x.join = (x.join === act ? null : act); });
       } else if(act === 'saveres'){
@@ -557,6 +563,7 @@ $('#tabKnow').onclick = () => { tab = 'know'; render(); };
 $('#tabTree').onclick = () => { tab = 'tree'; render(); };
 $('#tabRoom').onclick = () => { tab = 'room'; render(); };
 $('#tabExp').onclick = () => { tab = 'exp'; render(); };
+let expFolded = new Set();
 let pendingImg = null;
 function setPendingImg(d){
   pendingImg = d;
