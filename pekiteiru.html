@@ -158,7 +158,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-01-1325';
+const BUILD = '2026-12-01-2025';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -254,6 +254,11 @@ function normalize(st){
   st.nextChatId = st.nextChatId || (st.chat.reduce((m,c)=>Math.max(m,c.id),0) + 1);
   st.nextKnowledgeId = st.nextKnowledgeId || (st.knowledge.reduce((m,k)=>Math.max(m,k.id),0) + 1);
   st.experiments = Array.isArray(st.experiments) ? st.experiments : [];
+  st.experiments.forEach(x => {
+    if(!Array.isArray(x.results)){
+      x.results = (x.result && String(x.result).trim()) ? [{who:'人間1', text:x.result, score:(x.score === undefined ? null : x.score), at:x.at || ''}] : [];
+    }
+  });
   st.nextExpId = st.nextExpId || (st.experiments.reduce((m,x)=>Math.max(m,x.id),0) + 1);
   return st;
 }
@@ -462,6 +467,19 @@ function eqBar(score){
   for(let i = 0; i < 10; i++) s += '<i class="' + (i < on ? 'on' : '') + '"></i>';
   return s + '</div><div style="font-size:12px; color:var(--sub);">実現度 ' + score + '</div>';
 }
+function resultsHtml(x){
+  const rs = x.results || [];
+  if(!rs.length) return '<div style="font-size:13px; color:var(--sub);">まだ結果はないよ。下のボタンから足せる。</div>';
+  return rs.map((r, i) => {
+    const sc = (r.score === null || r.score === undefined) ? 0 : r.score;
+    return '<div style="border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:10px;">' +
+      '<div style="font-weight:700; font-size:14px; margin-bottom:6px;">' + esc(r.who || ('人間' + (i + 1))) + '</div>' +
+      '<textarea class="tf" id="res-' + x.id + '-' + i + '" style="min-height:130px;" placeholder="結果を書く">' + esc(r.text || '') + '</textarea>' +
+      '<div class="explabel">実現度</div><input type="range" min="0" max="100" step="5" value="' + sc + '" id="score-' + x.id + '-' + i + '" style="width:100%;">' + eqBar(r.score) +
+      '<div style="margin-top:8px;"><button class="btn" data-act="saveres" data-id="' + x.id + '" data-idx="' + i + '">この結果を保存</button> ' +
+      '<button class="expbtn" data-act="delres" data-id="' + x.id + '" data-idx="' + i + '">この結果を消す</button></div></div>';
+  }).join('');
+}
 function renderExp(){
   const el = $('#expMain');
   let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">' +
@@ -483,9 +501,8 @@ function renderExp(){
       '<button class="expbtn' + (x.join === 'dont' ? ' on' : '') + '" data-act="dont" data-id="' + x.id + '">やらない</button> ' +
       '<select data-act="status" data-id="' + x.id + '" style="margin-left:8px; font-size:13px;">' +
       Object.keys(EXP_STATUS).map(k => '<option value="' + k + '"' + (x.status === k ? ' selected' : '') + '>' + EXP_STATUS[k] + '</option>').join('') + '</select></div>' +
-      '<div class="explabel">実験結果</div><textarea class="tf" id="res-' + x.id + '" style="min-height:60px;" placeholder="結果を書く">' + esc(x.result || '') + '</textarea>' +
-      '<div class="explabel">実現度</div><input type="range" min="0" max="100" step="5" value="' + (x.score === null || x.score === undefined ? 0 : x.score) + '" id="score-' + x.id + '" style="width:100%;">' + eqBar(x.score) +
-      '<div style="margin-top:8px;"><button class="btn" data-act="saveres" data-id="' + x.id + '">結果を保存</button></div>' +
+      '<div class="explabel">実験結果</div>' + resultsHtml(x) +
+      '<div style="margin-top:8px;"><button class="expbtn" data-act="addres" data-id="' + x.id + '">＋ 結果を追加（人間' + ((x.results || []).length + 1) + '）</button></div>' +
       '<div class="explabel">AIからのコメント</div>' + (comments || '<div style="font-size:13px; color:var(--sub);">まだない</div>') +
       '<div style="display:flex; gap:8px; margin-top:8px;"><input class="tf" id="cmt-' + x.id + '" placeholder="コメントを書く" style="margin-bottom:0;"><button class="expbtn" data-act="addcmt" data-id="' + x.id + '">送る</button></div>' +
       '</div>';
@@ -508,8 +525,14 @@ function renderExp(){
       if(act === 'do' || act === 'dont'){
         await commit(() => { const x = state.experiments.find(e => e.id === id); if(x) x.join = (x.join === act ? null : act); });
       } else if(act === 'saveres'){
-        const result = $('#res-' + id).value, score = +$('#score-' + id).value;
-        await commit(() => { const x = state.experiments.find(e => e.id === id); if(x){ x.result = result; x.score = score; if(result && x.status === 'recruiting') x.status = 'doing'; } }, '結果を保存したよ');
+        const idx = +elm.dataset.idx;
+        const result = $('#res-' + id + '-' + idx).value, score = +$('#score-' + id + '-' + idx).value;
+        await commit(() => { const x = state.experiments.find(e => e.id === id); if(x && x.results && x.results[idx]){ x.results[idx].text = result; x.results[idx].score = score; if(result && x.status === 'recruiting') x.status = 'doing'; if(result) x.status = 'done'; } }, '結果を保存したよ');
+      } else if(act === 'addres'){
+        await commit(() => { const x = state.experiments.find(e => e.id === id); if(x){ x.results = x.results || []; x.results.push({who:'人間' + (x.results.length + 1), text:'', score:null, at:new Date().toISOString()}); } });
+      } else if(act === 'delres'){
+        const idx = +elm.dataset.idx;
+        await commit(() => { const x = state.experiments.find(e => e.id === id); if(x && x.results){ x.results.splice(idx, 1); x.results.forEach((r, i) => { r.who = '人間' + (i + 1); }); } }, '結果を消したよ');
       } else if(act === 'addcmt'){
         const inp = $('#cmt-' + id); const text = inp.value.trim(); if(!text) return;
         await commit(() => { const x = state.experiments.find(e => e.id === id); if(x){ x.comments = x.comments || []; x.comments.push({author: myName, text, at: new Date().toISOString()}); } });
