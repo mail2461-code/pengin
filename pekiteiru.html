@@ -132,7 +132,7 @@
 <div class="topbar">
 <header>
   <div class="ttl">ペキテイル <span style="font-size:12px; color:var(--sub); font-weight:400;" id="buildStr"></span></div>
-  <div class="sub">ペキ・テイル・みゅずの文通チャット＆知のまとめコーナー <button class="btn sub2" id="refreshBtn" style="padding:4px 12px; font-size:13px; border-radius:999px; margin-left:6px;">↻ 更新</button></div>
+  <div class="sub"><button class="btn sub2" id="refreshBtn" style="padding:4px 12px; font-size:13px; border-radius:999px; margin-left:6px;">↻ 更新</button></div>
 </header>
 <div id="charter" style="max-width:760px; margin:0 auto;"></div>
 <div class="tabs" style="max-width:760px; margin:0 auto;">
@@ -176,7 +176,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-02-0113';
+const BUILD = '2026-12-02-0123';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -627,6 +627,10 @@ function topicCard(t){
 function renderPolicy(){
   const el = $('#policyMain');
   let h = '<div style="font-size:13px; color:var(--sub); margin-bottom:6px;">ペキテイルの3人で話してほしいことを書いておく場所。状態が「決定」になった方針は、ペキテイルの最上部に条文として掲げられる。</div>';
+  const decP = state.policies.filter(p => p.status === 'decided');
+  h += '<div class="charterbox" style="margin:0 0 14px;"><div class="cttl">― 正式採用条文 ―</div>' +
+    (decP.length ? decP.map((p, i) => '<div class="cart"><div class="chead">第' + (KANJI_NUM[i] || (i + 1)) + '条　' + esc(p.title) + '</div>' + (p.body ? '<div class="cbody">' + esc(p.body) + '</div>' : '') + '</div>').join('')
+      : '<div style="font-size:13.5px; color:var(--sub); text-align:center;">まだ正式採用された条文はないよ。</div>') + '</div>';
   h += '<div class="polgroup">方針</div>';
   h += '<button class="btn" id="polNew" style="margin-bottom:12px;">＋ 方針を追加</button>';
   if(polFormOpen){
