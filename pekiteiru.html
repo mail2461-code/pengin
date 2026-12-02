@@ -180,7 +180,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-02-2023';
+const BUILD = '2026-12-02-2102';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -875,6 +875,12 @@ $('#gateGo').onclick = async () => {
 (async () => {
   $('#buildStr').textContent = BUILD;
   paintGateNames();
+  try{
+    if(new URLSearchParams(location.search).get('k') === PASS){
+      localStorage.setItem('pekiteiru_ok_2501','1');
+      if(!myName){ myName = 'ぺん銀'; localStorage.setItem('pekiteiru_name', myName); }
+    }
+  }catch(e){}
   if(localStorage.getItem('pekiteiru_ok_2501') === '1' && myName){
     $('#gate').style.display = 'none';
     try{ await loadState(); render(); }catch(e){ showBanner(e.message, true); }

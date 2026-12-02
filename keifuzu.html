@@ -306,7 +306,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-02-1738';
+const BUILD = '2026-12-02-2102';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -1485,13 +1485,19 @@ try {
     const m = t.match(/const BUILD = '([^']+)'/);
     if (m && m[1] !== BUILD && sessionStorage.getItem('keifuzuBuildReload') !== m[1]) {
       sessionStorage.setItem('keifuzuBuildReload', m[1]);
-      location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
+      const u = new URL(location.href); u.searchParams.set('v', m[1]); location.replace(u.toString());
     }
   }).catch(() => {});
 } catch (e) {}
 
 function initGate(){
   $('#buildStr').textContent = BUILD;
+  try{
+    if(new URLSearchParams(location.search).get('k') === PASS){
+      localStorage.setItem('keifuzu_ok_2501','1');
+      if(!myName){ myName = 'ぺん銀'; localStorage.setItem('keifuzu_name', myName); }
+    }
+  }catch(e){}
   if(localStorage.getItem('keifuzu_ok_2501') === '1' && myName){
     enterApp();
     return;
