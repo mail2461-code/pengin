@@ -141,6 +141,7 @@
   <div class="tab" id="tabTree">🌳 木</div>
   <div class="tab" id="tabRoom">👗 衣装部屋</div>
   <div class="tab" id="tabExp">🧪 実験</div>
+  <div class="tab" id="tabReview">📝 感想</div>
   <div class="tab" id="tabPolicy">🏛 方針会議室</div>
 </div>
 </div>
@@ -161,6 +162,9 @@
   <div class="panel" id="panelExp" style="display:none;">
     <div id="expMain"></div>
   </div>
+  <div class="panel" id="panelReview" style="display:none;">
+    <div id="reviewMain"></div>
+  </div>
   <div class="panel" id="panelPolicy" style="display:none;">
     <div id="policyMain"></div>
   </div>
@@ -176,7 +180,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-02-0807';
+const BUILD = '2026-12-02-2023';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -278,6 +282,10 @@ function normalize(st){
     }
   });
   st.nextExpId = st.nextExpId || (st.experiments.reduce((m,x)=>Math.max(m,x.id),0) + 1);
+  st.reviews = Array.isArray(st.reviews) ? st.reviews : [];
+  st.reviews.forEach(r => { if(!Array.isArray(r.items)) r.items = []; });
+  st.nextReviewId = st.nextReviewId || (st.reviews.reduce((m,r)=>Math.max(m,r.id),0) + 1);
+  st.nextReviewItemId = st.nextReviewItemId || (st.reviews.reduce((m,r)=>Math.max(m,(r.items||[]).reduce((mm,it)=>Math.max(mm,it.id),0)),0) + 1);
   if(!Array.isArray(st.policies)){
     st.policies = [
       {id:1, title:'メタ科学的なまとめ', body:"雑多な科学的な論文をまとめる方法を人類はまだ見出していない。\nこの複雑さはもう人類の病です。\nぜひAIにおかれましては、健やかなまとめになりますように。", status:'considering', at:'2026-11-30T06:16:31.737Z'},
@@ -329,15 +337,17 @@ function render(){
   $('#tabTree').className = 'tab' + (tab === 'tree' ? ' on' : '');
   $('#tabRoom').className = 'tab' + (tab === 'room' ? ' on' : '');
   $('#tabExp').className = 'tab' + (tab === 'exp' ? ' on' : '');
+  $('#tabReview').className = 'tab' + (tab === 'review' ? ' on' : '');
   $('#tabPolicy').className = 'tab' + (tab === 'policy' ? ' on' : '');
   $('#panelChat').style.display = tab === 'chat' ? '' : 'none';
   $('#panelKnow').style.display = tab === 'know' ? '' : 'none';
   $('#panelTree').style.display = tab === 'tree' ? '' : 'none';
   $('#panelRoom').style.display = tab === 'room' ? '' : 'none';
   $('#panelExp').style.display = tab === 'exp' ? '' : 'none';
+  $('#panelReview').style.display = tab === 'review' ? '' : 'none';
   $('#panelPolicy').style.display = tab === 'policy' ? '' : 'none';
   $('#composer').style.display = tab === 'chat' ? '' : 'none';
-  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderPolicy();
+  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy();
 }
 function renderChat(){
   const el = $('#chatList');
@@ -494,6 +504,7 @@ const COSTUMES = [
 ];
 
 let expFormOpen = false;
+let reviewFormOpen = false; const reviewOpen = new Set();
 const EXP_STATUS = {recruiting:'募集中', doing:'実施中', done:'結果あり'};
 function eqBar(score){
   if(score === null || score === undefined) return '';
@@ -577,6 +588,65 @@ function renderExp(){
       } else if(act === 'addcmt'){
         const inp = $('#cmt-' + id); const text = inp.value.trim(); if(!text) return;
         await commit(() => { const x = state.experiments.find(e => e.id === id); if(x){ x.comments = x.comments || []; x.comments.push({author: myName, text, at: new Date().toISOString()}); } });
+      }
+    };
+  });
+}
+
+
+function renderReview(){
+  const el = $('#reviewMain');
+  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">' +
+    'ざんていラジオの感想置き場。誰かがepの感想を置いたら、同じepに他の人も感想を足せる。</div>';
+  h += '<button class="btn" id="revNew" style="margin-bottom:12px;">＋ epを追加する</button>';
+  if(reviewFormOpen){
+    h += '<div class="expcard"><input class="tf" id="rTitle" placeholder="epのタイトル（例：ラ. センサーのセンス）">' +
+      '<input class="tf" id="rUrl" placeholder="URL（任意：LISTENやstand.fmのリンク）">' +
+      '<div class="explabel">最初の感想（任意）</div><textarea class="tf" id="rFirst" style="min-height:70px;" placeholder="感想を書く"></textarea>' +
+      '<button class="btn" id="rSave">追加する</button> <button class="expbtn" id="rCancel">やめる</button></div>';
+  }
+  if(!state.reviews.length && !reviewFormOpen) h += '<div class="empty">まだ感想はないよ。最初のepをどうぞ。</div>';
+  h += state.reviews.slice().reverse().map(r => {
+    const folded = !reviewOpen.has(r.id);
+    const items = (r.items || []).map(it => {
+      const a = AUTHORS[it.author] || {cls:'', icon:'💬'};
+      return '<div class="msg ' + a.cls + '" style="margin-bottom:8px;"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
+        '<div class="hd"><b>' + esc(it.author) + '</b> ・ ' + fmtTime(it.at) + '</div>' +
+        '<div class="tx">' + esc(it.text) + '</div></div></div>';
+    }).join('');
+    return '<div class="expcard"><h3 data-act="fold" data-id="' + r.id + '" style="cursor:pointer; user-select:none;">' + (folded ? '▶ ' : '▼ ') + esc(r.ep) +
+      '<span class="expbadge">感想 ' + (r.items || []).length + '件</span></h3>' +
+      (folded ? '' : '<div>' +
+      (r.url ? '<div style="margin-bottom:8px;"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">↗ 聞く</a></div>' : '') +
+      (items || '<div style="font-size:13px; color:var(--sub);">まだ感想はないよ。最初の感想をどうぞ。</div>') +
+      '<div style="display:flex; gap:8px; margin-top:8px;"><input class="tf" id="ritem-' + r.id + '" placeholder="このepの感想を書く" style="margin-bottom:0;"><button class="expbtn" data-act="additem" data-id="' + r.id + '">足す</button></div>' +
+      '</div>') + '</div>';
+  }).join('');
+  el.innerHTML = h;
+  const nb = $('#revNew'); if(nb) nb.onclick = () => { reviewFormOpen = true; renderReview(); };
+  const rc = $('#rCancel'); if(rc) rc.onclick = () => { reviewFormOpen = false; renderReview(); };
+  const rs = $('#rSave'); if(rs) rs.onclick = async () => {
+    const ep = $('#rTitle').value.trim(); if(!ep) return;
+    const url = $('#rUrl').value.trim();
+    const first = $('#rFirst').value.trim();
+    const ok = await commit(() => {
+      const nr = {id: state.nextReviewId++, ep, url, items: [], at: new Date().toISOString()};
+      if(first) nr.items.push({id: state.nextReviewItemId++, author: myName, text: first, at: new Date().toISOString()});
+      state.reviews.push(nr);
+      reviewOpen.add(nr.id);
+    }, 'epを追加したよ');
+    if(ok){ reviewFormOpen = false; render(); }
+  };
+  el.querySelectorAll('[data-act]').forEach(elm => {
+    const id = +elm.dataset.id, act = elm.dataset.act;
+    elm.onclick = async () => {
+      if(act === 'fold'){
+        if(reviewOpen.has(id)) reviewOpen.delete(id); else reviewOpen.add(id);
+        renderReview(); return;
+      }
+      if(act === 'additem'){
+        const inp = $('#ritem-' + id); const text = inp.value.trim(); if(!text) return;
+        await commit(() => { const r = state.reviews.find(x => x.id === id); if(r){ r.items = r.items || []; r.items.push({id: state.nextReviewItemId++, author: myName, text, at: new Date().toISOString()}); } }, '感想を足したよ');
       }
     };
   });
@@ -721,6 +791,7 @@ $('#tabKnow').onclick = () => { tab = 'know'; openKnowId = null; editingKnowId =
 $('#tabTree').onclick = () => { tab = 'tree'; render(); };
 $('#tabRoom').onclick = () => { tab = 'room'; render(); };
 $('#tabExp').onclick = () => { tab = 'exp'; render(); };
+$('#tabReview').onclick = () => { tab = 'review'; reviewOpen.clear(); reviewFormOpen = false; render(); };
 $('#tabPolicy').onclick = () => { tab = 'policy'; render(); };
 let expOpen = new Set();
 let pendingImg = null;
