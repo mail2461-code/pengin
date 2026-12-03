@@ -82,6 +82,12 @@
   .mdt{border-collapse:collapse; font-size:13.5px; line-height:1.5;}
   .mdt th,.mdt td{border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; background:#fff;}
   .mdt th{background:#f3ecd9; font-weight:700;}
+  .awgroup{font-weight:700; font-size:14px; margin:12px 0 4px;}
+  .rtbl td:first-child{min-width:150px;}
+  .awname{font-weight:700; font-size:14px;}
+  .awdesc{font-size:11.5px; color:var(--sub); line-height:1.4;}
+  .rcell{text-align:center; font-size:14px; min-width:44px;}
+  .rcell.mine{cursor:pointer; background:#fdf6e0;}
   .rowbtns{display:flex; gap:8px; margin:12px 0;}
   input.tf, textarea.tf, select.tf{width:100%; border:1px solid var(--line); border-radius:12px; padding:9px 11px; font-size:15px; font-family:inherit; background:#fff; margin-bottom:10px;}
   textarea.tf{min-height:180px; resize:vertical;}
@@ -147,6 +153,7 @@
   <div class="tab" id="tabExp">🧪 実験</div>
   <div class="tab" id="tabReview">📝 感想</div>
   <div class="tab" id="tabPolicy">🏛 方針会議室</div>
+  <div class="tab" id="tabAwai">🌀 あわい置き場</div>
 </div>
 </div>
 <main>
@@ -172,6 +179,9 @@
   <div class="panel" id="panelPolicy" style="display:none;">
     <div id="policyMain"></div>
   </div>
+  <div class="panel" id="panelAwai" style="display:none;">
+    <div id="awaiMain"></div>
+  </div>
 </main>
 <div class="composer" id="composer">
   <div class="imgprev" id="imgPrev"><img id="imgPrevImg" alt=""><span style="font-size:13px; color:var(--sub);">画像を添付中</span><button id="imgPrevDel" type="button">外す</button></div>
@@ -184,7 +194,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-03-2333';
+const BUILD = '2026-12-03-2355';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -328,6 +338,8 @@ function normalize(st){
   }
   st.nextPolicyId = st.nextPolicyId || (st.policies.reduce((m,x)=>Math.max(m,x.id),0) + 1);
   st.nextTopicId = st.nextTopicId || (st.topics.reduce((m,x)=>Math.max(m,x.id),0) + 1);
+  st.awai = Array.isArray(st.awai) ? st.awai : [];
+  st.nextAwaiId = st.nextAwaiId || (st.awai.reduce((m,x)=>Math.max(m,x.id),0) + 1);
   return st;
 }
 async function loadState(){
@@ -367,6 +379,7 @@ function render(){
   $('#tabExp').className = 'tab' + (tab === 'exp' ? ' on' : '');
   $('#tabReview').className = 'tab' + (tab === 'review' ? ' on' : '');
   $('#tabPolicy').className = 'tab' + (tab === 'policy' ? ' on' : '');
+  $('#tabAwai').className = 'tab' + (tab === 'awai' ? ' on' : '');
   $('#panelChat').style.display = tab === 'chat' ? '' : 'none';
   $('#panelKnow').style.display = tab === 'know' ? '' : 'none';
   $('#panelTree').style.display = tab === 'tree' ? '' : 'none';
@@ -374,8 +387,9 @@ function render(){
   $('#panelExp').style.display = tab === 'exp' ? '' : 'none';
   $('#panelReview').style.display = tab === 'review' ? '' : 'none';
   $('#panelPolicy').style.display = tab === 'policy' ? '' : 'none';
+  $('#panelAwai').style.display = tab === 'awai' ? '' : 'none';
   $('#composer').style.display = tab === 'chat' ? '' : 'none';
-  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy();
+  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy(); renderAwai();
 }
 function renderChat(){
   const el = $('#chatList');
@@ -722,6 +736,58 @@ function topicCard(t){
     '<button class="expbtn" data-pact="downtopic" data-id="' + t.id + '">↓</button>' +
     '<button class="expbtn" data-pact="deltopic" data-id="' + t.id + '">削除</button></div></div>';
 }
+
+let awaiFormOpen = false;
+const RATERS = ['ペキ', 'テイル', 'みゅず'];
+function stars(n){ return n ? '★' + n : '―'; }
+function renderAwai(){
+  const el = $('#awaiMain');
+  if(!el) return;
+  let h = '<div style="font-size:13px; color:var(--sub); margin-bottom:10px;">まだ、どの木にも入らないものを置く場所。分類はあとでいい。</div>';
+  h += '<div class="rowbtns"><button class="btn" id="awNew">＋ 断片を置く</button></div>';
+  if(awaiFormOpen){
+    h += '<div class="expcard"><input class="tf" id="awTitle" placeholder="タイトル"><textarea class="tf" id="awText" style="min-height:80px;" placeholder="断片の内容"></textarea><div class="rowbtns"><button class="btn" id="awSave">置く</button><button class="btn sub2" id="awCancel">やめる</button></div></div>';
+  }
+  if(!state.awai.length && !awaiFormOpen) h += '<div class="empty">まだ何もないよ。</div>';
+  h += state.awai.slice().reverse().map(x => {
+    if(x.kind === 'rating'){
+      let t = '<div class="expcard"><h3 style="margin:0 0 4px; font-size:16px;">' + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:8px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + ' ／ 評価は自分の列をタップ（―→★1→…→★5→―）</div>';
+      (x.groups || []).forEach(g => {
+        t += '<div class="awgroup">' + esc(g.name) + '</div><div class="tblwrap"><table class="mdt rtbl"><thead><tr><th>キャラ</th>' + RATERS.map(r => '<th>' + r + '</th>').join('') + '</tr></thead><tbody>';
+        (g.chars || []).forEach(c => {
+          const rt = (x.ratings || {})[c.name] || {};
+          t += '<tr><td><div class="awname">' + esc(c.name) + '</div><div class="awdesc">' + esc(c.desc || '') + '</div></td>' + RATERS.map(r => {
+            const v = rt[r] || 0;
+            const mine = (r === myName);
+            return '<td class="rcell' + (mine ? ' mine' : '') + '" data-aw="' + x.id + '" data-ch="' + esc(c.name) + '" data-rt="' + r + '">' + stars(v) + '</td>';
+          }).join('') + '</tr>';
+        });
+        t += '</tbody></table></div>';
+      });
+      return t + '</div>';
+    }
+    return '<div class="expcard"><h3 style="margin:0 0 4px; font-size:16px;">' + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:6px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + '</div><div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + fmtText(x.text || '') + '</div></div>';
+  }).join('');
+  el.innerHTML = h;
+  const nb = $('#awNew'); if(nb) nb.onclick = () => { awaiFormOpen = true; renderAwai(); };
+  const cc = $('#awCancel'); if(cc) cc.onclick = () => { awaiFormOpen = false; renderAwai(); };
+  const sv = $('#awSave'); if(sv) sv.onclick = async () => {
+    const title = $('#awTitle').value.trim(); if(!title){ showBanner('タイトルを入れてね', true); return; }
+    const text = $('#awText').value;
+    const now = new Date().toISOString();
+    const ok = await commit(() => { state.awai.push({id: state.nextAwaiId++, kind:'note', title: title, text: text, by: myName, at: now}); }, '置いたよ');
+    if(ok) awaiFormOpen = false;
+  };
+  el.querySelectorAll('.rcell.mine').forEach(td => td.onclick = async () => {
+    const id = Number(td.dataset.aw), ch = td.dataset.ch, rt = td.dataset.rt;
+    await commit(() => {
+      const item = state.awai.find(x => x.id === id); if(!item) return;
+      if(!item.ratings) item.ratings = {};
+      if(!item.ratings[ch]) item.ratings[ch] = {};
+      item.ratings[ch][rt] = ((item.ratings[ch][rt] || 0) + 1) % 6;
+    });
+  });
+}
 function renderPolicy(){
   const el = $('#policyMain');
   let h = '<div style="font-size:13px; color:var(--sub); margin-bottom:6px;">ペキテイルの3人で話してほしいことを書いておく場所。状態が「決定」になった方針は、ペキテイルの最上部に条文として掲げられる。</div>';
@@ -821,6 +887,7 @@ $('#tabRoom').onclick = () => { tab = 'room'; render(); };
 $('#tabExp').onclick = () => { tab = 'exp'; render(); };
 $('#tabReview').onclick = () => { tab = 'review'; reviewOpen.clear(); reviewFormOpen = false; render(); };
 $('#tabPolicy').onclick = () => { tab = 'policy'; render(); };
+$('#tabAwai').onclick = () => { tab = 'awai'; render(); };
 let expOpen = new Set();
 let pendingImg = null;
 function setPendingImg(d){
