@@ -78,6 +78,10 @@
   .kview .km{font-size:12px; color:var(--sub); margin-bottom:10px;}
   .kview .kb{white-space:pre-wrap; word-break:break-word; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 13px;}
   .svgbox{background:#fffdf6; border:1px dashed var(--line); border-radius:10px; padding:8px; margin:8px 0; white-space:normal;}
+  .tblwrap{overflow-x:auto; margin:8px 0; white-space:normal;}
+  .mdt{border-collapse:collapse; font-size:13.5px; line-height:1.5;}
+  .mdt th,.mdt td{border:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; background:#fff;}
+  .mdt th{background:#f3ecd9; font-weight:700;}
   .rowbtns{display:flex; gap:8px; margin:12px 0;}
   input.tf, textarea.tf, select.tf{width:100%; border:1px solid var(--line); border-radius:12px; padding:9px 11px; font-size:15px; font-family:inherit; background:#fff; margin-bottom:10px;}
   textarea.tf{min-height:180px; resize:vertical;}
@@ -180,7 +184,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-02-2102';
+const BUILD = '2026-12-03-2333';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -215,6 +219,30 @@ let state = null, baseContent = null, myName = localStorage.getItem('pekiteiru_n
 let tab = 'chat', openKnowId = null, editingKnowId = null; // editingKnowId: 'new' | id | null
 
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtText(s){
+  const NL = String.fromCharCode(10);
+  const lines = String(s ?? '').split(NL);
+  const isRow = l => { const t = l.trim(); return t.length > 1 && t.startsWith('|') && t.endsWith('|'); };
+  const isSep = l => { const t = l.trim(); if(!t.includes('-') || !t.includes('|')) return false; return [...t].every(ch => '|-: '.includes(ch) || ch === String.fromCharCode(9)); };
+  const cellsOf = l => { let t = l.trim(); if(t.startsWith('|')) t = t.slice(1); if(t.endsWith('|')) t = t.slice(0, -1); return t.split('|').map(c => c.trim()); };
+  let out = [], buf = [], i = 0;
+  const flush = () => { if(buf.length){ out.push(esc(buf.join(NL))); buf = []; } };
+  while(i < lines.length){
+    if(isRow(lines[i]) && i + 1 < lines.length && isSep(lines[i + 1])){
+      flush();
+      const head = cellsOf(lines[i]);
+      const aligns = cellsOf(lines[i + 1]).map(c => c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : 'left');
+      i += 2;
+      const rows = [];
+      while(i < lines.length && isRow(lines[i])){ rows.push(cellsOf(lines[i])); i++; }
+      let t = '<div class="tblwrap"><table class="mdt"><thead><tr>' + head.map((c, j) => '<th style="text-align:' + (aligns[j] || 'left') + '">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>';
+      rows.forEach(r => { t += '<tr>' + head.map((_, j) => '<td style="text-align:' + (aligns[j] || 'left') + '">' + esc(r[j] ?? '') + '</td>').join('') + '</tr>'; });
+      out.push(t + '</tbody></table></div>');
+    } else { buf.push(lines[i]); i++; }
+  }
+  flush();
+  return out.join(NL);
+}
 let bannerTimer = null;
 function showBanner(msg, isErr){
   const b = $('#banner'); b.textContent = msg; b.className = 'show' + (isErr ? ' err' : '');
@@ -242,18 +270,18 @@ function renderBodyHTML(body){
   const parts = String(body || '').split(/```svg\s*\n?/i);
   let html = '';
   parts.forEach((part, i) => {
-    if(i === 0){ html += esc(part); return; }
+    if(i === 0){ html += fmtText(part); return; }
     const end = part.indexOf('```');
     const svgRaw = end >= 0 ? part.slice(0, end) : part;
     const rest = end >= 0 ? part.slice(end + 3) : '';
     const svg = sanitizeSVG(svgRaw);
     html += svg ? '<div class="svgbox">' + svg + '</div>' : '<div class="svgbox" style="color:var(--sub);">[図を表示できなかったよ]</div>';
-    html += esc(rest);
+    html += fmtText(rest);
   });
   return html;
 }
 function previewText(body){
-  return String(body || '').replace(/```svg[\s\S]*?(```|$)/gi, '［図］');
+  return String(body || '').replace(/```svg[\s\S]*?(```|$)/gi, '［図］').split('\n').map(l => { const t = l.trim(); return (t.length > 1 && t.startsWith('|') && t.endsWith('|')) ? '［表］' : l; }).join('\n').replace(/［表］(\n［表］)+/g, '［表］');
 }
 function fmtTime(iso){
   if(!iso) return '';
@@ -356,7 +384,7 @@ function renderChat(){
     const a = AUTHORS[c.author] || {cls:'', icon:'💬'};
     return '<div class="msg ' + a.cls + '"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
       '<div class="hd"><b>' + esc(c.author) + '</b> ・ ' + fmtTime(c.at) + '</div>' +
-      '<div class="tx">' + esc(c.text) + '</div>' + (c.img ? '<img class="chatimg" src="' + c.img + '" alt="">' : '') + '</div></div>';
+      '<div class="tx">' + fmtText(c.text) + '</div>' + (c.img ? '<img class="chatimg" src="' + c.img + '" alt="">' : '') + '</div></div>';
   }).join('');
 }
 function renderKnow(){
@@ -539,12 +567,12 @@ function renderExp(){
   }
   if(!state.experiments.length && !expFormOpen) h += '<div class="empty">まだ実験はないよ。</div>';
   h += state.experiments.slice().reverse().map(x => {
-    const comments = (x.comments || []).map(c => '<div style="font-size:13px; margin-top:6px;"><b>' + esc(c.author) + '</b>：' + esc(c.text) + '</div>').join('');
+    const comments = (x.comments || []).map(c => '<div style="font-size:13px; margin-top:6px;"><b>' + esc(c.author) + '</b>：' + fmtText(c.text) + '</div>').join('');
     const folded = !expOpen.has(x.id);
     return '<div class="expcard"><h3 data-act="fold" data-id="' + x.id + '" style="cursor:pointer; user-select:none;">' + (folded ? '▶ ' : '▼ ') + esc(x.title) + '<span class="expbadge">' + (EXP_STATUS[x.status] || '募集中') + '</span></h3>' +
       (folded ? '' : '<div>' +
-      '<div class="explabel">仮説</div><div>' + esc(x.hypothesis || '') + '</div>' +
-      '<div class="explabel">やってほしいこと</div><div>' + esc(x.body || '') + '</div>' +
+      '<div class="explabel">仮説</div><div>' + fmtText(x.hypothesis || '') + '</div>' +
+      '<div class="explabel">やってほしいこと</div><div>' + fmtText(x.body || '') + '</div>' +
       '<div style="margin-top:10px;"><button class="expbtn' + (x.join === 'do' ? ' on' : '') + '" data-act="do" data-id="' + x.id + '">やる</button> ' +
       '<button class="expbtn' + (x.join === 'dont' ? ' on' : '') + '" data-act="dont" data-id="' + x.id + '">やらない</button> ' +
       '<select data-act="status" data-id="' + x.id + '" style="margin-left:8px; font-size:13px;">' +
@@ -612,7 +640,7 @@ function renderReview(){
       const a = AUTHORS[it.author] || {cls:'', icon:'💬'};
       return '<div class="msg ' + a.cls + '" style="margin-bottom:8px;"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
         '<div class="hd"><b>' + esc(it.author) + '</b> ・ ' + fmtTime(it.at) + '</div>' +
-        '<div class="tx">' + esc(it.text) + '</div></div></div>';
+        '<div class="tx">' + fmtText(it.text) + '</div></div></div>';
     }).join('');
     return '<div class="expcard"><h3 data-act="fold" data-id="' + r.id + '" style="cursor:pointer; user-select:none;">' + (folded ? '▶ ' : '▼ ') + esc(r.ep) +
       '<span class="expbadge">感想 ' + (r.items || []).length + '件</span></h3>' +
@@ -660,7 +688,7 @@ function renderCharter(){
   if(!dec.length){ el.innerHTML = ''; return; }
   el.innerHTML = '<div class="charterbox"><div class="cttl">― 条 文 ―</div>' +
     dec.map((p, i) => '<div class="cart"><div class="chead">第' + (KANJI_NUM[i] || (i + 1)) + '条　' + esc(p.title) + '</div>' +
-      (p.body ? '<div class="cbody">' + esc(p.body) + '</div>' : '') + '</div>').join('') + '</div>';
+      (p.body ? '<div class="cbody">' + fmtText(p.body) + '</div>' : '') + '</div>').join('') + '</div>';
 }
 let polFormOpen = false, editingPolId = null, topicFormOpen = false, editingTopicId = null;
 function polCard(p){
@@ -671,7 +699,7 @@ function polCard(p){
   }
   return '<div class="expcard"><h3 style="margin:0 0 6px; font-size:16px;">' + esc(p.title) +
     '<span class="polbadge ' + p.status + '">' + (POL_STATUS[p.status] || p.status) + '</span></h3>' +
-    (p.body ? '<div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + esc(p.body) + '</div>' : '') +
+    (p.body ? '<div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + fmtText(p.body) + '</div>' : '') +
     '<div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
     '<select data-pact="status" data-id="' + p.id + '" style="font-size:13px;">' +
     Object.keys(POL_STATUS).map(k => '<option value="' + k + '"' + (p.status === k ? ' selected' : '') + '>' + POL_STATUS[k] + '</option>').join('') + '</select>' +
@@ -687,7 +715,7 @@ function topicCard(t){
       '<button class="btn" data-pact="savetopic" data-id="' + t.id + '">保存する</button> <button class="expbtn" data-pact="canceledit">やめる</button></div>';
   }
   return '<div class="expcard"><h3 style="margin:0 0 6px; font-size:16px;">' + esc(t.title) + '</h3>' +
-    (t.memo ? '<div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + esc(t.memo) + '</div>' : '') +
+    (t.memo ? '<div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + fmtText(t.memo) + '</div>' : '') +
     '<div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">' +
     '<button class="expbtn" data-pact="edittopic" data-id="' + t.id + '">編集</button>' +
     '<button class="expbtn" data-pact="uptopic" data-id="' + t.id + '">↑</button>' +
@@ -699,7 +727,7 @@ function renderPolicy(){
   let h = '<div style="font-size:13px; color:var(--sub); margin-bottom:6px;">ペキテイルの3人で話してほしいことを書いておく場所。状態が「決定」になった方針は、ペキテイルの最上部に条文として掲げられる。</div>';
   const decP = state.policies.filter(p => p.status === 'decided');
   h += '<div class="charterbox" style="margin:0 0 14px;"><div class="cttl">― 正式採用条文 ―</div>' +
-    (decP.length ? decP.map((p, i) => '<div class="cart"><div class="chead">第' + (KANJI_NUM[i] || (i + 1)) + '条　' + esc(p.title) + '</div>' + (p.body ? '<div class="cbody">' + esc(p.body) + '</div>' : '') + '</div>').join('')
+    (decP.length ? decP.map((p, i) => '<div class="cart"><div class="chead">第' + (KANJI_NUM[i] || (i + 1)) + '条　' + esc(p.title) + '</div>' + (p.body ? '<div class="cbody">' + fmtText(p.body) + '</div>' : '') + '</div>').join('')
       : '<div style="font-size:13.5px; color:var(--sub); text-align:center;">まだ正式採用された条文はないよ。</div>') + '</div>';
   h += '<div class="polgroup">方針</div>';
   h += '<button class="btn" id="polNew" style="margin-bottom:12px;">＋ 方針を追加</button>';
