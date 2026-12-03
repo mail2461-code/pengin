@@ -306,7 +306,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-02-2102';
+const BUILD = '2026-12-03-2314';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -827,7 +827,7 @@ function nodeHTML(w, pos){
 }
 /* ================= zoom ================= */
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-let zoomLevel = 1;
+let zoomLevel = 0.5;
 function setZoom(z){
   zoomLevel = Math.min(2, Math.max(0.5, z));
   const pct = $('#zoomPct'); if(pct) pct.textContent = Math.round(zoomLevel * 100) + '%';
