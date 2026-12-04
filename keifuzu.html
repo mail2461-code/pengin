@@ -306,7 +306,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-05-0708';
+const BUILD = '2026-12-05-0716';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -351,9 +351,12 @@ function daysBetweenJST(a, b){ // a,b = 'YYYY-MM-DD'
   return Math.round((db - da) / DAY);
 }
 function ageDays(w){ return (Date.now() - new Date(w.vitalAt).getTime()) / DAY; }
+/* 枯れ判定は毎日21:00 JSTに揃える（2026-12-05 本人の指定）。21:00 JST = 12:00 UTC。 */
+function nextWitherBoundary(t){ const base = Math.floor((t - 12 * 3600000) / DAY) * DAY + 12 * 3600000; return base >= t ? base : base + DAY; }
+function witherAt(w){ return nextWitherBoundary(new Date(w.vitalAt).getTime() + 7 * DAY); }
 function isMerged(w){ return (w.parentIds || []).length >= 2; }
-function health(w){ return isMerged(w) ? 1 : Math.max(0, 1 - ageDays(w) / 7); }
-function daysLeft(w){ return isMerged(w) ? 7 : Math.max(0, Math.floor(7 - ageDays(w))); }
+function health(w){ return isMerged(w) ? 1 : Math.max(0, Math.min(1, (witherAt(w) - Date.now()) / (7 * DAY))); }
+function daysLeft(w){ return isMerged(w) ? 7 : Math.min(7, Math.max(0, Math.ceil((witherAt(w) - Date.now()) / DAY))); }
 function healthColor(h){
   // 7段階カラー（日目ごと）: 1日目 緑 → 2日目 黄緑 → 3日目 黄 → 4日目 橙 → 5日目 赤 → 6日目 茶 → 7日目 グレー
   const age = (1 - h) * 7;
@@ -483,7 +486,7 @@ function autoProcess(){
   }
   // 2) wither sweep — a natural death takes its whole living descendant line with it
   const t = Date.now();
-  const dying = state.words.filter(w => !w.trashed && !isMerged(w) && (t - new Date(w.vitalAt).getTime()) / DAY >= 7);
+  const dying = state.words.filter(w => !w.trashed && !isMerged(w) && t >= witherAt(w));
   if(dying.length){
     const kidsOf = new Map();
     state.words.forEach(w => {
@@ -1261,15 +1264,15 @@ async function detailAction(act, id){
   }
   if(act === 'herbicide'){
     if(state.stock.herbicide <= 0) return;
-    if(ageDays(w) >= 6){ showBanner('もうあと1日もないくらい枯れかけだよ。除草剤は使わなかったよ', true); return; }
-    if(!confirm('☠️ 「' + w.name + '」に除草剤を注入する？\n一気に6日目まで進んで、あと約1日で枯れるよ。枯れると一族も一緒に枯れる。')) return;
+    if(witherAt(w) <= nextWitherBoundary(Date.now())){ showBanner('もう次の21時に枯れるくらい枯れかけだよ。除草剤は使わなかったよ', true); return; }
+    if(!confirm('☠️ 「' + w.name + '」に除草剤を注入する？\n次の21時に枯れるよ。枯れると一族も一緒に枯れる。')) return;
     await commit(() => {
       const t = wordById(id);
       state.stock.herbicide -= 1;
-      const target = Date.now() - 6 * DAY;
+      const target = nextWitherBoundary(Date.now()) - 7 * DAY - 1000;
       if(new Date(t.vitalAt).getTime() > target) t.vitalAt = new Date(target).toISOString();
-      addHistory(myName, '除草剤', t.name, '☠️ 除草剤で6日目まで進めた（残り' + state.stock.herbicide + '）');
-    }, '☠️ ' + w.name + ' は一気に枯れかけたよ（あと約1日）');
+      addHistory(myName, '除草剤', t.name, '☠️ 除草剤で次の21時まで進めた（残り' + state.stock.herbicide + '）');
+    }, '☠️ ' + w.name + ' は次の21時に枯れるよ');
     return;
   }
 }
