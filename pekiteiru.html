@@ -198,7 +198,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-04-1239';
+const BUILD = '2026-12-04-1932';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -747,6 +747,7 @@ function topicCard(t){
 let awaiFormOpen = false;
 const RATERS = ['ペキ', 'テイル', 'みゅず', 'ぺん銀', 'もっ金', 'ねむ', 'もるんもるん'];
 function stars(n){ return n ? '★' + n : '―'; }
+const RATER_SHORT = {'もるんもるん': 'もるん'};
 function renderAwai(){
   const el = $('#awaiMain');
   if(!el) return;
@@ -760,7 +761,7 @@ function renderAwai(){
     if(x.kind === 'rating'){
       let t = '<div class="expcard"><h3 style="margin:0 0 4px; font-size:16px;">' + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:8px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + ' ／ 評価は自分の列をタップ（―→★1→…→★5→―）</div>';
       (x.groups || []).forEach(g => {
-        t += '<div class="awgroup">' + esc(g.name) + '</div><div class="tblwrap"><table class="mdt rtbl"><thead><tr><th>キャラ</th>' + RATERS.map(r => '<th>' + r + '</th>').join('') + '<th>合計</th>' + '</tr></thead><tbody>';
+        t += '<div class="awgroup">' + esc(g.name) + '</div><div class="tblwrap"><table class="mdt rtbl"><thead><tr><th>キャラ</th>' + RATERS.map(r => '<th>' + (RATER_SHORT[r] || r) + '</th>').join('') + '<th>合計</th>' + '</tr></thead><tbody>';
         (g.chars || []).forEach(c => {
           const rt = (x.ratings || {})[c.name] || {};
           t += '<tr><td><div class="awname">' + esc(c.name) + '</div><div class="awdesc">' + esc(c.desc || '') + '</div></td>' + RATERS.map(r => {
