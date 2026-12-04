@@ -306,7 +306,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-05-0658';
+const BUILD = '2026-12-05-0708';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -1157,7 +1157,7 @@ function renderDetail(w){
   const byId = new Map(state.words.map(x => [x.id, x]));
   const parents = (w.parentIds || []).map(id => byId.get(id)).filter(Boolean);
   const kids = aliveWords().filter(x => (x.parentIds || []).includes(w.id));
-  const pct = Math.round(h * 100);
+  const genki = Math.min(7, Math.max(1, Math.ceil(h * 7)));
   const parentChips = parents.length
     ? parents.map(p => p.trashed
         ? '<span class="chip" style="opacity:.55">🍂 ' + esc(p.name) + '（ゴミ箱）</span>'
@@ -1177,10 +1177,9 @@ function renderDetail(w){
       '<div class="row"><span class="k">系</span><span>' + esc(w.family || '—') + '</span></div>' +
       '<div class="row"><span class="k">側面</span><span>' + (ASPECT[w.aspect] || esc(w.aspect)) + '</span></div>' +
       '<div class="row"><span class="k">生まれた日</span><span>' + esc(w.bornOn || '—') + (w.author ? '（' + esc(w.author) + '）' : '') + '</span></div>' +
-      '<div class="row"><span class="k">元気になった日</span><span>' + fmtDT(w.vitalAt) + '</span></div>' +
     '</div>' +
-    '<div class="bar"><div style="width:' + pct + '%;background:' + healthColor(h) + '"></div></div>' +
-    '<div class="barlabel">元気 ' + pct + '%' + (isMerged(w) ? '（✨合流・枯れない）' : '') + '</div>' +
+    '<div class="bar"><div style="width:' + Math.round(genki * 100 / 7) + '%;background:' + healthColor(h) + '"></div></div>' +
+    '<div class="barlabel">元気 ' + genki + (isMerged(w) ? '（✨合流・枯れない）' : '') + '</div>' +
     (w.memo ? '<div class="memo">' + esc(w.memo) + '</div>' : '') +
     '<div class="seclabel">親</div><div class="chips">' + parentChips + '</div>' +
     '<div class="seclabel">子</div><div class="chips">' + kidChips + '</div>' +
