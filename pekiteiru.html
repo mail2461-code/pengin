@@ -119,6 +119,18 @@
   .empty{color:var(--sub); text-align:center; padding:26px 0; font-size:14px;}
   .whoami{font-size:12px; color:var(--sub); text-align:right; padding:6px 2px 0;}
   .whoami a{color:var(--sub);}
+
+  .srchcard{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:8px; cursor:pointer;}
+  .srchcard:hover{border-color:#c9a86a;}
+  .srchcard .sec{font-size:11.5px; color:var(--sub); font-weight:700; letter-spacing:.05em;}
+  .srchcard .ttl{font-weight:700; margin:2px 0;}
+  .srchcard .snip{font-size:13.5px; line-height:1.7; color:var(--text);}
+  .srchcard mark{background:#ffe58a; border-radius:3px; padding:0 1px;}
+  .flash{animation:flashbg 2s ease-out;}
+  @keyframes flashbg{0%{background:#ffedb0;}100%{background:transparent;}}
+  .srchchips{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;}
+  .srchchip{font-size:12.5px; border:1px solid var(--line); border-radius:999px; padding:3px 10px; background:#efe8da; color:var(--sub);}
+  .srchchip b{color:var(--text);}
 </style>
 </head>
 <body>
@@ -159,6 +171,7 @@
   <div class="tab" id="tabReview">📝 感想</div>
   <div class="tab" id="tabPolicy">🏛 方針会議室</div>
   <div class="tab" id="tabAwai">🌀 あわい置き場</div>
+  <div class="tab" id="tabSearch">🔍 さがす</div>
 </div>
 </div>
 <main>
@@ -187,6 +200,9 @@
   <div class="panel" id="panelAwai" style="display:none;">
     <div id="awaiMain"></div>
   </div>
+  <div class="panel" id="panelSearch" style="display:none;">
+    <div id="searchMain"></div>
+  </div>
 </main>
 <div class="composer" id="composer">
   <div class="imgprev" id="imgPrev"><img id="imgPrevImg" alt=""><span style="font-size:13px; color:var(--sub);">画像を添付中</span><button id="imgPrevDel" type="button">外す</button></div>
@@ -199,7 +215,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-04-1937';
+const BUILD = '2026-12-07-0724';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -385,6 +401,7 @@ function render(){
   $('#tabReview').className = 'tab' + (tab === 'review' ? ' on' : '');
   $('#tabPolicy').className = 'tab' + (tab === 'policy' ? ' on' : '');
   $('#tabAwai').className = 'tab' + (tab === 'awai' ? ' on' : '');
+  $('#tabSearch').className = 'tab' + (tab === 'search' ? ' on' : '');
   $('#panelChat').style.display = tab === 'chat' ? '' : 'none';
   $('#panelKnow').style.display = tab === 'know' ? '' : 'none';
   $('#panelTree').style.display = tab === 'tree' ? '' : 'none';
@@ -393,15 +410,16 @@ function render(){
   $('#panelReview').style.display = tab === 'review' ? '' : 'none';
   $('#panelPolicy').style.display = tab === 'policy' ? '' : 'none';
   $('#panelAwai').style.display = tab === 'awai' ? '' : 'none';
+  $('#panelSearch').style.display = tab === 'search' ? '' : 'none';
   $('#composer').style.display = tab === 'chat' ? '' : 'none';
-  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy(); renderAwai();
+  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy(); renderAwai(); renderSearch();
 }
 function renderChat(){
   const el = $('#chatList');
   if(!state.chat.length){ el.innerHTML = '<div class="empty">まだ何もないよ。最初の一通をどうぞ。</div>'; return; }
   el.innerHTML = state.chat.slice().reverse().map(c => {
     const a = AUTHORS[c.author] || {cls:'', icon:'💬'};
-    return '<div class="msg ' + a.cls + '"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
+    return '<div class="msg ' + a.cls + '" id="cm-' + c.id + '"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
       '<div class="hd"><b>' + esc(c.author) + '</b> ・ ' + fmtTime(c.at) + '</div>' +
       '<div class="tx">' + fmtText(c.text) + '</div>' + (c.img ? '<img class="chatimg" src="' + c.img + '" alt="">' : '') + '</div></div>';
   }).join('');
@@ -897,6 +915,112 @@ $('#tabExp').onclick = () => { tab = 'exp'; render(); };
 $('#tabReview').onclick = () => { tab = 'review'; reviewOpen.clear(); reviewFormOpen = false; render(); };
 $('#tabPolicy').onclick = () => { tab = 'policy'; render(); };
 $('#tabAwai').onclick = () => { tab = 'awai'; render(); };
+
+/* ===== さがす（発掘検索＋あわい検索＋掘り起こし） ===== */
+let searchQuery = '', digResult = null;
+function normForAwai(s){
+  return (s || '').toLowerCase()
+    .replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+    .replace(/[\s　、。・「」『』（）()【】\[\]〜~ー]/g, '');
+}
+function isSubseq(needle, hay){
+  let i = 0;
+  for(let j = 0; j < hay.length && i < needle.length; j++){ if(hay[j] === needle[i]) i++; }
+  return i === needle.length;
+}
+function collectSearchItems(){
+  const items = [];
+  (state.chat || []).forEach(c => items.push({sec:'chat', secLabel:'💬 チャット', title:c.author, text:c.text || '', at:c.at, jump:{kind:'chat', id:c.id}}));
+  (state.knowledge || []).forEach(k => items.push({sec:'know', secLabel:'📚 知のまとめ', title:k.title, text:k.body || '', at:k.at, jump:{kind:'know', id:k.id}}));
+  (state.experiments || []).forEach(x => {
+    items.push({sec:'exp', secLabel:'🧪 実験', title:x.title, text:(x.hypothesis || '') + '\n' + (x.body || ''), at:x.at, jump:{kind:'exp', id:x.id}});
+    (x.results || []).forEach(r => items.push({sec:'exp', secLabel:'🧪 実験', title:x.title + '（結果）', text:(typeof r === 'string' ? r : (r.text || '')), at:r.at, jump:{kind:'exp', id:x.id}}));
+    (x.comments || []).forEach(cm => items.push({sec:'exp', secLabel:'🧪 実験', title:x.title + '（コメント）', text:cm.text || '', at:cm.at, jump:{kind:'exp', id:x.id}}));
+  });
+  (state.reviews || []).forEach(r => (r.items || []).forEach(it => items.push({sec:'review', secLabel:'📝 感想', title:r.ep, text:it.text || '', at:it.at, jump:{kind:'review', id:r.id}})));
+  (state.policies || []).forEach(p => items.push({sec:'policy', secLabel:'🏛 方針会議室', title:p.title, text:p.body || '', at:p.at, jump:{kind:'policy'}}));
+  (state.topics || []).forEach(t => items.push({sec:'policy', secLabel:'🏛 方針会議室（話題）', title:t.title, text:t.memo || '', at:t.at, jump:{kind:'policy'}}));
+  (state.awai || []).forEach(x => { if(x.kind !== 'rating') items.push({sec:'awai', secLabel:'🌀 あわい置き場', title:x.title, text:x.text || '', at:x.at, jump:{kind:'awai'}}); });
+  return items;
+}
+function snippetFor(text, words){
+  const flat = (text || '').replace(/\n/g, ' ');
+  let idx = -1;
+  for(const w of words){ const i = flat.toLowerCase().indexOf(w.toLowerCase()); if(i >= 0 && (idx < 0 || i < idx)) idx = i; }
+  if(idx < 0) idx = 0;
+  const start = Math.max(0, idx - 30);
+  let snip = (start > 0 ? '…' : '') + flat.slice(start, start + 110) + (start + 110 < flat.length ? '…' : '');
+  let out = esc(snip);
+  words.forEach(w => { if(w) out = out.split(esc(w)).join('<mark>' + esc(w) + '</mark>'); });
+  return out;
+}
+function doJump(j){
+  if(j.kind === 'chat'){
+    tab = 'chat'; render();
+    setTimeout(() => { const n = document.getElementById('cm-' + j.id); if(n){ n.scrollIntoView({block:'center'}); n.classList.add('flash'); } }, 60);
+  } else if(j.kind === 'know'){ openKnowId = j.id; tab = 'know'; render(); }
+  else if(j.kind === 'exp'){ expOpen.add(j.id); tab = 'exp'; render(); }
+  else if(j.kind === 'review'){ reviewOpen.add(j.id); tab = 'review'; render(); }
+  else if(j.kind === 'policy'){ tab = 'policy'; render(); }
+  else if(j.kind === 'awai'){ tab = 'awai'; render(); }
+}
+function searchCard(it, words){
+  return '<div class="srchcard" data-jump=\'' + JSON.stringify(it.jump) + '\'><div class="sec">' + it.secLabel + ' ・ ' + fmtTime(it.at) + '</div>' +
+    '<div class="ttl">' + esc(it.title || '') + '</div><div class="snip">' + snippetFor(it.text, words) + '</div></div>';
+}
+function runSearch(){
+  const q = searchQuery.trim();
+  const box = $('#searchResults'); if(!box) return;
+  if(!q){ box.innerHTML = ''; return; }
+  const words = q.split(/[\s　]+/).filter(Boolean);
+  const items = collectSearchItems();
+  const exact = items.filter(it => { const hay = (it.title + '\n' + it.text); return words.every(w => hay.includes(w)); });
+  const exactSet = new Set(exact);
+  const nwords = words.map(normForAwai).filter(w => w.length >= 2);
+  const awai = nwords.length ? items.filter(it => !exactSet.has(it) && nwords.every(nw => { const hay = normForAwai(it.title + it.text); return hay.includes(nw) || isSubseq(nw, hay); })) : [];
+  const counts = {};
+  exact.forEach(it => counts[it.secLabel] = (counts[it.secLabel] || 0) + 1);
+  let h = '<div style="font-size:13px; color:var(--sub); margin:8px 0 2px;">⛏ ' + exact.length + '件 掘れた' + (awai.length ? '（＋あわい ' + awai.length + '件）' : '') + '</div>';
+  const chips = Object.keys(counts).map(k => '<span class="srchchip">' + k + ' <b>' + counts[k] + '</b></span>').join('');
+  if(chips) h += '<div class="srchchips">' + chips + '</div>';
+  h += exact.slice().reverse().slice(0, 60).map(it => searchCard(it, words)).join('');
+  if(exact.length > 60) h += '<div style="font-size:12.5px; color:var(--sub);">…ほか ' + (exact.length - 60) + '件（言葉を足すと絞れるよ）</div>';
+  if(awai.length){
+    h += '<div style="font-weight:700; margin:14px 0 6px;">🌀 あわいヒット（似た言葉・飛び字）</div>' +
+      awai.slice().reverse().slice(0, 30).map(it => searchCard(it, words)).join('');
+  }
+  if(!exact.length && !awai.length) h += '<div class="empty">何も掘れなかった。言葉を変えてみて。</div>';
+  box.innerHTML = h;
+  box.querySelectorAll('[data-jump]').forEach(n => n.onclick = () => doJump(JSON.parse(n.dataset.jump)));
+}
+function runDig(){
+  const box = $('#digResult'); if(!box) return;
+  const pool = [];
+  (state.chat || []).forEach(c => pool.push({secLabel:'💬 チャット', title:c.author, text:c.text || '', at:c.at, jump:{kind:'chat', id:c.id}}));
+  (state.knowledge || []).forEach(k => pool.push({secLabel:'📚 知のまとめ', title:k.title, text:k.body || '', at:k.at, jump:{kind:'know', id:k.id}}));
+  (state.reviews || []).forEach(r => (r.items || []).forEach(it => pool.push({secLabel:'📝 感想', title:r.ep, text:it.text || '', at:it.at, jump:{kind:'review', id:r.id}})));
+  (state.awai || []).forEach(x => { if(x.kind !== 'rating') pool.push({secLabel:'🌀 あわい置き場', title:x.title, text:x.text || '', at:x.at, jump:{kind:'awai'}}); });
+  if(!pool.length){ box.innerHTML = '<div class="empty">まだ掘るものがない。</div>'; return; }
+  const it = pool[Math.floor(Math.random() * pool.length)];
+  box.innerHTML = '<div style="font-size:13px; color:var(--sub); margin:6px 0;">🎲 掘り出されたもの</div>' + searchCard(it, []);
+  const n = box.querySelector('[data-jump]'); if(n) n.onclick = () => doJump(JSON.parse(n.dataset.jump));
+}
+function renderSearch(){
+  const el = $('#searchMain'); if(!el) return;
+  el.innerHTML =
+    '<div style="font-size:13px; color:var(--sub); margin-bottom:10px;">ペキテイルの全部の層を掘る検索。言葉をスペースで区切ると全部含むものだけ。</div>' +
+    '<div style="display:flex; gap:8px;"><input class="tf" id="searchInput" placeholder="掘りたい言葉" value="' + esc(searchQuery) + '" style="flex:1;"><button class="btn" id="searchGo">⛏ 掘る</button></div>' +
+    '<div id="searchResults"></div>' +
+    '<div style="margin-top:22px; border-top:1px solid var(--line); padding-top:14px;"><button class="btn sub2" id="digBtn">🎲 掘り起こす（偶然の一件）</button><div id="digResult"></div></div>';
+  const inp = $('#searchInput');
+  inp.oninput = () => { searchQuery = inp.value; };
+  inp.onkeydown = e => { if(e.key === 'Enter'){ searchQuery = inp.value; runSearch(); } };
+  $('#searchGo').onclick = () => { searchQuery = inp.value; runSearch(); };
+  $('#digBtn').onclick = runDig;
+  if(searchQuery) runSearch();
+}
+
+$('#tabSearch').onclick = () => { tab = 'search'; render(); };
 let expOpen = new Set();
 let pendingImg = null;
 function setPendingImg(d){
