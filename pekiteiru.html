@@ -215,7 +215,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-07-0724';
+const BUILD = '2026-12-07-1825';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1009,13 +1009,14 @@ function renderSearch(){
   const el = $('#searchMain'); if(!el) return;
   el.innerHTML =
     '<div style="font-size:13px; color:var(--sub); margin-bottom:10px;">ペキテイルの全部の層を掘る検索。言葉をスペースで区切ると全部含むものだけ。</div>' +
-    '<div style="display:flex; gap:8px;"><input class="tf" id="searchInput" placeholder="掘りたい言葉" value="' + esc(searchQuery) + '" style="flex:1;"><button class="btn" id="searchGo">⛏ 掘る</button></div>' +
+    '<div style="display:flex; gap:8px;"><input class="tf" id="searchInput" placeholder="掘りたい言葉" value="' + esc(searchQuery) + '" style="flex:1;"><button class="btn" id="searchGo">⛏ 掘る</button><button class="btn sub2" id="searchClear">✕ クリア</button></div>' +
     '<div id="searchResults"></div>' +
     '<div style="margin-top:22px; border-top:1px solid var(--line); padding-top:14px;"><button class="btn sub2" id="digBtn">🎲 掘り起こす（偶然の一件）</button><div id="digResult"></div></div>';
   const inp = $('#searchInput');
   inp.oninput = () => { searchQuery = inp.value; };
   inp.onkeydown = e => { if(e.key === 'Enter'){ searchQuery = inp.value; runSearch(); } };
   $('#searchGo').onclick = () => { searchQuery = inp.value; runSearch(); };
+  $('#searchClear').onclick = () => { searchQuery = ''; inp.value = ''; $('#searchResults').innerHTML = ''; inp.focus(); };
   $('#digBtn').onclick = runDig;
   if(searchQuery) runSearch();
 }
