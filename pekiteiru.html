@@ -215,7 +215,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-08-2012';
+const BUILD = '2026-12-08-2032';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -986,10 +986,10 @@ $('#tabChat').onclick = () => { tab = 'chat'; render(); };
 $('#tabKnow').onclick = () => { tab = 'know'; openKnowId = null; editingKnowId = null; render(); };
 $('#tabTree').onclick = () => { tab = 'tree'; render(); };
 $('#tabRoom').onclick = () => { tab = 'room'; render(); };
-$('#tabExp').onclick = () => { tab = 'exp'; render(); };
-$('#tabReview').onclick = () => { tab = 'review'; reviewOpen.clear(); reviewFormOpen = false; render(); };
+$('#tabExp').onclick = () => { if(tab === 'exp'){ expOpen.clear(); render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'exp'; render(); };
+$('#tabReview').onclick = () => { const re = (tab === 'review'); tab = 'review'; reviewOpen.clear(); reviewFormOpen = false; render(); if(re) window.scrollTo({top: 0, behavior: 'smooth'}); };
 $('#tabPolicy').onclick = () => { tab = 'policy'; render(); };
-$('#tabAwai').onclick = () => { tab = 'awai'; render(); };
+$('#tabAwai').onclick = () => { if(tab === 'awai'){ awaiClosed = new Set((state.awai || []).map(x => x.id)); render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'awai'; render(); };
 
 /* ===== さがす（発掘検索＋あわい検索＋掘り起こし） ===== */
 let searchQuery = '', digResult = null;
