@@ -215,7 +215,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-08-2032';
+const BUILD = '2026-12-08-2333';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -789,6 +789,21 @@ function awaiLoadImg(file, cb){
   };
   img.src = URL.createObjectURL(file);
 }
+document.addEventListener('paste', e => {
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  let file = null;
+  for(const it of items){ if(it.type && it.type.indexOf('image/') === 0){ file = it.getAsFile(); break; } }
+  if(!file) return;
+  const ae = document.activeElement;
+  const rid = (ae && ae.id && ae.id.indexOf('awr-') === 0) ? Number(ae.id.slice(4)) : null;
+  if(rid !== null && !isNaN(rid) && document.getElementById('awrp-' + rid)){
+    e.preventDefault();
+    awaiLoadImg(file, d => { awaiReplyImg = d; awaiReplyImgFor = rid; const pv = document.getElementById('awrp-' + rid); if(pv) pv.innerHTML = '<img src="' + d + '" style="height:44px; border-radius:8px; margin-top:6px;">'; });
+  } else if(awaiFormOpen && document.getElementById('awImgPrev')){
+    e.preventDefault();
+    awaiLoadImg(file, d => { awaiImg = d; const pv = document.getElementById('awImgPrev'); if(pv) pv.innerHTML = '<img src="' + d + '" style="height:44px; border-radius:8px; vertical-align:middle;"> <button class="expbtn" id="awImgDel" type="button">はずす</button>'; const del = document.getElementById('awImgDel'); if(del) del.onclick = () => { awaiImg = null; pv.innerHTML = ''; }; });
+  }
+});
 const RATERS = ['ペキ', 'テイル', 'みゅず', 'ぺん銀', 'もっ金', 'ねむ', 'もるんもるん'];
 function stars(n){ return n ? '★' + n : '―'; }
 const RATER_SHORT = {'もるんもるん': 'もるん'};
@@ -834,7 +849,7 @@ function renderAwai(){
     return nhead + '<div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + fmtText(x.text || '') + '</div>' +
       (x.img ? '<img class="chatimg" src="' + x.img + '" alt="" style="margin-top:6px;">' : '') +
       (replies ? '<div style="margin-top:12px; border-top:1px solid var(--line); padding-top:10px;">' + replies + '</div>' : '') +
-      '<div style="display:flex; gap:8px; margin-top:10px; align-items:center;"><input class="tf" id="awr-' + x.id + '" placeholder="返信を書く" style="margin-bottom:0;"><button class="expbtn" data-awimgbtn="' + x.id + '" type="button">🖼</button><button class="expbtn" data-awreply="' + x.id + '">返信する</button></div>' +
+      '<div style="display:flex; gap:8px; margin-top:10px; align-items:center;"><input class="tf" id="awr-' + x.id + '" placeholder="返信を書く（画像は貼り付けでもOK）" style="margin-bottom:0;"><button class="expbtn" data-awimgbtn="' + x.id + '" type="button">🖼</button><button class="expbtn" data-awreply="' + x.id + '">返信する</button></div>' +
       '<input type="file" id="awrf-' + x.id + '" accept="image/*" style="display:none;"><div id="awrp-' + x.id + '"></div>' +
       '<div style="margin-top:8px;"><button class="expbtn" data-awdel="' + x.id + '">削除</button></div></div>';
   }).join('');
