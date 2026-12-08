@@ -306,7 +306,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-06-0653';
+const BUILD = '2026-12-08-0950';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -1112,8 +1112,8 @@ function render(){
   if(!inSub) renderTree();
   if(selectedId != null){
     const w = wordById(selectedId);
-    if(w && !w.trashed) renderDetail(w);
-    else closeSheet();
+    if(w && w.trashed) closeSheet();
+    else if(w && ($('#sheetRoot').innerHTML || $('#detailPane').innerHTML)) renderDetail(w);
   }
 }
 function showMain(){
@@ -1178,6 +1178,14 @@ function openWord(id, center){
   renderDetail(w);
   renderTreeSel();
   if(center) centerOnWord(id);
+}
+/* 検索からのジャンプ用：詳細は開かず、木の中で選択（ハイライト）して中央に寄せるだけ */
+function locateWord(id){
+  const w = wordById(id);
+  if(!w) return;
+  selectedId = id;
+  renderTreeSel();
+  centerOnWord(id);
 }
 function renderDetail(w){
   const h = health(w);
@@ -1476,7 +1484,7 @@ function openSearch(){
           : '<div class="lrow"><div class="t">' + esc(w.name) + '</div><div class="s">' + sub + '</div><button class="hbtn restore" type="button" data-openword="' + w.id + '">🌳 木で見る</button></div>';
       }).join('') : '<div class="empty">見つからないよ</div>');
     box.querySelectorAll('[data-openword]').forEach(el => {
-      el.addEventListener('click', () => { showMain(); openWord(Number(el.dataset.openword), true); });
+      el.addEventListener('click', () => { showMain(); locateWord(Number(el.dataset.openword)); });
     });
     box.querySelectorAll('[data-trash]').forEach(el => {
       el.addEventListener('click', openTrash);
