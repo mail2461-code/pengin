@@ -215,7 +215,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-08-2000';
+const BUILD = '2026-12-08-2005';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -772,6 +772,7 @@ function topicCard(t){
 }
 
 let awaiFormOpen = false;
+let awaiClosed = new Set(); // folded awai cards
 let awaiImg = null; // image staged for a new note
 let awaiReplyImg = null, awaiReplyImgFor = null; // image staged for a reply
 function awaiLoadImg(file, cb){
@@ -804,7 +805,9 @@ function renderAwai(){
   if(!state.awai.length && !awaiFormOpen) h += '<div class="empty">まだ何もないよ。</div>';
   h += state.awai.slice().reverse().map(x => {
     if(x.kind === 'rating'){
-      let t = '<div class="expcard"><h3 style="margin:0 0 4px; font-size:16px;">' + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:8px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + ' ／ 評価は自分の列をタップ（―→★1→…→★5→―）</div>';
+      const rfold = awaiClosed.has(x.id);
+      let t = '<div class="expcard"><h3 data-awfold="' + x.id + '" style="margin:0 0 4px; font-size:16px; cursor:pointer; user-select:none;">' + (rfold ? '▶ ' : '▼ ') + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:8px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + ' ／ 評価は自分の列をタップ（―→★1→…→★5→―）</div>';
+      if(rfold) return t + '</div>';
       (x.groups || []).forEach(g => {
         t += '<div class="awgroup">' + esc(g.name) + '</div><div class="tblwrap"><table class="mdt rtbl"><thead><tr><th>キャラ</th>' + RATERS.map(r => '<th>' + (RATER_SHORT[r] || r) + '</th>').join('') + '<th>合計</th>' + '</tr></thead><tbody>';
         (g.chars || []).forEach(c => {
@@ -819,13 +822,16 @@ function renderAwai(){
       });
       return t + '</div>';
     }
+    const nfold = awaiClosed.has(x.id);
     const replies = (x.replies || []).map(rp => {
       const a = AUTHORS[rp.author] || {cls:'', icon:'💬'};
       return '<div class="msg ' + a.cls + '" style="margin-bottom:8px;"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
         '<div class="hd"><b>' + esc(rp.author) + '</b> ・ ' + fmtTime(rp.at) + '</div>' +
         (rp.text ? '<div class="tx">' + fmtText(rp.text) + '</div>' : '') + (rp.img ? '<img class="chatimg" src="' + rp.img + '" alt="">' : '') + '</div></div>';
     }).join('');
-    return '<div class="expcard"><h3 style="margin:0 0 4px; font-size:16px;">' + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:6px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + '</div><div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + fmtText(x.text || '') + '</div>' +
+    const nhead = '<div class="expcard"><h3 data-awfold="' + x.id + '" style="margin:0 0 4px; font-size:16px; cursor:pointer; user-select:none;">' + (nfold ? '▶ ' : '▼ ') + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:6px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + ((x.replies || []).length ? ' ／ 返信 ' + x.replies.length + '件' : '') + '</div>';
+    if(nfold) return nhead + '</div>';
+    return nhead + '<div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + fmtText(x.text || '') + '</div>' +
       (x.img ? '<img class="chatimg" src="' + x.img + '" alt="" style="margin-top:6px;">' : '') +
       (replies ? '<div style="margin-top:12px; border-top:1px solid var(--line); padding-top:10px;">' + replies + '</div>' : '') +
       '<div style="display:flex; gap:8px; margin-top:10px; align-items:center;"><input class="tf" id="awr-' + x.id + '" placeholder="返信を書く" style="margin-bottom:0;"><button class="expbtn" data-awimgbtn="' + x.id + '" type="button">🖼</button><button class="expbtn" data-awreply="' + x.id + '">返信する</button></div>' +
@@ -858,6 +864,11 @@ function renderAwai(){
     if(!text && !img) return;
     const ok = await commit(() => { const item = state.awai.find(x => x.id === id); if(item){ item.replies = item.replies || []; const rp = {author: myName, text, at: new Date().toISOString()}; if(img) rp.img = img; item.replies.push(rp); } }, '返信したよ');
     if(ok){ awaiReplyImg = null; awaiReplyImgFor = null; }
+  });
+  el.querySelectorAll('[data-awfold]').forEach(hd => hd.onclick = () => {
+    const id = Number(hd.dataset.awfold);
+    if(awaiClosed.has(id)) awaiClosed.delete(id); else awaiClosed.add(id);
+    renderAwai();
   });
   el.querySelectorAll('.rcell.mine').forEach(td => td.onclick = async () => {
     const id = Number(td.dataset.aw), ch = td.dataset.ch, rt = td.dataset.rt;
