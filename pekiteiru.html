@@ -216,7 +216,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-08-2340';
+const BUILD = '2026-12-08-2345';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -839,11 +839,12 @@ function renderAwai(){
       return t + '</div>';
     }
     const nfold = awaiClosed.has(x.id);
-    const replies = (x.replies || []).map(rp => {
+    const replies = (x.replies || []).map((rp, ri) => {
       const a = AUTHORS[rp.author] || {cls:'', icon:'💬'};
       return '<div class="msg ' + a.cls + '" style="margin-bottom:8px;"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
         '<div class="hd"><b>' + esc(rp.author) + '</b> ・ ' + fmtTime(rp.at) + '</div>' +
-        (rp.text ? '<div class="tx">' + fmtText(rp.text) + '</div>' : '') + (rp.img ? '<img class="chatimg" src="' + rp.img + '" alt="">' : '') + '</div></div>';
+        (rp.text ? '<div class="tx">' + fmtText(rp.text) + '</div>' : '') + (rp.img ? '<img class="chatimg" src="' + rp.img + '" alt="">' : '') +
+        (rp.author === myName ? '<div style="margin-top:4px;"><button class="expbtn" data-awrepdel="' + x.id + ':' + ri + '">削除</button></div>' : '') + '</div></div>';
     }).join('');
     const nhead = '<div class="expcard"><h3 data-awfold="' + x.id + '" style="margin:0 0 4px; font-size:16px; cursor:pointer; user-select:none;">' + (nfold ? '▶ ' : '▼ ') + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:6px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + ((x.replies || []).length ? ' ／ 返信 ' + x.replies.length + '件' : '') + '</div>';
     if(nfold) return nhead + '</div>';
@@ -875,6 +876,11 @@ function renderAwai(){
     const id = Number(f.id.slice(5));
     awaiLoadImg(e.target.files[0], d => { awaiReplyImg = d; awaiReplyImgFor = id; const p = $('#awrp-' + id); if(p) p.innerHTML = '<img src="' + d + '" style="height:44px; border-radius:8px; margin-top:6px;">'; });
     e.target.value = '';
+  });
+  el.querySelectorAll('[data-awrepdel]').forEach(b => b.onclick = async () => {
+    const parts = b.dataset.awrepdel.split(':'); const nid = Number(parts[0]); const ri = Number(parts[1]);
+    if(!confirm('この返信を消す？')) return;
+    await commit(() => { const item = state.awai.find(x => x.id === nid); if(item && item.replies) item.replies.splice(ri, 1); }, '消したよ');
   });
   el.querySelectorAll('[data-awdel]').forEach(b => b.onclick = async () => {
     const id = Number(b.dataset.awdel);
