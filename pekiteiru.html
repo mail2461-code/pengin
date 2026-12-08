@@ -215,7 +215,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-08-2005';
+const BUILD = '2026-12-08-2012';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -835,7 +835,8 @@ function renderAwai(){
       (x.img ? '<img class="chatimg" src="' + x.img + '" alt="" style="margin-top:6px;">' : '') +
       (replies ? '<div style="margin-top:12px; border-top:1px solid var(--line); padding-top:10px;">' + replies + '</div>' : '') +
       '<div style="display:flex; gap:8px; margin-top:10px; align-items:center;"><input class="tf" id="awr-' + x.id + '" placeholder="返信を書く" style="margin-bottom:0;"><button class="expbtn" data-awimgbtn="' + x.id + '" type="button">🖼</button><button class="expbtn" data-awreply="' + x.id + '">返信する</button></div>' +
-      '<input type="file" id="awrf-' + x.id + '" accept="image/*" style="display:none;"><div id="awrp-' + x.id + '"></div></div>';
+      '<input type="file" id="awrf-' + x.id + '" accept="image/*" style="display:none;"><div id="awrp-' + x.id + '"></div>' +
+      '<div style="margin-top:8px;"><button class="expbtn" data-awdel="' + x.id + '">削除</button></div></div>';
   }).join('');
   el.innerHTML = h;
   const nb = $('#awNew'); if(nb) nb.onclick = () => { awaiFormOpen = true; renderAwai(); };
@@ -844,12 +845,14 @@ function renderAwai(){
   const aif = $('#awImgFile'); if(aif) aif.onchange = e => { awaiLoadImg(e.target.files[0], d => { awaiImg = d; const p = $('#awImgPrev'); if(p) p.innerHTML = '<img src="' + d + '" style="height:44px; border-radius:8px; vertical-align:middle;"> <button class="expbtn" id="awImgDel" type="button">はずす</button>'; const del = $('#awImgDel'); if(del) del.onclick = () => { awaiImg = null; p.innerHTML = ''; }; }); e.target.value = ''; };
   if(awaiImg){ const p = $('#awImgPrev'); if(p) p.innerHTML = '<img src="' + awaiImg + '" style="height:44px; border-radius:8px; vertical-align:middle;">'; }
   const sv = $('#awSave'); if(sv) sv.onclick = async () => {
+    if(sv.disabled) return;
     const title = $('#awTitle').value.trim(); if(!title){ showBanner('タイトルを入れてね', true); return; }
+    sv.disabled = true; sv.textContent = '置いてる…';
     const text = $('#awText').value;
     const now = new Date().toISOString();
     const img = awaiImg;
     const ok = await commit(() => { const nn = {id: state.nextAwaiId++, kind:'note', title: title, text: text, by: myName, at: now}; if(img) nn.img = img; state.awai.push(nn); }, '置いたよ');
-    if(ok){ awaiFormOpen = false; awaiImg = null; }
+    if(ok){ awaiFormOpen = false; awaiImg = null; } else { sv.disabled = false; sv.textContent = '置く'; }
   };
   el.querySelectorAll('[data-awimgbtn]').forEach(b => b.onclick = () => { const f = $('#awrf-' + b.dataset.awimgbtn); if(f) f.click(); });
   el.querySelectorAll('[id^="awrf-"]').forEach(f => f.onchange = e => {
@@ -857,13 +860,20 @@ function renderAwai(){
     awaiLoadImg(e.target.files[0], d => { awaiReplyImg = d; awaiReplyImgFor = id; const p = $('#awrp-' + id); if(p) p.innerHTML = '<img src="' + d + '" style="height:44px; border-radius:8px; margin-top:6px;">'; });
     e.target.value = '';
   });
+  el.querySelectorAll('[data-awdel]').forEach(b => b.onclick = async () => {
+    const id = Number(b.dataset.awdel);
+    if(!confirm('この断片を消す？')) return;
+    await commit(() => { state.awai = state.awai.filter(x => x.id !== id); }, '消したよ');
+  });
   el.querySelectorAll('[data-awreply]').forEach(b => b.onclick = async () => {
+    if(b.disabled) return;
     const id = Number(b.dataset.awreply);
     const inp = $('#awr-' + id); const text = inp ? inp.value.trim() : '';
     const img = (awaiReplyImgFor === id) ? awaiReplyImg : null;
     if(!text && !img) return;
+    b.disabled = true;
     const ok = await commit(() => { const item = state.awai.find(x => x.id === id); if(item){ item.replies = item.replies || []; const rp = {author: myName, text, at: new Date().toISOString()}; if(img) rp.img = img; item.replies.push(rp); } }, '返信したよ');
-    if(ok){ awaiReplyImg = null; awaiReplyImgFor = null; }
+    if(ok){ awaiReplyImg = null; awaiReplyImgFor = null; } else { b.disabled = false; }
   });
   el.querySelectorAll('[data-awfold]').forEach(hd => hd.onclick = () => {
     const id = Number(hd.dataset.awfold);
