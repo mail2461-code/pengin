@@ -215,7 +215,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-08-1945';
+const BUILD = '2026-12-08-2000';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -772,6 +772,22 @@ function topicCard(t){
 }
 
 let awaiFormOpen = false;
+let awaiImg = null; // image staged for a new note
+let awaiReplyImg = null, awaiReplyImgFor = null; // image staged for a reply
+function awaiLoadImg(file, cb){
+  if(!file || !file.type || file.type.indexOf('image/') !== 0) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 1000;
+    const sc = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(img.src);
+    cb(cv.toDataURL('image/jpeg', 0.82));
+  };
+  img.src = URL.createObjectURL(file);
+}
 const RATERS = ['ペキ', 'テイル', 'みゅず', 'ぺん銀', 'もっ金', 'ねむ', 'もるんもるん'];
 function stars(n){ return n ? '★' + n : '―'; }
 const RATER_SHORT = {'もるんもるん': 'もるん'};
@@ -781,7 +797,9 @@ function renderAwai(){
   let h = '<div style="font-size:13px; color:var(--sub); margin-bottom:10px;">まだ、どの木にも入らないものを置く場所。分類はあとでいい。</div>';
   h += '<div class="rowbtns"><button class="btn" id="awNew">＋ 断片を置く</button></div>';
   if(awaiFormOpen){
-    h += '<div class="expcard"><input class="tf" id="awTitle" placeholder="タイトル"><textarea class="tf" id="awText" style="min-height:80px;" placeholder="断片の内容"></textarea><div class="rowbtns"><button class="btn" id="awSave">置く</button><button class="btn sub2" id="awCancel">やめる</button></div></div>';
+    h += '<div class="expcard"><input class="tf" id="awTitle" placeholder="タイトル"><textarea class="tf" id="awText" style="min-height:80px;" placeholder="断片の内容"></textarea>' +
+      '<div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;"><button class="expbtn" id="awImgBtn" type="button">🖼 画像を貼る</button><input type="file" id="awImgFile" accept="image/*" style="display:none;"><span id="awImgPrev"></span></div>' +
+      '<div class="rowbtns"><button class="btn" id="awSave">置く</button><button class="btn sub2" id="awCancel">やめる</button></div></div>';
   }
   if(!state.awai.length && !awaiFormOpen) h += '<div class="empty">まだ何もないよ。</div>';
   h += state.awai.slice().reverse().map(x => {
@@ -801,18 +819,46 @@ function renderAwai(){
       });
       return t + '</div>';
     }
-    return '<div class="expcard"><h3 style="margin:0 0 4px; font-size:16px;">' + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:6px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + '</div><div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + fmtText(x.text || '') + '</div></div>';
+    const replies = (x.replies || []).map(rp => {
+      const a = AUTHORS[rp.author] || {cls:'', icon:'💬'};
+      return '<div class="msg ' + a.cls + '" style="margin-bottom:8px;"><div class="av">' + (a.img ? '<img src="' + a.img + '" alt="">' : a.icon) + '</div><div class="bd">' +
+        '<div class="hd"><b>' + esc(rp.author) + '</b> ・ ' + fmtTime(rp.at) + '</div>' +
+        (rp.text ? '<div class="tx">' + fmtText(rp.text) + '</div>' : '') + (rp.img ? '<img class="chatimg" src="' + rp.img + '" alt="">' : '') + '</div></div>';
+    }).join('');
+    return '<div class="expcard"><h3 style="margin:0 0 4px; font-size:16px;">' + esc(x.title) + '</h3><div style="font-size:12px; color:var(--sub); margin-bottom:6px;">' + esc(x.by || '') + ' ・ ' + fmtTime(x.at) + '</div><div style="white-space:pre-wrap; font-size:14px; line-height:1.7;">' + fmtText(x.text || '') + '</div>' +
+      (x.img ? '<img class="chatimg" src="' + x.img + '" alt="" style="margin-top:6px;">' : '') +
+      (replies ? '<div style="margin-top:12px; border-top:1px solid var(--line); padding-top:10px;">' + replies + '</div>' : '') +
+      '<div style="display:flex; gap:8px; margin-top:10px; align-items:center;"><input class="tf" id="awr-' + x.id + '" placeholder="返信を書く" style="margin-bottom:0;"><button class="expbtn" data-awimgbtn="' + x.id + '" type="button">🖼</button><button class="expbtn" data-awreply="' + x.id + '">返信する</button></div>' +
+      '<input type="file" id="awrf-' + x.id + '" accept="image/*" style="display:none;"><div id="awrp-' + x.id + '"></div></div>';
   }).join('');
   el.innerHTML = h;
   const nb = $('#awNew'); if(nb) nb.onclick = () => { awaiFormOpen = true; renderAwai(); };
-  const cc = $('#awCancel'); if(cc) cc.onclick = () => { awaiFormOpen = false; renderAwai(); };
+  const cc = $('#awCancel'); if(cc) cc.onclick = () => { awaiFormOpen = false; awaiImg = null; renderAwai(); };
+  const aib = $('#awImgBtn'); if(aib) aib.onclick = () => $('#awImgFile').click();
+  const aif = $('#awImgFile'); if(aif) aif.onchange = e => { awaiLoadImg(e.target.files[0], d => { awaiImg = d; const p = $('#awImgPrev'); if(p) p.innerHTML = '<img src="' + d + '" style="height:44px; border-radius:8px; vertical-align:middle;"> <button class="expbtn" id="awImgDel" type="button">はずす</button>'; const del = $('#awImgDel'); if(del) del.onclick = () => { awaiImg = null; p.innerHTML = ''; }; }); e.target.value = ''; };
+  if(awaiImg){ const p = $('#awImgPrev'); if(p) p.innerHTML = '<img src="' + awaiImg + '" style="height:44px; border-radius:8px; vertical-align:middle;">'; }
   const sv = $('#awSave'); if(sv) sv.onclick = async () => {
     const title = $('#awTitle').value.trim(); if(!title){ showBanner('タイトルを入れてね', true); return; }
     const text = $('#awText').value;
     const now = new Date().toISOString();
-    const ok = await commit(() => { state.awai.push({id: state.nextAwaiId++, kind:'note', title: title, text: text, by: myName, at: now}); }, '置いたよ');
-    if(ok) awaiFormOpen = false;
+    const img = awaiImg;
+    const ok = await commit(() => { const nn = {id: state.nextAwaiId++, kind:'note', title: title, text: text, by: myName, at: now}; if(img) nn.img = img; state.awai.push(nn); }, '置いたよ');
+    if(ok){ awaiFormOpen = false; awaiImg = null; }
   };
+  el.querySelectorAll('[data-awimgbtn]').forEach(b => b.onclick = () => { const f = $('#awrf-' + b.dataset.awimgbtn); if(f) f.click(); });
+  el.querySelectorAll('[id^="awrf-"]').forEach(f => f.onchange = e => {
+    const id = Number(f.id.slice(5));
+    awaiLoadImg(e.target.files[0], d => { awaiReplyImg = d; awaiReplyImgFor = id; const p = $('#awrp-' + id); if(p) p.innerHTML = '<img src="' + d + '" style="height:44px; border-radius:8px; margin-top:6px;">'; });
+    e.target.value = '';
+  });
+  el.querySelectorAll('[data-awreply]').forEach(b => b.onclick = async () => {
+    const id = Number(b.dataset.awreply);
+    const inp = $('#awr-' + id); const text = inp ? inp.value.trim() : '';
+    const img = (awaiReplyImgFor === id) ? awaiReplyImg : null;
+    if(!text && !img) return;
+    const ok = await commit(() => { const item = state.awai.find(x => x.id === id); if(item){ item.replies = item.replies || []; const rp = {author: myName, text, at: new Date().toISOString()}; if(img) rp.img = img; item.replies.push(rp); } }, '返信したよ');
+    if(ok){ awaiReplyImg = null; awaiReplyImgFor = null; }
+  });
   el.querySelectorAll('.rcell.mine').forEach(td => td.onclick = async () => {
     const id = Number(td.dataset.aw), ch = td.dataset.ch, rt = td.dataset.rt;
     await commit(() => {
