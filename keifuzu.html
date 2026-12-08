@@ -306,7 +306,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-09-0202';
+const BUILD = '2026-12-09-0801';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -834,8 +834,12 @@ const EMBLEMS = {
   '束ねられればなんでもいい': '<line x1="15.8" y1="7.8" x2="15.8" y2="39.8"/><line x1="24" y1="5.8" x2="24" y2="41.8"/><line x1="32.2" y1="7.8" x2="32.2" y2="39.8"/><path d="M11.8 20.8 C17.8 18.3 30.2 18.3 36.2 20.8 L36.2 26.8 C30.2 24.3 17.8 24.3 11.8 26.8 Z"/><circle cx="24" cy="23.8" r="1.5" fill="currentColor" stroke="none"/>'
 };
 const LEAF_GLYPH = '<path d="M35 8 C20 10 11 19 10 36 C25 35 36 26 37 11 C36.5 9 36 8 35 8 Z"/><path d="M13.5 33.5 C19 25.5 27 17.5 34 12"/>';
+function overrideInner(data){
+  return data.split('/').map(s => s.trim()).filter(s => s).map(d => '<path d="' + d.replace(/"/g, '') + '"/>').join('');
+}
 function emblemSVG(name, sw){
-  const inner = (EMBLEMS[name] || LEAF_GLYPH).split('currentColor').join('#f9efdb');
+  const ov = (state && state.emblemOverrides) ? state.emblemOverrides[name] : null;
+  const inner = (ov ? overrideInner(ov) : (EMBLEMS[name] || LEAF_GLYPH)).split('currentColor').join('#f9efdb');
   return '<svg viewBox="0 0 48 48" fill="none" stroke="#f9efdb" stroke-width="' + (sw || 2.1) + '" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
 }
 function nodeHTML(w, pos){
@@ -1203,6 +1207,11 @@ function renderDetail(w){
   const kidChips = kids.length
     ? kids.map(c => '<button class="chip" type="button" data-open="' + c.id + '">⬇ ' + esc(c.name) + '</button>').join('')
     : '<span style="color:var(--sub); font-size:13px">（まだない）</span>';
+  const hasOv = !!((state.emblemOverrides || {})[w.name]);
+  const emblemSec = '<div class="seclabel">紋章</div>' +
+    (hasOv
+      ? '<div style="font-size:13px; color:var(--sub); margin:2px 0 8px">図案データで上書き中</div><div class="acts"><div class="row"><button class="abtn" type="button" data-act="emblemclear">紋章を元に戻す</button></div></div>'
+      : '<textarea id="emblemData" placeholder="工房の図案データを貼る" style="width:100%; box-sizing:border-box; min-height:56px; border:1.5px solid rgba(96,64,32,.25); border-radius:10px; padding:8px; font-size:12px; background:#fffdf7"></textarea><div class="acts" style="margin-top:6px"><div class="row"><button class="abtn" type="button" data-act="emblemset">🎨 紋章を入れ替える</button></div></div>');
   const sib = siblingGroupOf(w);
   const sibIdx = sib.group.findIndex(x => x.id === w.id);
   const sibLabel = sib.key === 'root' ? '根っこの並び' : '兄弟の並び';
@@ -1234,7 +1243,7 @@ function renderDetail(w){
         '<button class="abtn arrow" type="button" data-act="down" aria-label="兄弟の中で下へ" ' + (sibIdx < 0 || sibIdx >= sib.group.length - 1 ? 'disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M5 10l7 7 7-7"/></svg></button>' +
       '</div>' +
       '<div class="sibpos">' + sibLabel + ' ' + (sibIdx + 1) + ' / ' + sib.group.length + '</div>' +
-    '</div>';
+    '</div>' + emblemSec;
   showDetailPane(html);
   const pane = isWide() ? $('#detailPane') : $('#sheet');
   pane.querySelectorAll('[data-open]').forEach(el => {
@@ -1282,6 +1291,25 @@ async function detailAction(act, id){
       t.ok = !t.ok;
       addHistory(myName, '👌バッジ', t.name, t.ok ? '👌 バッジをつけた' : '👌 バッジを外した');
     }, wasOk ? '👌 バッジを外したよ' : '👌 バッジをつけたよ');
+    return;
+  }
+  if(act === 'emblemset'){
+    const ta = document.querySelector('#emblemData');
+    const data = ta ? ta.value.trim() : '';
+    if(!data || data.charAt(0) !== 'M' || !/[ML]/.test(data)){ showBanner('図案データの形じゃないみたい', true); return; }
+    await commit(() => {
+      if(!state.emblemOverrides) state.emblemOverrides = {};
+      state.emblemOverrides[w.name] = data;
+      addHistory(myName, '紋章', w.name, '🎨 図案データで紋章を入れ替えた');
+    }, '🎨 ' + w.name + ' の紋章を入れ替えたよ');
+    return;
+  }
+  if(act === 'emblemclear'){
+    if(!confirm('「' + w.name + '」の紋章を元に戻す？')) return;
+    await commit(() => {
+      if(state.emblemOverrides) delete state.emblemOverrides[w.name];
+      addHistory(myName, '紋章', w.name, '🎨 紋章の上書きを外した');
+    }, '🎨 ' + w.name + ' の紋章を元に戻したよ');
     return;
   }
   if(act === 'nutrient'){
