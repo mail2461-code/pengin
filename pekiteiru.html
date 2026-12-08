@@ -215,7 +215,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-07-1825';
+const BUILD = '2026-12-08-1945';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -248,6 +248,7 @@ function treeOf(k){
 }
 let state = null, baseContent = null, myName = localStorage.getItem('pekiteiru_name') || '';
 let tab = 'chat', openKnowId = null, editingKnowId = null; // editingKnowId: 'new' | id | null
+let newKnowTree = ''; // tree tab's grow-branch preset
 
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtText(s){
@@ -429,7 +430,7 @@ function renderKnow(){
   if(editingKnowId !== null){
     const k = editingKnowId === 'new' ? {title:'', body:''} : state.knowledge.find(x => x.id === editingKnowId);
     if(!k){ editingKnowId = null; renderKnow(); return; }
-    const curTree = k.tree && TREES[k.tree] ? k.tree : '';
+    const curTree = (editingKnowId === 'new' && newKnowTree) ? newKnowTree : (k.tree && TREES[k.tree] ? k.tree : '');
     const treeOpts = '<option value=""' + (curTree === '' ? ' selected' : '') + '>自動（タイトルや作者から振り分け）</option>' +
       Object.keys(TREES).map(key => '<option value="' + key + '"' + (curTree === key ? ' selected' : '') + '>🌳 ' + TREES[key].name + '（担当：' + TREES[key].owner + '）</option>').join('');
     el.innerHTML =
@@ -454,9 +455,9 @@ function renderKnow(){
           if(treeVal) t.tree = treeVal; else delete t.tree;
         }
       }, '保存したよ');
-      if(ok){ const id = editingKnowId === 'new' ? state.knowledge[state.knowledge.length-1].id : editingKnowId; editingKnowId = null; openKnowId = id; render(); }
+      if(ok){ const id = editingKnowId === 'new' ? state.knowledge[state.knowledge.length-1].id : editingKnowId; editingKnowId = null; newKnowTree = ''; openKnowId = id; render(); }
     };
-    $('#kCancel').onclick = () => { editingKnowId = null; render(); };
+    $('#kCancel').onclick = () => { editingKnowId = null; newKnowTree = ''; render(); };
     return;
   }
   if(openKnowId !== null){
@@ -549,10 +550,17 @@ function renderTree(){
     svg += '<text x="' + cx + '" y="' + (groundY + 30) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + T.color + '">🌳 ' + T.name + '</text>';
     svg += '<text x="' + cx + '" y="' + (groundY + 50) + '" text-anchor="middle" font-size="12" fill="#8a8172">担当：' + T.owner + ' ・ 枝 ' + n + ' 本</text>';
   });
-  el.innerHTML = '<div style="font-size:13px; color:var(--sub); margin-bottom:8px;">知のまとめは3本の木の枝として育つよ。枝の先のタイトルをタップすると、そのまとめが開く。</div>' +
-    '<div class="treewrap"><svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + svg + '</svg></div>';
+  el.innerHTML = '<div style="font-size:13px; color:var(--sub); margin-bottom:8px;">知のまとめは3本の木の枝として育つよ。枝の先のタイトルをタップすると、そのまとめが開く。下のボタンで、新しい枝を生やせるよ。</div>' +
+    '<div class="treewrap"><svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + svg + '</svg></div>' +
+    '<div class="rowbtns" style="margin-top:10px;">' +
+    Object.keys(TREES).map(key => '<button class="btn" data-grow="' + key + '">🌿 ' + TREES[key].name + 'に枝を生やす</button>').join('') +
+    '</div>';
   el.querySelectorAll('[data-k]').forEach(g => g.onclick = () => {
     openKnowId = Number(g.dataset.k); editingKnowId = null; tab = 'know'; render();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+  el.querySelectorAll('[data-grow]').forEach(b => b.onclick = () => {
+    newKnowTree = b.dataset.grow; openKnowId = null; editingKnowId = 'new'; tab = 'know'; render();
     window.scrollTo({top: 0, behavior: 'smooth'});
   });
 }
