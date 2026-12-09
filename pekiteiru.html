@@ -140,8 +140,11 @@
   #helpPopup.open{opacity:1; visibility:visible; transform:translateY(0); pointer-events:auto;}
   #helpPopupHead{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--line); font-weight:700; font-size:15px; flex:0 0 auto;}
   #helpPopupClose{border:1px solid var(--line); background:#fff; border-radius:999px; width:36px; height:36px; font-size:15px; cursor:pointer; line-height:1; flex:0 0 auto;}
-  #helpPopupBody{flex:1; overflow-y:auto; padding:12px; -webkit-overflow-scrolling:touch;}
+  #helpPopupBody{flex:1; display:flex; flex-direction:column; overflow:hidden; padding:0;}
   #helpPopupBody .tf{font-size:16px;}
+  #hpMsgs{flex:1; overflow-y:auto; padding:12px; -webkit-overflow-scrolling:touch;}
+  #hpInputArea{flex:0 0 auto;}
+  #hpInputArea:not(:empty){padding:0 12px 12px;}
   @media (max-width:560px){
     #helpFab{right:12px; bottom:86px; padding:8px 22px 8px 8px; font-size:18px;}
     #helpFab img{width:62px; height:62px;}
@@ -228,7 +231,7 @@
 <button id="helpFab" type="button"><img id="helpFabImg" alt="ペキ"><span>ペキサポ</span></button>
 <div id="helpPopup" aria-hidden="true">
   <div id="helpPopupHead"><span style="display:flex; align-items:center; gap:8px;"><img id="helpPopupImg" alt="ペキ" style="width:30px; height:30px; border-radius:50%; object-fit:cover; background:#fff;">ペキサポ</span><button id="helpPopupClose" type="button" aria-label="閉じる">✕</button></div>
-  <div id="helpPopupBody"></div>
+  <div id="helpPopupBody"><div id="hpMsgs"></div><div id="hpInputArea"></div></div>
 </div>
 <div class="composer" id="composer">
   <div class="imgprev" id="imgPrev"><img id="imgPrevImg" alt=""><span style="font-size:13px; color:var(--sub);">画像を添付中</span><button id="imgPrevDel" type="button">外す</button></div>
@@ -241,7 +244,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-0712';
+const BUILD = '2026-12-10-0727';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1259,39 +1262,65 @@ function renderHelpTab(){
   });
 }
 
-/* ---- ポップアップ側：自分の今のセッションの部屋だけ（一覧は出さない） ---- */
-function renderHelpPop(){
-  const el = $('#helpPopupBody');
-  if(!el || !helpPopupOpen) return;
-  const s = hpRoomId !== null ? helpSessionsCache.find(x => x.id === hpRoomId) : null;
-  if(!s){
-    el.innerHTML = '<div style="font-size:13.5px; color:var(--sub); line-height:1.8;">いま3部屋とも開いてるよ。どれか終わるまで待ってね。</div>';
-    return;
-  }
+/* ---- ポップアップ側：自分の今のセッションの部屋だけ（一覧は出さない） ----
+   部屋は「メッセージ一覧（#hpMsgs）」と「入力エリア（#hpInputArea）」の2領域に分ける。
+   自動読み直しでは一覧だけを作り直し、入力エリアの DOM には触らない。だから入力中でも
+   新着がその場で表示され、打っている文・フォーカス・日本語変換は一切邪魔されない。
+   入力エリアを作り直すのは、部屋や状態（入力可／終了など）が切り替わったときだけ。 */
+let hpRenderedSig = null; /* 入力エリアが今どの部屋・状態で描かれているか（部屋id＋種別） */
+function hpCurrentSession(){
+  return hpRoomId !== null ? helpSessionsCache.find(x => x.id === hpRoomId) || null : null;
+}
+function hpMsgsHTML(s){
+  if(!s) return '<div style="font-size:13.5px; color:var(--sub); line-height:1.8;">いま3部屋とも開いてるよ。どれか終わるまで待ってね。</div>';
   const st = helpStatus(s);
-  let h = '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
-    '<div style="background:#e9efdb; border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div>';
-  if(helpIsOpen(s) && s.by === myName){
-    h += '<div style="display:flex; gap:8px; margin-top:10px; align-items:flex-end;"><textarea class="tf" id="hpInput" rows="3" placeholder="書く（改行できるよ。送るときは「送る」ボタン）" style="margin-bottom:0; flex:1; min-height:64px;"></textarea><button class="expbtn" id="hpSend">送る</button></div>' +
+  return '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
+    '<div style="background:#e9efdb; border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div></div>';
+}
+function hpInputHTML(s){
+  if(!s || !helpIsOpen(s)) return '';
+  if(s.by === myName){
+    return '<div style="display:flex; gap:8px; align-items:flex-end;"><textarea class="tf" id="hpInput" rows="3" placeholder="書く（改行できるよ。送るときは「送る」ボタン）" style="margin-bottom:0; flex:1; min-height:64px;"></textarea><button class="expbtn" id="hpSend">送る</button></div>' +
       '<div style="margin-top:10px;"><button class="expbtn" id="hpDiscard">まちがえました( ꏿ_ꏿ)</button></div>' +
       '<div style="margin-top:10px;"><button class="expbtn" id="hpEnd">セッション終了</button></div>';
-  } else if(helpIsOpen(s)){
-    h += '<div style="margin-top:10px; font-size:13px; color:var(--sub);">このセッションで発言できるのは、はじめた人（' + esc(s.by) + '）だけだよ。</div>';
   }
-  h += '</div>';
-  el.innerHTML = h;
+  return '<div style="font-size:13px; color:var(--sub);">このセッションで発言できるのは、はじめた人（' + esc(s.by) + '）だけだよ。</div>';
+}
+function hpInputSig(s){
+  if(!s) return 'none';
+  if(!helpIsOpen(s)) return s.id + ':closed';
+  return s.id + (s.by === myName ? ':input' : ':note');
+}
+function hpInputBusy(){
+  const inp = $('#hpInput');
+  return !!inp && document.activeElement === inp && (hpComposing || inp.value !== '');
+}
+function hpRenderMsgs(s){
+  const mb = $('#hpMsgs');
+  if(!mb) return;
+  const st = mb.scrollTop;
+  mb.innerHTML = hpMsgsHTML(s);
+  mb.scrollTop = st;
+}
+function hpRenderInput(s){
+  const ia = $('#hpInputArea');
+  if(!ia) return;
+  ia.innerHTML = hpInputHTML(s);
+  hpRenderedSig = hpInputSig(s);
   const send = $('#hpSend');
   if(send){
     send.onclick = async () => {
       const inp = $('#hpInput'); const text = inp.value.trim(); if(!text) return;
+      /* 入力エリアは作り直されないので、セッションはクリック時点の最新を取り直す */
+      const cs = hpCurrentSession() || s;
       /* 送信する文に目印を立てる（この後のエコー再描画が、下書きとして拾って入力欄に復活させないため） */
-      hpJustSent = {id: s.id, text: text};
+      hpJustSent = {id: cs.id, text: text};
       try{
-        await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: s.id, author: myName, text: text}});
+        await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: cs.id, author: myName, text: text}});
         /* 送れたら、その場で入力欄を空にする（再描画まかせにしない） */
         const ci = $('#hpInput'); if(ci) ci.value = '';
-        if(s.status === 'confirming'){
-          await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'active'}});
+        if(cs.status === 'confirming'){
+          await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + cs.id, {method: 'PATCH', body: {status: 'active'}});
         }
         await loadHelp(); renderHelpAll(); helpPopupScrollBottom();
       }catch(e){ hpJustSent = null; showBanner(e.message || '送れなかったよ', true); }
@@ -1326,12 +1355,21 @@ function renderHelpPop(){
     }catch(e){ showBanner(e.message || '消せなかったよ', true); }
   };
 }
+function renderHelpPop(){
+  const el = $('#helpPopupBody');
+  if(!el || !helpPopupOpen) return;
+  const s = hpCurrentSession();
+  hpRenderMsgs(s);
+  /* 入力エリアは部屋・状態が切り替わったときだけ作り直す。入力中は切り替わりがあっても
+     触らない（手を離した後の読み直しで切り替わる）。 */
+  if(hpInputSig(s) !== hpRenderedSig && !hpInputBusy()) hpRenderInput(s);
+}
 function renderHelpAll(){ renderHelpTab(); renderHelpPop(); }
 /* ペキサポのポップアップ窓（右下フローティング）: 唯一の相談入口。
    開いてもタブ側の置き場表示には触らない。閉じてもタブはそのまま。 */
 let helpPopupOpen = false;
 let helpEntering = false;
-function helpPopupScrollBottom(){ const b = $('#helpPopupBody'); if(b) b.scrollTop = b.scrollHeight; }
+function helpPopupScrollBottom(){ const b = $('#hpMsgs') || $('#helpPopupBody'); if(b) b.scrollTop = b.scrollHeight; }
 /* 💬を押したら一覧を経由せず、いきなり自分のセッションの部屋へ。
    自分の開いてるセッションがあればそこへ、なければその場で作って開く。 */
 async function helpPopupShow(){
@@ -1359,7 +1397,9 @@ function helpPopupHide(){
   helpPopupOpen = false;
   const pop = $('#helpPopup');
   pop.classList.remove('open'); pop.setAttribute('aria-hidden', 'true');
-  $('#helpPopupBody').innerHTML = '';
+  const ms = $('#hpMsgs'); if(ms) ms.innerHTML = '';
+  const ia = $('#hpInputArea'); if(ia) ia.innerHTML = '';
+  hpRenderedSig = null;
 }
 if(AUTHORS['ペキ'] && AUTHORS['ペキ'].img){ $('#helpFabImg').src = AUTHORS['ペキ'].img; const hp = $('#helpPopupImg'); if(hp) hp.src = AUTHORS['ペキ'].img; }
 $('#helpFab').onclick = () => { if(helpPopupOpen) helpPopupHide(); else helpPopupShow(); };
@@ -1410,35 +1450,19 @@ $('#refreshBtn').onclick = async () => {
   try{ await loadState(); render(); showBanner('最新の状態にしたよ', false); }
   catch(e){ showBanner(e.message || '更新できなかったよ', true); }
 };
-/* ペキサポの読み直しは専用テーブルの postgres_changes が基本（入力中は作り直さない）。
+/* ペキサポの読み直しは専用テーブルの postgres_changes が基本。
    定期ポーリングはやめて、接続が戻ったときと画面が再表示されたときに1回だけ読み直す。
-   タブの置き場とポップアップの部屋の両方へ反映する。入力中ガードはポップアップの
-   入力欄に効く（タブ側には入力欄がないので、守る対象は窓の入力だけ）。 */
+   タブの置き場とポップアップの部屋の両方へ反映する。ポップアップ側は renderHelpPop が
+   メッセージ一覧だけを作り直し、入力エリアには触らないので、入力中でも新着がその場で
+   表示され、下書き・フォーカス・変換が邪魔されることはない（下書きの退避/復元は不要）。 */
 async function helpAutoRefresh(){
   if((tab !== 'help' && !helpPopupOpen) || document.hidden) return;
-  const inp = $('#hpInput');
-  if(inp && document.activeElement === inp && (hpComposing || inp.value !== '')) return;
-  const draft = inp ? inp.value : null;
-  const hadFocus = !!inp && document.activeElement === inp;
-  const sel = inp && typeof inp.selectionStart === 'number' ? inp.selectionStart : null;
-  const pbody = $('#helpPopupBody');
-  const wasNearBottom = helpPopupOpen && pbody ? (pbody.scrollHeight - pbody.scrollTop - pbody.clientHeight < 120) : false;
+  const mb = $('#hpMsgs');
+  const wasNearBottom = helpPopupOpen && mb ? (mb.scrollHeight - mb.scrollTop - mb.clientHeight < 120) : false;
   try{
     await loadHelp();
     renderHelpAll();
     if(wasNearBottom) helpPopupScrollBottom();
-    if(draft !== null){
-      const ni = $('#hpInput');
-      if(ni){
-        if(hpJustSent && hpRoomId === hpJustSent.id && draft.trim() === hpJustSent.text){
-          /* 退避した文は送信済みだった。再描画で入力欄に復活させない */
-          hpJustSent = null;
-          if(hadFocus) ni.focus();
-        } else {
-          ni.value = draft; if(hadFocus){ ni.focus(); if(sel !== null){ try{ ni.setSelectionRange(sel, sel); }catch(e){} } }
-        }
-      }
-    }
   }catch(e){ /* 更新できなかったら静かに見送る */ }
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) helpAutoRefresh(); });
