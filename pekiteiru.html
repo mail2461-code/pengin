@@ -173,7 +173,7 @@
   <div class="tab" id="tabPolicy">🏛 方針会議室</div>
   <div class="tab" id="tabAwai">🌀 あわい置き場</div>
   <div class="tab" id="tabSearch">🔍 さがす</div>
-  <div class="tab" id="tabHelp">❓ 相談</div>
+  <div class="tab" id="tabHelp">❓ ペキサポ</div>
 </div>
 </div>
 <main>
@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-1936';
+const BUILD = '2026-12-09-1942';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1171,9 +1171,11 @@ function renderHelp(){
       let h = '<div style="margin-bottom:10px;"><button class="expbtn" id="helpBack">← 部屋一覧にもどる</button></div>' +
         '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
         '<div style="background:#e9efdb; border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div>';
-      if(st !== 'closed'){
+      if(st !== 'closed' && s.by === myName){
         h += '<div style="display:flex; gap:8px; margin-top:10px;"><input class="tf" id="helpInput" placeholder="書く" style="margin-bottom:0; flex:1;"><button class="expbtn" id="helpSend">送る</button></div>' +
-          (s.by === myName ? '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div>' : '');
+          '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div>';
+      } else if(st !== 'closed'){
+        h += '<div style="margin-top:10px; font-size:13px; color:var(--sub);">このセッションで発言できるのは、はじめた人（' + esc(s.by) + '）だけだよ。見るのは自由だよ。</div>';
       }
       h += '</div>';
       el.innerHTML = h;
@@ -1210,7 +1212,7 @@ function renderHelp(){
     }
     helpRoomId = null;
   }
-  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">ペキテイルの使い方の相談窓口。セッションをはじめるとペキが来るよ。<br>セッションは、終了ボタンを押すか、応答が5分以上ないと終わる。同時に開けるのは3部屋まで。</div>';
+  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">ペキサポへようこそ。ペキテイルの使い方のサポート窓口だよ。セッションをはじめるとペキが対応するよ。<br>セッションは、終了ボタンを押すか、応答が5分以上ないと終わる。同時に開けるのは3部屋まで。発言できるのは、セッションをはじめた人だけだよ。</div>';
   if(opens.length){
     h += '<div style="margin:4px 0 8px; font-size:13px; color:var(--sub);">開いてるセッション</div>' + opens.map(s =>
       '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (helpStatus(s) === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
