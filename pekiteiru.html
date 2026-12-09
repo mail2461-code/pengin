@@ -132,6 +132,20 @@
   .srchchips{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;}
   .srchchip{font-size:12.5px; border:1px solid var(--line); border-radius:999px; padding:3px 10px; background:#efe8da; color:var(--sub);}
   .srchchip b{color:var(--text);}
+  /* ペキサポ フローティングボタン＋ポップアップ窓（フラット、影・グラデなし） */
+  #helpFab{position:fixed; right:14px; bottom:84px; z-index:40; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:10px 16px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;}
+  #helpFab:active{opacity:.75;}
+  #helpPopup{position:fixed; right:14px; bottom:140px; z-index:45; width:min(360px, calc(100vw - 28px)); height:min(480px, calc(100dvh - 220px)); background:var(--card); border:1px solid var(--line); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .18s ease, transform .18s ease, visibility .18s; pointer-events:none;}
+  #helpPopup.open{opacity:1; visibility:visible; transform:translateY(0); pointer-events:auto;}
+  #helpPopupHead{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--line); font-weight:700; font-size:15px; flex:0 0 auto;}
+  #helpPopupClose{border:1px solid var(--line); background:#fff; border-radius:999px; width:36px; height:36px; font-size:15px; cursor:pointer; line-height:1; flex:0 0 auto;}
+  #helpPopupBody{flex:1; overflow-y:auto; padding:12px; -webkit-overflow-scrolling:touch;}
+  #helpPopupBody .tf{font-size:16px;}
+  @media (max-width:560px){
+    #helpFab{right:12px; bottom:86px; padding:12px 18px; font-size:16px;}
+    #helpPopup{left:8px; right:8px; width:auto; bottom:148px; height:min(62dvh, 520px);}
+    #helpPopupClose{width:44px; height:44px;}
+  }
 </style>
 </head>
 <body>
@@ -209,6 +223,11 @@
     <div id="helpMain"></div>
   </div>
 </main>
+<button id="helpFab" type="button">💬 ペキサポ</button>
+<div id="helpPopup" aria-hidden="true">
+  <div id="helpPopupHead"><span>❓ ペキサポ</span><button id="helpPopupClose" type="button" aria-label="閉じる">✕</button></div>
+  <div id="helpPopupBody"></div>
+</div>
 <div class="composer" id="composer">
   <div class="imgprev" id="imgPrev"><img id="imgPrevImg" alt=""><span style="font-size:13px; color:var(--sub);">画像を添付中</span><button id="imgPrevDel" type="button">外す</button></div>
   <div class="in">
@@ -220,7 +239,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-0617';
+const BUILD = '2026-12-10-0630';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1201,7 +1220,7 @@ function helpMsgsHTML(s){
   }).join('');
 }
 function renderHelp(){
-  const el = $('#helpMain');
+  const el = helpTarget();
   if(!el) return;
   if(!helpLoaded){ helpLoaded = true; loadHelp().then(() => renderHelp()).catch(() => { helpLoaded = false; }); }
   const sessions = helpSessionsCache;
@@ -1231,13 +1250,14 @@ function renderHelp(){
             if(s.status === 'confirming'){
               await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'active'}});
             }
-            await loadHelp(); renderHelp();
+            await loadHelp(); renderHelp(); helpPopupScrollBottom();
           }catch(e){ showBanner(e.message || '送れなかったよ', true); }
         };
         const inp = $('#helpInput');
         if(inp){
           inp.addEventListener('compositionstart', () => { helpComposing = true; });
           inp.addEventListener('compositionend', () => { helpComposing = false; });
+          inp.addEventListener('focus', () => { if(helpPopupOpen) setTimeout(helpPopupScrollBottom, 150); });
         }
       }
       const end = $('#helpEnd');
@@ -1293,6 +1313,27 @@ function renderHelp(){
     elm.onclick = () => { const id = +elm.dataset.helpfold; if(helpOpenPast.has(id)) helpOpenPast.delete(id); else helpOpenPast.add(id); renderHelp(); };
   });
 }
+/* ペキサポのポップアップ窓（右下フローティング）: 描画先は窓とタブで1つだけ。
+   窓が開いている間はタブ側を空にして ID の二重化を防ぐ。閉じたらタブへ戻す。 */
+let helpPopupOpen = false;
+function helpTarget(){ return helpPopupOpen ? $('#helpPopupBody') : $('#helpMain'); }
+function helpPopupScrollBottom(){ const b = $('#helpPopupBody'); if(b) b.scrollTop = b.scrollHeight; }
+function helpPopupShow(){
+  helpPopupOpen = true;
+  const pop = $('#helpPopup');
+  pop.classList.add('open'); pop.setAttribute('aria-hidden', 'false');
+  $('#helpMain').innerHTML = '';
+  loadHelp().then(() => { renderHelp(); helpPopupScrollBottom(); }).catch(() => {});
+}
+function helpPopupHide(){
+  helpPopupOpen = false;
+  const pop = $('#helpPopup');
+  pop.classList.remove('open'); pop.setAttribute('aria-hidden', 'true');
+  $('#helpPopupBody').innerHTML = '';
+  if(tab === 'help') renderHelp();
+}
+$('#helpFab').onclick = () => { if(helpPopupOpen) helpPopupHide(); else helpPopupShow(); };
+$('#helpPopupClose').onclick = helpPopupHide;
 $('#tabHelp').onclick = () => { if(tab === 'help'){ helpRoomId = null; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'help'; render(); loadHelp().then(() => renderHelp()).catch(() => {}); };
 $('#tabSearch').onclick = () => { tab = 'search'; render(); };
 let expOpen = new Set();
@@ -1343,15 +1384,18 @@ $('#refreshBtn').onclick = async () => {
    定期ポーリングはやめて、接続が戻ったときと画面が再表示されたときに1回だけ読み直す */
 let helpComposing = false;
 async function helpAutoRefresh(){
-  if(tab !== 'help' || document.hidden) return;
+  if((tab !== 'help' && !helpPopupOpen) || document.hidden) return;
   const inp = $('#helpInput');
   if(inp && document.activeElement === inp && (helpComposing || inp.value !== '')) return;
   const draft = inp ? inp.value : null;
   const hadFocus = !!inp && document.activeElement === inp;
   const sel = inp && typeof inp.selectionStart === 'number' ? inp.selectionStart : null;
+  const pbody = $('#helpPopupBody');
+  const wasNearBottom = helpPopupOpen && pbody ? (pbody.scrollHeight - pbody.scrollTop - pbody.clientHeight < 120) : false;
   try{
     await loadHelp();
     renderHelp();
+    if(wasNearBottom) helpPopupScrollBottom();
     if(draft !== null){
       const ni = $('#helpInput');
       if(ni){ ni.value = draft; if(hadFocus){ ni.focus(); if(sel !== null){ try{ ni.setSelectionRange(sel, sel); }catch(e){} } } }
