@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-0519';
+const BUILD = '2026-12-10-0525';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1189,7 +1189,7 @@ function renderHelp(){
         '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
         '<div style="background:#e9efdb; border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div>';
       if(st !== 'closed' && s.by === myName){
-        h += '<div style="display:flex; gap:8px; margin-top:10px;"><input class="tf" id="helpInput" placeholder="書く" style="margin-bottom:0; flex:1;"><button class="expbtn" id="helpSend">送る</button></div>' +
+        h += '<div style="display:flex; gap:8px; margin-top:10px; align-items:flex-end;"><textarea class="tf" id="helpInput" rows="3" placeholder="書く（改行できるよ。送るときは「送る」ボタン）" style="margin-bottom:0; flex:1; min-height:64px;"></textarea><button class="expbtn" id="helpSend">送る</button></div>' +
           '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div>';
       } else if(st !== 'closed'){
         h += '<div style="margin-top:10px; font-size:13px; color:var(--sub);">このセッションで発言できるのは、はじめた人（' + esc(s.by) + '）だけだよ。見るのは自由だよ。</div>';
@@ -1212,7 +1212,6 @@ function renderHelp(){
         send.onclick = doSend;
         const inp = $('#helpInput');
         if(inp){
-          inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); doSend(); } };
           inp.addEventListener('compositionstart', () => { helpComposing = true; });
           inp.addEventListener('compositionend', () => { helpComposing = false; });
         }
