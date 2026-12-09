@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-1332';
+const BUILD = '2026-12-09-1340';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1276,6 +1276,21 @@ $('#refreshBtn').onclick = async () => {
   try{ await loadState(); render(); showBanner('最新の状態にしたよ', false); }
   catch(e){ showBanner(e.message || '更新できなかったよ', true); }
 };
+/* 相談タブを開いている間だけ、8秒おきにゆるく自動更新（入力中の文字とフォーカスは守る） */
+setInterval(async () => {
+  if(tab !== 'help' || document.hidden || !state) return;
+  const inp = $('#helpInput');
+  const draft = inp ? inp.value : null;
+  const hadFocus = !!inp && document.activeElement === inp;
+  try{
+    await loadState();
+    render();
+    if(draft !== null){
+      const ni = $('#helpInput');
+      if(ni){ ni.value = draft; if(hadFocus) ni.focus(); }
+    }
+  }catch(e){ /* 更新できなかったら静かに見送る */ }
+}, 8000);
 $('#switchUser').onclick = e => {
   e.preventDefault();
   localStorage.removeItem('pekiteiru_ok_2501');
