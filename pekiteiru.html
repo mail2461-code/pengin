@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-1350';
+const BUILD = '2026-12-09-1358';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1181,7 +1181,11 @@ function renderHelp(){
         };
         send.onclick = doSend;
         const inp = $('#helpInput');
-        if(inp) inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); doSend(); } };
+        if(inp){
+          inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); doSend(); } };
+          inp.addEventListener('compositionstart', () => { helpComposing = true; });
+          inp.addEventListener('compositionend', () => { helpComposing = false; });
+        }
       }
       const end = $('#helpEnd');
       if(end) end.onclick = async () => {
@@ -1276,18 +1280,21 @@ $('#refreshBtn').onclick = async () => {
   try{ await loadState(); render(); showBanner('最新の状態にしたよ', false); }
   catch(e){ showBanner(e.message || '更新できなかったよ', true); }
 };
-/* 相談タブを開いている間だけ、8秒おきにゆるく自動更新（入力中の文字とフォーカスは守る） */
+/* 相談タブを開いている間だけ、8秒おきにゆるく自動更新（入力中は作り直さない） */
+let helpComposing = false;
 setInterval(async () => {
   if(tab !== 'help' || document.hidden || !state) return;
   const inp = $('#helpInput');
+  if(inp && document.activeElement === inp && (helpComposing || inp.value !== '')) return;
   const draft = inp ? inp.value : null;
   const hadFocus = !!inp && document.activeElement === inp;
+  const sel = inp && typeof inp.selectionStart === 'number' ? inp.selectionStart : null;
   try{
     await loadState();
     render();
     if(draft !== null){
       const ni = $('#helpInput');
-      if(ni){ ni.value = draft; if(hadFocus) ni.focus(); }
+      if(ni){ ni.value = draft; if(hadFocus){ ni.focus(); if(sel !== null){ try{ ni.setSelectionRange(sel, sel); }catch(e){} } } }
     }
   }catch(e){ /* 更新できなかったら静かに見送る */ }
 }, 8000);
