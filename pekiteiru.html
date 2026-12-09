@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-1840';
+const BUILD = '2026-12-09-1908';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -392,6 +392,7 @@ async function saveState(){
   });
   if(!res.ok) throw new Error('保存に失敗したよ（' + res.status + '）');
   baseContent = body;
+  rtNotifyChanged();
 }
 async function commit(mutFn, okMsg){
   try{ mutFn(); await saveState(); render(); if(okMsg) showBanner(okMsg, false); return true; }
@@ -1280,9 +1281,10 @@ $('#refreshBtn').onclick = async () => {
   try{ await loadState(); render(); showBanner('最新の状態にしたよ', false); }
   catch(e){ showBanner(e.message || '更新できなかったよ', true); }
 };
-/* 相談タブを開いている間だけ、8秒おきにゆるく自動更新（入力中は作り直さない） */
+/* 相談タブを開いている間だけ自動更新（入力中は作り直さない）。
+   基本は Realtime の合図で即読み直し、8秒ポーリングは合図が届かなかったときの保険 */
 let helpComposing = false;
-setInterval(async () => {
+async function helpAutoRefresh(){
   if(tab !== 'help' || document.hidden || !state) return;
   const inp = $('#helpInput');
   if(inp && document.activeElement === inp && (helpComposing || inp.value !== '')) return;
@@ -1297,7 +1299,39 @@ setInterval(async () => {
       if(ni){ ni.value = draft; if(hadFocus){ ni.focus(); if(sel !== null){ try{ ni.setSelectionRange(sel, sel); }catch(e){} } } }
     }
   }catch(e){ /* 更新できなかったら静かに見送る */ }
-}, 8000);
+}
+setInterval(helpAutoRefresh, 8000);
+/* リアルタイム合図（Supabase Realtime Broadcast）: 誰かが保存したら 'changed' が飛び、受けた側は即読み直す */
+let rtWs = null, rtJoined = false, rtRef = 0, rtRetry = 1000, rtHb = null;
+function rtNotifyChanged(){
+  if(!rtWs || !rtJoined) return;
+  try{ rtWs.send(JSON.stringify({topic:'realtime:pekiteiru-live', event:'broadcast', payload:{type:'broadcast', event:'changed', payload:{by: myName || '', at: Date.now()}}, ref: String(++rtRef)})); }catch(e){}
+}
+function rtConnect(){
+  if(rtWs) return;
+  let ws;
+  try{ ws = new WebSocket('wss://' + SB_URL.replace(/^https:\/\//, '') + '/realtime/v1/websocket?apikey=' + SB_KEY + '&vsn=1.0.0'); }
+  catch(e){ setTimeout(rtConnect, 5000); return; }
+  rtWs = ws;
+  ws.onopen = () => {
+    rtRetry = 1000;
+    try{ ws.send(JSON.stringify({topic:'realtime:pekiteiru-live', event:'phx_join', payload:{config:{broadcast:{ack:false, self:false}, presence:{key:''}}, access_token: SB_KEY}, ref: String(++rtRef)})); }catch(e){}
+    rtHb = setInterval(() => { try{ ws.send(JSON.stringify({topic:'phoenix', event:'heartbeat', payload:{}, ref: String(++rtRef)})); }catch(e){} }, 15000);
+  };
+  ws.onmessage = ev => {
+    let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.topic === 'realtime:pekiteiru-live' && m.event === 'phx_reply' && m.payload && m.payload.status === 'ok') rtJoined = true;
+    if(m.event === 'broadcast' && m.payload && m.payload.event === 'changed') helpAutoRefresh();
+  };
+  ws.onclose = () => {
+    rtJoined = false; rtWs = null;
+    if(rtHb){ clearInterval(rtHb); rtHb = null; }
+    setTimeout(rtConnect, rtRetry);
+    rtRetry = Math.min(rtRetry * 2, 30000);
+  };
+  ws.onerror = () => { try{ ws.close(); }catch(e){} };
+}
+rtConnect();
 $('#switchUser').onclick = e => {
   e.preventDefault();
   localStorage.removeItem('pekiteiru_ok_2501');
