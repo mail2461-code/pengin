@@ -189,7 +189,7 @@
   <div class="tab" id="tabPolicy">🏛 方針会議室</div>
   <div class="tab" id="tabAwai">🌀 あわい置き場</div>
   <div class="tab" id="tabSearch">🔍 さがす</div>
-  <div class="tab" id="tabHelp">❓ ペキサポ</div>
+  <div class="tab" id="tabHelp">ペキサポ</div>
 </div>
 </div>
 <main>
@@ -227,7 +227,7 @@
 </main>
 <button id="helpFab" type="button"><img id="helpFabImg" alt="ペキ"><span>ペキサポ</span></button>
 <div id="helpPopup" aria-hidden="true">
-  <div id="helpPopupHead"><span>❓ ペキサポ</span><button id="helpPopupClose" type="button" aria-label="閉じる">✕</button></div>
+  <div id="helpPopupHead"><span style="display:flex; align-items:center; gap:8px;"><img id="helpPopupImg" alt="ペキ" style="width:30px; height:30px; border-radius:50%; object-fit:cover; background:#fff;">ペキサポ</span><button id="helpPopupClose" type="button" aria-label="閉じる">✕</button></div>
   <div id="helpPopupBody"></div>
 </div>
 <div class="composer" id="composer">
@@ -241,7 +241,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-0645';
+const BUILD = '2026-12-10-0707';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1172,6 +1172,7 @@ let helpOpenPast = new Set();
 let helpRoomId = null;
 let helpSessionsCache = [];
 let helpLoaded = false;
+let helpJustSent = null; /* 送信したばかりの文（{id, text}）。エコー再描画の下書き復元で送信済みの文を拾い直さないための目印 */
 async function helpApi(path, opts){
   opts = opts || {};
   const headers = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY};
@@ -1258,16 +1259,21 @@ function renderHelp(){
       if(send){
         send.onclick = async () => {
           const inp = $('#helpInput'); const text = inp.value.trim(); if(!text) return;
+          /* 送信する文に目印を立てる（この後のエコー再描画が、下書きとして拾って入力欄に復活させないため） */
+          helpJustSent = {id: s.id, text: text};
           try{
             await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: s.id, author: myName, text: text}});
+            /* 送れたら、その場で入力欄を空にする（再描画まかせにしない） */
+            const ci = $('#helpInput'); if(ci) ci.value = '';
             if(s.status === 'confirming'){
               await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'active'}});
             }
             await loadHelp(); renderHelp(); helpPopupScrollBottom();
-          }catch(e){ showBanner(e.message || '送れなかったよ', true); }
+          }catch(e){ helpJustSent = null; showBanner(e.message || '送れなかったよ', true); }
         };
         const inp = $('#helpInput');
         if(inp){
+          inp.addEventListener('input', () => { if(helpJustSent && inp.value.trim() !== helpJustSent.text) helpJustSent = null; });
           inp.addEventListener('compositionstart', () => { helpComposing = true; });
           inp.addEventListener('compositionend', () => { helpComposing = false; });
           inp.addEventListener('focus', () => { if(helpPopupOpen) setTimeout(helpPopupScrollBottom, 150); });
@@ -1369,7 +1375,7 @@ function helpPopupHide(){
   $('#helpPopupBody').innerHTML = '';
   if(tab === 'help') renderHelp();
 }
-if(AUTHORS['ペキ'] && AUTHORS['ペキ'].img) $('#helpFabImg').src = AUTHORS['ペキ'].img;
+if(AUTHORS['ペキ'] && AUTHORS['ペキ'].img){ $('#helpFabImg').src = AUTHORS['ペキ'].img; const hp = $('#helpPopupImg'); if(hp) hp.src = AUTHORS['ペキ'].img; }
 $('#helpFab').onclick = () => { if(helpPopupOpen) helpPopupHide(); else helpPopupShow(); };
 $('#helpPopupClose').onclick = helpPopupHide;
 $('#tabHelp').onclick = () => { if(tab === 'help'){ helpRoomId = null; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'help'; render(); loadHelp().then(() => renderHelp()).catch(() => {}); };
@@ -1436,7 +1442,15 @@ async function helpAutoRefresh(){
     if(wasNearBottom) helpPopupScrollBottom();
     if(draft !== null){
       const ni = $('#helpInput');
-      if(ni){ ni.value = draft; if(hadFocus){ ni.focus(); if(sel !== null){ try{ ni.setSelectionRange(sel, sel); }catch(e){} } } }
+      if(ni){
+        if(helpJustSent && helpRoomId === helpJustSent.id && draft.trim() === helpJustSent.text){
+          /* 退避した文は送信済みだった。再描画で入力欄に復活させない */
+          helpJustSent = null;
+          if(hadFocus) ni.focus();
+        } else {
+          ni.value = draft; if(hadFocus){ ni.focus(); if(sel !== null){ try{ ni.setSelectionRange(sel, sel); }catch(e){} } }
+        }
+      }
     }
   }catch(e){ /* 更新できなかったら静かに見送る */ }
 }
