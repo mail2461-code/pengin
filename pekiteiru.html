@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-1929';
+const BUILD = '2026-12-09-1936';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1291,8 +1291,8 @@ $('#refreshBtn').onclick = async () => {
   try{ await loadState(); render(); showBanner('最新の状態にしたよ', false); }
   catch(e){ showBanner(e.message || '更新できなかったよ', true); }
 };
-/* 相談タブを開いている間だけ自動更新（入力中は作り直さない）。
-   基本は Realtime の合図で即読み直し、8秒ポーリングは合図が届かなかったときの保険 */
+/* 相談タブの読み直しは Realtime の合図が基本（入力中は作り直さない）。
+   定期ポーリングはやめて、接続が戻ったときと画面が再表示されたときに1回だけ読み直す */
 let helpComposing = false;
 async function helpAutoRefresh(){
   if(tab !== 'help' || document.hidden || !state) return;
@@ -1310,9 +1310,10 @@ async function helpAutoRefresh(){
     }
   }catch(e){ /* 更新できなかったら静かに見送る */ }
 }
-setInterval(helpAutoRefresh, 8000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) helpAutoRefresh(); });
+window.addEventListener('online', () => { rtConnect(); helpAutoRefresh(); });
 /* リアルタイム合図（Supabase Realtime Broadcast）: 誰かが保存したら 'changed' が飛び、受けた側は即読み直す */
-let rtWs = null, rtJoined = false, rtRef = 0, rtRetry = 1000, rtHb = null;
+let rtWs = null, rtJoined = false, rtRef = 0, rtRetry = 1000, rtHb = null, rtEverJoined = false;
 function rtNotifyChanged(){
   if(!rtWs || !rtJoined) return;
   try{ rtWs.send(JSON.stringify({topic:'realtime:pekiteiru-live', event:'broadcast', payload:{type:'broadcast', event:'changed', payload:{by: myName || '', at: Date.now()}}, ref: String(++rtRef)})); }catch(e){}
@@ -1330,7 +1331,7 @@ function rtConnect(){
   };
   ws.onmessage = ev => {
     let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
-    if(m.topic === 'realtime:pekiteiru-live' && m.event === 'phx_reply' && m.payload && m.payload.status === 'ok') rtJoined = true;
+    if(m.topic === 'realtime:pekiteiru-live' && m.event === 'phx_reply' && m.payload && m.payload.status === 'ok'){ if(rtEverJoined) helpAutoRefresh(); rtJoined = true; rtEverJoined = true; }
     if(m.event === 'broadcast' && m.payload && m.payload.event === 'changed') helpAutoRefresh();
   };
   ws.onclose = () => {
