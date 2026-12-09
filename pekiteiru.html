@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-2158';
+const BUILD = '2026-12-10-0519';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1254,7 +1254,8 @@ function renderHelp(){
       const nowOpen = state.helpSessions.filter(x => helpStatus(x) !== 'closed').length;
       if(nowOpen >= 3) return;
       nid = state.nextHelpId++;
-      state.helpSessions.push({id: nid, by: myName, startedAt: new Date().toISOString(), status: 'confirming', messages: []});
+      const nowIso = new Date().toISOString();
+      state.helpSessions.push({id: nid, by: myName, startedAt: nowIso, status: 'confirming', messages: [{author: 'ペキ', text: 'ペキサポへようこそ。セッションをはじめるよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。今日はどうしました？', at: nowIso}]});
     }, 'ペキを呼んだよ');
     if(nid !== null){ helpRoomId = nid; renderHelp(); }
   };
