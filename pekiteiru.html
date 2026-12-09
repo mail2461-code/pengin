@@ -173,6 +173,7 @@
   <div class="tab" id="tabPolicy">🏛 方針会議室</div>
   <div class="tab" id="tabAwai">🌀 あわい置き場</div>
   <div class="tab" id="tabSearch">🔍 さがす</div>
+  <div class="tab" id="tabHelp">❓ 相談</div>
 </div>
 </div>
 <main>
@@ -204,6 +205,9 @@
   <div class="panel" id="panelSearch" style="display:none;">
     <div id="searchMain"></div>
   </div>
+  <div class="panel" id="panelHelp" style="display:none;">
+    <div id="helpMain"></div>
+  </div>
 </main>
 <div class="composer" id="composer">
   <div class="imgprev" id="imgPrev"><img id="imgPrevImg" alt=""><span style="font-size:13px; color:var(--sub);">画像を添付中</span><button id="imgPrevDel" type="button">外す</button></div>
@@ -216,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-0930';
+const BUILD = '2026-12-09-1325';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -363,6 +367,9 @@ function normalize(st){
   st.nextTopicId = st.nextTopicId || (st.topics.reduce((m,x)=>Math.max(m,x.id),0) + 1);
   st.awai = Array.isArray(st.awai) ? st.awai : [];
   st.nextAwaiId = st.nextAwaiId || (st.awai.reduce((m,x)=>Math.max(m,x.id),0) + 1);
+  st.helpSessions = Array.isArray(st.helpSessions) ? st.helpSessions : [];
+  st.helpSessions.forEach(s => { if(!Array.isArray(s.messages)) s.messages = []; });
+  st.nextHelpId = st.nextHelpId || (st.helpSessions.reduce((m,x)=>Math.max(m,x.id),0) + 1);
   return st;
 }
 async function loadState(){
@@ -404,6 +411,7 @@ function render(){
   $('#tabPolicy').className = 'tab' + (tab === 'policy' ? ' on' : '');
   $('#tabAwai').className = 'tab' + (tab === 'awai' ? ' on' : '');
   $('#tabSearch').className = 'tab' + (tab === 'search' ? ' on' : '');
+  $('#tabHelp').className = 'tab' + (tab === 'help' ? ' on' : '');
   $('#panelChat').style.display = tab === 'chat' ? '' : 'none';
   $('#panelKnow').style.display = tab === 'know' ? '' : 'none';
   $('#panelTree').style.display = tab === 'tree' ? '' : 'none';
@@ -413,8 +421,9 @@ function render(){
   $('#panelPolicy').style.display = tab === 'policy' ? '' : 'none';
   $('#panelAwai').style.display = tab === 'awai' ? '' : 'none';
   $('#panelSearch').style.display = tab === 'search' ? '' : 'none';
+  $('#panelHelp').style.display = tab === 'help' ? '' : 'none';
   $('#composer').style.display = tab === 'chat' ? '' : 'none';
-  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy(); renderAwai(); renderSearch();
+  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy(); renderAwai(); renderSearch(); renderHelp();
 }
 function renderChat(){
   const el = $('#chatList');
@@ -1118,6 +1127,83 @@ function renderSearch(){
   if(searchQuery) runSearch();
 }
 
+/* ================= help (相談窓口) ================= */
+let helpOpenPast = new Set();
+function helpStatus(s){
+  if(s.status === 'closed') return 'closed';
+  const msgs = s.messages || [];
+  const now = Date.now();
+  if(s.status === 'confirming'){
+    const conf = msgs.find(m => m.author === 'ペキ');
+    if(conf && now - new Date(conf.at).getTime() > 2 * 60 * 1000) return 'closed';
+    return 'confirming';
+  }
+  if(s.status === 'active'){
+    const last = msgs.length ? new Date(msgs[msgs.length - 1].at).getTime() : new Date(s.startedAt).getTime();
+    if(now - last > 5 * 60 * 1000) return 'closed';
+  }
+  return s.status;
+}
+function helpMsgsHTML(s){
+  return (s.messages || []).map(m => '<div style="font-size:14px; margin-top:8px; white-space:pre-wrap;"><b>' + esc(m.author) + '</b>：' + fmtText(m.text) + '</div>').join('');
+}
+function renderHelp(){
+  const el = $('#helpMain');
+  if(!el) return;
+  const sessions = state.helpSessions || [];
+  const open = sessions.find(s => helpStatus(s) !== 'closed');
+  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">ペキテイルの使い方の相談窓口。セッションをはじめるとペキが来るよ。<br>セッションは、終了ボタンを押すか、応答が5分以上ないと終わる。</div>';
+  if(open){
+    const st = helpStatus(open);
+    h += '<div class="expcard"><h3>セッション #' + open.id + '（' + esc(open.by) + '）<span class="expbadge">' + (st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
+      '<div>' + helpMsgsHTML(open) + '</div>' +
+      '<div style="display:flex; gap:8px; margin-top:10px;"><input class="tf" id="helpInput" placeholder="書く" style="margin-bottom:0; flex:1;"><button class="expbtn" id="helpSend">送る</button></div>' +
+      '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div></div>';
+  } else {
+    h += '<button class="btn" id="helpStart">セッションをはじめる</button>';
+  }
+  const past = sessions.filter(s => helpStatus(s) === 'closed').slice().reverse();
+  if(past.length){
+    h += '<div style="margin-top:18px; font-size:13px; color:var(--sub);">終わったセッション</div>' + past.map(s =>
+      '<div class="expcard"><h3 data-helpfold="' + s.id + '" style="cursor:pointer; user-select:none;">' + (helpOpenPast.has(s.id) ? '▼ ' : '▶ ') + 'セッション #' + s.id + '（' + esc(s.by) + '）</h3>' +
+      (helpOpenPast.has(s.id) ? '<div>' + helpMsgsHTML(s) + '</div>' : '') + '</div>').join('');
+  }
+  el.innerHTML = h;
+  const hs = $('#helpStart');
+  if(hs) hs.onclick = async () => {
+    await commit(() => {
+      state.helpSessions.push({id: state.nextHelpId++, by: myName, startedAt: new Date().toISOString(), status: 'confirming', messages: []});
+    }, 'ペキを呼んだよ');
+  };
+  const send = $('#helpSend');
+  if(send){
+    const doSend = async () => {
+      const inp = $('#helpInput'); const text = inp.value.trim(); if(!text) return;
+      await commit(() => {
+        const s = state.helpSessions.find(x => x.id === open.id);
+        if(s){
+          s.messages.push({author: myName, text, at: new Date().toISOString()});
+          if(s.status === 'confirming' && s.messages.some(m => m.author === 'ペキ')) s.status = 'active';
+        }
+      });
+    };
+    send.onclick = doSend;
+    const inp = $('#helpInput');
+    if(inp) inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); doSend(); } };
+  }
+  const end = $('#helpEnd');
+  if(end) end.onclick = async () => {
+    if(!confirm('セッションを終わる？')) return;
+    await commit(() => {
+      const s = state.helpSessions.find(x => x.id === open.id);
+      if(s){ s.status = 'closed'; s.closedAt = new Date().toISOString(); }
+    }, 'セッションを終わったよ');
+  };
+  el.querySelectorAll('[data-helpfold]').forEach(elm => {
+    elm.onclick = () => { const id = +elm.dataset.helpfold; if(helpOpenPast.has(id)) helpOpenPast.delete(id); else helpOpenPast.add(id); renderHelp(); };
+  });
+}
+$('#tabHelp').onclick = () => { tab = 'help'; render(); };
 $('#tabSearch').onclick = () => { tab = 'search'; render(); };
 let expOpen = new Set();
 let pendingImg = null;
