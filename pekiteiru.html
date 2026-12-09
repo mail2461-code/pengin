@@ -16,8 +16,8 @@
   header{border-bottom:1px solid var(--line); padding:10px 14px 8px;}
   header .ttl{font-size:19px; font-weight:700; letter-spacing:.04em;}
   header .sub{font-size:12px; color:var(--sub);}
-  .tabs{display:flex; gap:8px; padding:10px 14px 0;}
-  .tab{flex:1; text-align:center; padding:9px 0; border:1px solid var(--line); border-bottom:none; border-radius:12px 12px 0 0; background:#efe8da; color:var(--sub); font-weight:600; cursor:pointer;}
+  .tabs{display:flex; gap:6px; padding:8px 10px 0;}
+  .tab{flex:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:6px 0; font-size:13px; white-space:nowrap; border:1px solid var(--line); border-bottom:none; border-radius:10px 10px 0 0; background:#efe8da; color:var(--sub); font-weight:600; cursor:pointer;}
   .tab.on{background:var(--card); color:var(--text);}
   main{max-width:760px; margin:0 auto; padding:0 14px 90px;}
   .panel{background:var(--card); border:1px solid var(--line); border-radius:0 0 14px 14px; padding:14px; min-height:50vh;}
@@ -41,7 +41,7 @@
   .composer .in{max-width:760px; margin:0 auto; display:flex; gap:8px; align-items:flex-end;}
   .expcard{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:12px;}
   .tabs{flex-wrap:wrap;}
-  .tab{flex:1 1 28%;}
+  .tab{flex:1 1 22%;}
   #charter{padding:8px 14px 0;}
   .charterbox{background:#f8f2dc; border:1px solid #c9b98a; border-radius:12px; padding:10px 14px; margin-top:8px;}
   .charterbox .cttl{text-align:center; font-weight:700; letter-spacing:.3em; font-size:13px; color:#7a6420; margin-bottom:6px;}
@@ -133,17 +133,19 @@
   .srchchip{font-size:12.5px; border:1px solid var(--line); border-radius:999px; padding:3px 10px; background:#efe8da; color:var(--sub);}
   .srchchip b{color:var(--text);}
   /* ペキサポ フローティングボタン＋ポップアップ窓（フラット、影・グラデなし） */
-  #helpFab{position:fixed; right:14px; bottom:84px; z-index:40; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:10px 16px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;}
+  #helpFab{position:fixed; right:14px; bottom:84px; z-index:40; display:flex; align-items:center; gap:9px; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:7px 20px 7px 7px; font-size:17px; font-weight:700; cursor:pointer; font-family:inherit;}
+  #helpFab img{width:58px; height:58px; border-radius:50%; object-fit:cover; display:block; background:#fff;}
   #helpFab:active{opacity:.75;}
-  #helpPopup{position:fixed; right:14px; bottom:140px; z-index:45; width:min(360px, calc(100vw - 28px)); height:min(480px, calc(100dvh - 220px)); background:var(--card); border:1px solid var(--line); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .18s ease, transform .18s ease, visibility .18s; pointer-events:none;}
+  #helpPopup{position:fixed; right:14px; bottom:172px; z-index:45; width:min(450px, calc(100vw - 28px)); height:min(70dvh, calc(100dvh - 200px)); background:var(--card); border:1px solid var(--line); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .18s ease, transform .18s ease, visibility .18s; pointer-events:none;}
   #helpPopup.open{opacity:1; visibility:visible; transform:translateY(0); pointer-events:auto;}
   #helpPopupHead{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--line); font-weight:700; font-size:15px; flex:0 0 auto;}
   #helpPopupClose{border:1px solid var(--line); background:#fff; border-radius:999px; width:36px; height:36px; font-size:15px; cursor:pointer; line-height:1; flex:0 0 auto;}
   #helpPopupBody{flex:1; overflow-y:auto; padding:12px; -webkit-overflow-scrolling:touch;}
   #helpPopupBody .tf{font-size:16px;}
   @media (max-width:560px){
-    #helpFab{right:12px; bottom:86px; padding:12px 18px; font-size:16px;}
-    #helpPopup{left:8px; right:8px; width:auto; bottom:148px; height:min(62dvh, 520px);}
+    #helpFab{right:12px; bottom:86px; padding:8px 22px 8px 8px; font-size:18px;}
+    #helpFab img{width:62px; height:62px;}
+    #helpPopup{left:8px; right:8px; width:auto; bottom:180px; height:min(70dvh, 640px);}
     #helpPopupClose{width:44px; height:44px;}
   }
 </style>
@@ -223,7 +225,7 @@
     <div id="helpMain"></div>
   </div>
 </main>
-<button id="helpFab" type="button">💬 ペキサポ</button>
+<button id="helpFab" type="button"><img id="helpFabImg" alt="ペキ"><span>ペキサポ</span></button>
 <div id="helpPopup" aria-hidden="true">
   <div id="helpPopupHead"><span>❓ ペキサポ</span><button id="helpPopupClose" type="button" aria-label="閉じる">✕</button></div>
   <div id="helpPopupBody"></div>
@@ -239,7 +241,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-0630';
+const BUILD = '2026-12-10-0645';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1188,10 +1190,12 @@ async function loadHelp(){
     const ms = await helpApi('/rest/v1/pekisapo_messages?select=session_id,author,text,created_at&session_id=in.(' + ids + ')&order=id.asc&limit=3000');
     (ms || []).forEach(m => { if(byId[m.session_id]) byId[m.session_id].messages.push({author: m.author, text: m.text, at: m.created_at}); });
   }
-  helpSessionsCache = list;
+  /* まちがえました（discarded）は履歴に残さない: キャッシュ自体に入れない */
+  helpSessionsCache = list.filter(s => s.status !== 'discarded');
   helpLoaded = true;
 }
 function helpStatus(s){
+  if(s.status === 'discarded') return 'discarded';
   if(s.status === 'closed') return 'closed';
   const msgs = s.messages || [];
   const now = Date.now();
@@ -1205,6 +1209,14 @@ function helpStatus(s){
     if(now - last > 5 * 60 * 1000) return 'closed';
   }
   return s.status;
+}
+function helpIsOpen(s){ const st = helpStatus(s); return st === 'confirming' || st === 'active'; }
+async function helpCreateSession(){
+  const rows = await helpApi('/rest/v1/pekisapo_sessions', {method: 'POST', body: {by_name: myName, status: 'confirming'}, prefer: 'return=representation'});
+  const nid = rows && rows[0] ? rows[0].id : null;
+  if(nid === null || nid === undefined) throw new Error('セッションを作れなかったよ');
+  await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: nid, author: 'ペキ', text: HELP_GREETING}});
+  return nid;
 }
 function helpMsgsHTML(s){
   return (s.messages || []).map(m => {
@@ -1224,18 +1236,19 @@ function renderHelp(){
   if(!el) return;
   if(!helpLoaded){ helpLoaded = true; loadHelp().then(() => renderHelp()).catch(() => { helpLoaded = false; }); }
   const sessions = helpSessionsCache;
-  const opens = sessions.filter(s => helpStatus(s) !== 'closed');
+  const opens = sessions.filter(helpIsOpen);
   if(helpRoomId !== null){
     const s = sessions.find(x => x.id === helpRoomId);
     if(s){
       const st = helpStatus(s);
-      let h = '<div style="margin-bottom:10px;"><button class="expbtn" id="helpBack">← 部屋一覧にもどる</button></div>' +
+      let h = '<div style="margin-bottom:10px;"><button class="expbtn" id="helpBack">' + (helpPopupOpen ? '← 一覧' : '← 部屋一覧にもどる') + '</button></div>' +
         '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
         '<div style="background:#e9efdb; border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div>';
-      if(st !== 'closed' && s.by === myName){
+      if(helpIsOpen(s) && s.by === myName){
         h += '<div style="display:flex; gap:8px; margin-top:10px; align-items:flex-end;"><textarea class="tf" id="helpInput" rows="3" placeholder="書く（改行できるよ。送るときは「送る」ボタン）" style="margin-bottom:0; flex:1; min-height:64px;"></textarea><button class="expbtn" id="helpSend">送る</button></div>' +
+          '<div style="margin-top:10px;"><button class="expbtn" id="helpDiscard">まちがえました( ꏿ_ꏿ)</button></div>' +
           '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div>';
-      } else if(st !== 'closed'){
+      } else if(helpIsOpen(s)){
         h += '<div style="margin-top:10px; font-size:13px; color:var(--sub);">このセッションで発言できるのは、はじめた人（' + esc(s.by) + '）だけだよ。見るのは自由だよ。</div>';
       }
       h += '</div>';
@@ -1269,6 +1282,17 @@ function renderHelp(){
           showBanner('セッションを終わったよ', false);
         }catch(e){ showBanner(e.message || '終わらせられなかったよ', true); }
       };
+      const disc = $('#helpDiscard');
+      if(disc) disc.onclick = async () => {
+        if(!confirm('このセッションを消す？ 履歴には残らないよ')) return;
+        try{
+          await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'discarded'}});
+          helpRoomId = null;
+          await loadHelp();
+          if(helpPopupOpen) helpPopupHide(); else renderHelp();
+          showBanner('消したよ。履歴には残らないよ', false);
+        }catch(e){ showBanner(e.message || '消せなかったよ', true); }
+      };
       return;
     }
     helpRoomId = null;
@@ -1295,12 +1319,9 @@ function renderHelp(){
   if(hs) hs.onclick = async () => {
     try{
       await loadHelp();
-      const nowOpen = helpSessionsCache.filter(x => helpStatus(x) !== 'closed').length;
+      const nowOpen = helpSessionsCache.filter(helpIsOpen).length;
       if(nowOpen >= 3){ renderHelp(); return; }
-      const rows = await helpApi('/rest/v1/pekisapo_sessions', {method: 'POST', body: {by_name: myName, status: 'confirming'}, prefer: 'return=representation'});
-      const nid = rows && rows[0] ? rows[0].id : null;
-      if(nid === null || nid === undefined) throw new Error('セッションを作れなかったよ');
-      await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: nid, author: 'ペキ', text: HELP_GREETING}});
+      const nid = await helpCreateSession();
       helpRoomId = nid;
       await loadHelp(); renderHelp();
       showBanner('ペキを呼んだよ', false);
@@ -1316,14 +1337,30 @@ function renderHelp(){
 /* ペキサポのポップアップ窓（右下フローティング）: 描画先は窓とタブで1つだけ。
    窓が開いている間はタブ側を空にして ID の二重化を防ぐ。閉じたらタブへ戻す。 */
 let helpPopupOpen = false;
+let helpEntering = false;
 function helpTarget(){ return helpPopupOpen ? $('#helpPopupBody') : $('#helpMain'); }
 function helpPopupScrollBottom(){ const b = $('#helpPopupBody'); if(b) b.scrollTop = b.scrollHeight; }
-function helpPopupShow(){
+/* 💬を押したら一覧を経由せず、いきなりチャット画面へ。
+   自分の開いてるセッションがあればそこへ、なければその場で作って開く。 */
+async function helpPopupShow(){
+  if(helpEntering) return;
+  helpEntering = true;
   helpPopupOpen = true;
   const pop = $('#helpPopup');
   pop.classList.add('open'); pop.setAttribute('aria-hidden', 'false');
   $('#helpMain').innerHTML = '';
-  loadHelp().then(() => { renderHelp(); helpPopupScrollBottom(); }).catch(() => {});
+  try{
+    await loadHelp();
+    const mine = helpSessionsCache.find(s => s.by === myName && helpIsOpen(s));
+    if(mine){
+      helpRoomId = mine.id;
+    } else if(helpSessionsCache.filter(helpIsOpen).length < 3){
+      helpRoomId = await helpCreateSession();
+      await loadHelp();
+    }
+    renderHelp(); helpPopupScrollBottom();
+  }catch(e){ try{ renderHelp(); }catch(e2){} }
+  helpEntering = false;
 }
 function helpPopupHide(){
   helpPopupOpen = false;
@@ -1332,6 +1369,7 @@ function helpPopupHide(){
   $('#helpPopupBody').innerHTML = '';
   if(tab === 'help') renderHelp();
 }
+if(AUTHORS['ペキ'] && AUTHORS['ペキ'].img) $('#helpFabImg').src = AUTHORS['ペキ'].img;
 $('#helpFab').onclick = () => { if(helpPopupOpen) helpPopupHide(); else helpPopupShow(); };
 $('#helpPopupClose').onclick = helpPopupHide;
 $('#tabHelp').onclick = () => { if(tab === 'help'){ helpRoomId = null; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'help'; render(); loadHelp().then(() => renderHelp()).catch(() => {}); };
