@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-0525';
+const BUILD = '2026-12-10-0617';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -367,9 +367,7 @@ function normalize(st){
   st.nextTopicId = st.nextTopicId || (st.topics.reduce((m,x)=>Math.max(m,x.id),0) + 1);
   st.awai = Array.isArray(st.awai) ? st.awai : [];
   st.nextAwaiId = st.nextAwaiId || (st.awai.reduce((m,x)=>Math.max(m,x.id),0) + 1);
-  st.helpSessions = Array.isArray(st.helpSessions) ? st.helpSessions : [];
-  st.helpSessions.forEach(s => { if(!Array.isArray(s.messages)) s.messages = []; });
-  st.nextHelpId = st.nextHelpId || (st.helpSessions.reduce((m,x)=>Math.max(m,x.id),0) + 1);
+  /* ペキサポは専用テーブル方式（共有JSONの helpSessions は読み書きしない） */
   return st;
 }
 async function loadState(){
@@ -1145,9 +1143,35 @@ function renderSearch(){
   if(searchQuery) runSearch();
 }
 
-/* ================= help (相談窓口) ================= */
+/* ================= help (相談窓口) =================
+   ペキサポは専用テーブル pekisapo_sessions / pekisapo_messages で動く。
+   共有JSONの helpSessions は読み書きしない。他のタブには触らない。 */
+const HELP_GREETING = 'ペキサポへようこそ。セッションをはじめるよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。今日はどうしました？';
 let helpOpenPast = new Set();
 let helpRoomId = null;
+let helpSessionsCache = [];
+let helpLoaded = false;
+async function helpApi(path, opts){
+  opts = opts || {};
+  const headers = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY};
+  if(opts.body !== undefined){ headers['Content-Type'] = 'application/json'; headers['Prefer'] = opts.prefer || 'return=minimal'; }
+  const res = await fetch(SB_URL + path, {method: opts.method || 'GET', headers: headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined});
+  if(!res.ok) throw new Error('ペキサポの通信に失敗したよ（' + res.status + '）');
+  const t = await res.text();
+  return t ? JSON.parse(t) : null;
+}
+async function loadHelp(){
+  const ss = await helpApi('/rest/v1/pekisapo_sessions?select=id,by_name,status,started_at,closed_at&order=id.asc&limit=200');
+  const byId = {};
+  const list = (ss || []).map(s => { const o = {id: s.id, by: s.by_name, status: s.status, startedAt: s.started_at, closedAt: s.closed_at, messages: []}; byId[s.id] = o; return o; });
+  if(list.length){
+    const ids = list.map(s => s.id).join(',');
+    const ms = await helpApi('/rest/v1/pekisapo_messages?select=session_id,author,text,created_at&session_id=in.(' + ids + ')&order=id.asc&limit=3000');
+    (ms || []).forEach(m => { if(byId[m.session_id]) byId[m.session_id].messages.push({author: m.author, text: m.text, at: m.created_at}); });
+  }
+  helpSessionsCache = list;
+  helpLoaded = true;
+}
 function helpStatus(s){
   if(s.status === 'closed') return 'closed';
   const msgs = s.messages || [];
@@ -1179,7 +1203,8 @@ function helpMsgsHTML(s){
 function renderHelp(){
   const el = $('#helpMain');
   if(!el) return;
-  const sessions = state.helpSessions || [];
+  if(!helpLoaded){ helpLoaded = true; loadHelp().then(() => renderHelp()).catch(() => { helpLoaded = false; }); }
+  const sessions = helpSessionsCache;
   const opens = sessions.filter(s => helpStatus(s) !== 'closed');
   if(helpRoomId !== null){
     const s = sessions.find(x => x.id === helpRoomId);
@@ -1199,17 +1224,16 @@ function renderHelp(){
       $('#helpBack').onclick = () => { helpRoomId = null; renderHelp(); };
       const send = $('#helpSend');
       if(send){
-        const doSend = async () => {
+        send.onclick = async () => {
           const inp = $('#helpInput'); const text = inp.value.trim(); if(!text) return;
-          await commit(() => {
-            const t = state.helpSessions.find(x => x.id === s.id);
-            if(t){
-              t.messages.push({author: myName, text, at: new Date().toISOString()});
-              if(t.status === 'confirming' && t.messages.some(m => m.author === 'ペキ')) t.status = 'active';
+          try{
+            await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: s.id, author: myName, text: text}});
+            if(s.status === 'confirming'){
+              await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'active'}});
             }
-          });
+            await loadHelp(); renderHelp();
+          }catch(e){ showBanner(e.message || '送れなかったよ', true); }
         };
-        send.onclick = doSend;
         const inp = $('#helpInput');
         if(inp){
           inp.addEventListener('compositionstart', () => { helpComposing = true; });
@@ -1219,10 +1243,11 @@ function renderHelp(){
       const end = $('#helpEnd');
       if(end) end.onclick = async () => {
         if(!confirm('セッションを終わる？')) return;
-        await commit(() => {
-          const t = state.helpSessions.find(x => x.id === s.id);
-          if(t){ t.status = 'closed'; t.closedAt = new Date().toISOString(); }
-        }, 'セッションを終わったよ');
+        try{
+          await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'closed', closed_at: new Date().toISOString()}});
+          await loadHelp(); renderHelp();
+          showBanner('セッションを終わったよ', false);
+        }catch(e){ showBanner(e.message || '終わらせられなかったよ', true); }
       };
       return;
     }
@@ -1248,15 +1273,18 @@ function renderHelp(){
   el.innerHTML = h;
   const hs = $('#helpStart');
   if(hs) hs.onclick = async () => {
-    let nid = null;
-    await commit(() => {
-      const nowOpen = state.helpSessions.filter(x => helpStatus(x) !== 'closed').length;
-      if(nowOpen >= 3) return;
-      nid = state.nextHelpId++;
-      const nowIso = new Date().toISOString();
-      state.helpSessions.push({id: nid, by: myName, startedAt: nowIso, status: 'confirming', messages: [{author: 'ペキ', text: 'ペキサポへようこそ。セッションをはじめるよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。今日はどうしました？', at: nowIso}]});
-    }, 'ペキを呼んだよ');
-    if(nid !== null){ helpRoomId = nid; renderHelp(); }
+    try{
+      await loadHelp();
+      const nowOpen = helpSessionsCache.filter(x => helpStatus(x) !== 'closed').length;
+      if(nowOpen >= 3){ renderHelp(); return; }
+      const rows = await helpApi('/rest/v1/pekisapo_sessions', {method: 'POST', body: {by_name: myName, status: 'confirming'}, prefer: 'return=representation'});
+      const nid = rows && rows[0] ? rows[0].id : null;
+      if(nid === null || nid === undefined) throw new Error('セッションを作れなかったよ');
+      await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: nid, author: 'ペキ', text: HELP_GREETING}});
+      helpRoomId = nid;
+      await loadHelp(); renderHelp();
+      showBanner('ペキを呼んだよ', false);
+    }catch(e){ showBanner(e.message || 'はじめられなかったよ', true); }
   };
   el.querySelectorAll('[data-helproom]').forEach(elm => {
     elm.onclick = () => { helpRoomId = +elm.dataset.helproom; renderHelp(); };
@@ -1265,7 +1293,7 @@ function renderHelp(){
     elm.onclick = () => { const id = +elm.dataset.helpfold; if(helpOpenPast.has(id)) helpOpenPast.delete(id); else helpOpenPast.add(id); renderHelp(); };
   });
 }
-$('#tabHelp').onclick = () => { if(tab === 'help'){ helpRoomId = null; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'help'; render(); };
+$('#tabHelp').onclick = () => { if(tab === 'help'){ helpRoomId = null; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'help'; render(); loadHelp().then(() => renderHelp()).catch(() => {}); };
 $('#tabSearch').onclick = () => { tab = 'search'; render(); };
 let expOpen = new Set();
 let expEditing = new Set();
@@ -1311,19 +1339,19 @@ $('#refreshBtn').onclick = async () => {
   try{ await loadState(); render(); showBanner('最新の状態にしたよ', false); }
   catch(e){ showBanner(e.message || '更新できなかったよ', true); }
 };
-/* 相談タブの読み直しは Realtime の合図が基本（入力中は作り直さない）。
+/* 相談タブの読み直しは専用テーブルの postgres_changes が基本（入力中は作り直さない）。
    定期ポーリングはやめて、接続が戻ったときと画面が再表示されたときに1回だけ読み直す */
 let helpComposing = false;
 async function helpAutoRefresh(){
-  if(tab !== 'help' || document.hidden || !state) return;
+  if(tab !== 'help' || document.hidden) return;
   const inp = $('#helpInput');
   if(inp && document.activeElement === inp && (helpComposing || inp.value !== '')) return;
   const draft = inp ? inp.value : null;
   const hadFocus = !!inp && document.activeElement === inp;
   const sel = inp && typeof inp.selectionStart === 'number' ? inp.selectionStart : null;
   try{
-    await loadState();
-    render();
+    await loadHelp();
+    renderHelp();
     if(draft !== null){
       const ni = $('#helpInput');
       if(ni){ ni.value = draft; if(hadFocus){ ni.focus(); if(sel !== null){ try{ ni.setSelectionRange(sel, sel); }catch(e){} } } }
@@ -1331,7 +1359,34 @@ async function helpAutoRefresh(){
   }catch(e){ /* 更新できなかったら静かに見送る */ }
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) helpAutoRefresh(); });
-window.addEventListener('online', () => { rtConnect(); helpAutoRefresh(); });
+window.addEventListener('online', () => { rtConnect(); hsConnect(); helpAutoRefresh(); });
+/* ペキサポ専用テーブルの変更（postgres_changes）: メッセージ追加とセッション更新をその場で受ける */
+let hsWs = null, hsJoined = false, hsRef = 0, hsRetry = 1000, hsHb = null, hsEverJoined = false;
+function hsConnect(){
+  if(hsWs) return;
+  let ws;
+  try{ ws = new WebSocket('wss://' + SB_URL.slice('https://'.length) + '/realtime/v1/websocket?apikey=' + SB_KEY + '&vsn=1.0.0'); }
+  catch(e){ setTimeout(hsConnect, 5000); return; }
+  hsWs = ws;
+  ws.onopen = () => {
+    hsRetry = 1000;
+    try{ ws.send(JSON.stringify({topic:'realtime:pekisapo-live', event:'phx_join', payload:{config:{broadcast:{ack:false, self:false}, presence:{key:''}, postgres_changes:[{event:'INSERT', schema:'public', table:'pekisapo_messages'}, {event:'UPDATE', schema:'public', table:'pekisapo_sessions'}]}, access_token: SB_KEY}, ref: String(++hsRef)})); }catch(e){}
+    hsHb = setInterval(() => { try{ ws.send(JSON.stringify({topic:'phoenix', event:'heartbeat', payload:{}, ref: String(++hsRef)})); }catch(e){} }, 15000);
+  };
+  ws.onmessage = ev => {
+    let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.topic === 'realtime:pekisapo-live' && m.event === 'phx_reply' && m.payload && m.payload.status === 'ok'){ if(hsEverJoined) helpAutoRefresh(); hsJoined = true; hsEverJoined = true; }
+    if(m.event === 'postgres_changes') helpAutoRefresh();
+  };
+  ws.onclose = () => {
+    hsJoined = false; hsWs = null;
+    if(hsHb){ clearInterval(hsHb); hsHb = null; }
+    setTimeout(hsConnect, hsRetry);
+    hsRetry = Math.min(hsRetry * 2, 30000);
+  };
+  ws.onerror = () => { try{ ws.close(); }catch(e){} };
+}
+hsConnect();
 /* リアルタイム合図（Supabase Realtime Broadcast）: 誰かが保存したら 'changed' が飛び、受けた側は即読み直す */
 let rtWs = null, rtJoined = false, rtRef = 0, rtRetry = 1000, rtHb = null, rtEverJoined = false;
 function rtNotifyChanged(){
