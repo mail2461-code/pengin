@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-1927';
+const BUILD = '2026-12-09-1929';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1151,8 +1151,8 @@ function helpMsgsHTML(s){
     const guest = m.author !== 'ペキ';
     const t = new Date(m.at);
     const hh = String(t.getHours()).padStart(2, '0'), mm = String(t.getMinutes()).padStart(2, '0');
-    const bubble = '<div style="max-width:78%; padding:7px 11px; border-radius:14px; font-size:14px; line-height:1.6; white-space:pre-wrap; word-break:break-word; box-shadow:0 1px 2px rgba(60,50,20,.25), inset 0 1px 0 rgba(255,255,255,.5); ' +
-      (guest ? 'background:linear-gradient(180deg,#dcebbd,#c6da9e); border:1px solid #b3c98c; border-bottom-right-radius:4px;' : 'background:linear-gradient(180deg,#ffffff,#f3eee1); border:1px solid var(--line); border-bottom-left-radius:4px;') + '">' +
+    const bubble = '<div style="max-width:78%; padding:7px 11px; border-radius:14px; font-size:14px; line-height:1.6; white-space:pre-wrap; word-break:break-word; ' +
+      (guest ? 'background:#cfe0ae; border:1px solid #b3c98c; border-bottom-right-radius:4px;' : 'background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px;') + '">' +
       (guest ? '<div style="font-size:11px; color:#5c6b3c; margin-bottom:2px;">' + esc(m.author) + '</div>' : '') +
       fmtText(m.text) + '</div>';
     const time = '<div style="font-size:10px; color:var(--sub); align-self:flex-end; padding-bottom:2px;">' + hh + ':' + mm + '</div>';
@@ -1170,7 +1170,7 @@ function renderHelp(){
       const st = helpStatus(s);
       let h = '<div style="margin-bottom:10px;"><button class="expbtn" id="helpBack">← 部屋一覧にもどる</button></div>' +
         '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
-        '<div style="background:linear-gradient(180deg,#e9efdb,#dfe7cb); border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div>';
+        '<div style="background:#e9efdb; border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div>';
       if(st !== 'closed'){
         h += '<div style="display:flex; gap:8px; margin-top:10px;"><input class="tf" id="helpInput" placeholder="書く" style="margin-bottom:0; flex:1;"><button class="expbtn" id="helpSend">送る</button></div>' +
           (s.by === myName ? '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div>' : '');
