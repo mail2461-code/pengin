@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-1325';
+const BUILD = '2026-12-09-1332';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1129,6 +1129,7 @@ function renderSearch(){
 
 /* ================= help (相談窓口) ================= */
 let helpOpenPast = new Set();
+let helpRoomId = null;
 function helpStatus(s){
   if(s.status === 'closed') return 'closed';
   const msgs = s.messages || [];
@@ -1151,16 +1152,59 @@ function renderHelp(){
   const el = $('#helpMain');
   if(!el) return;
   const sessions = state.helpSessions || [];
-  const open = sessions.find(s => helpStatus(s) !== 'closed');
-  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">ペキテイルの使い方の相談窓口。セッションをはじめるとペキが来るよ。<br>セッションは、終了ボタンを押すか、応答が5分以上ないと終わる。</div>';
-  if(open){
-    const st = helpStatus(open);
-    h += '<div class="expcard"><h3>セッション #' + open.id + '（' + esc(open.by) + '）<span class="expbadge">' + (st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
-      '<div>' + helpMsgsHTML(open) + '</div>' +
-      '<div style="display:flex; gap:8px; margin-top:10px;"><input class="tf" id="helpInput" placeholder="書く" style="margin-bottom:0; flex:1;"><button class="expbtn" id="helpSend">送る</button></div>' +
-      '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div></div>';
-  } else {
+  const opens = sessions.filter(s => helpStatus(s) !== 'closed');
+  if(helpRoomId !== null){
+    const s = sessions.find(x => x.id === helpRoomId);
+    if(s){
+      const st = helpStatus(s);
+      let h = '<div style="margin-bottom:10px;"><button class="expbtn" id="helpBack">← 部屋一覧にもどる</button></div>' +
+        '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
+        '<div>' + helpMsgsHTML(s) + '</div>';
+      if(st !== 'closed'){
+        h += '<div style="display:flex; gap:8px; margin-top:10px;"><input class="tf" id="helpInput" placeholder="書く" style="margin-bottom:0; flex:1;"><button class="expbtn" id="helpSend">送る</button></div>' +
+          (s.by === myName ? '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div>' : '');
+      }
+      h += '</div>';
+      el.innerHTML = h;
+      $('#helpBack').onclick = () => { helpRoomId = null; renderHelp(); };
+      const send = $('#helpSend');
+      if(send){
+        const doSend = async () => {
+          const inp = $('#helpInput'); const text = inp.value.trim(); if(!text) return;
+          await commit(() => {
+            const t = state.helpSessions.find(x => x.id === s.id);
+            if(t){
+              t.messages.push({author: myName, text, at: new Date().toISOString()});
+              if(t.status === 'confirming' && t.messages.some(m => m.author === 'ペキ')) t.status = 'active';
+            }
+          });
+        };
+        send.onclick = doSend;
+        const inp = $('#helpInput');
+        if(inp) inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); doSend(); } };
+      }
+      const end = $('#helpEnd');
+      if(end) end.onclick = async () => {
+        if(!confirm('セッションを終わる？')) return;
+        await commit(() => {
+          const t = state.helpSessions.find(x => x.id === s.id);
+          if(t){ t.status = 'closed'; t.closedAt = new Date().toISOString(); }
+        }, 'セッションを終わったよ');
+      };
+      return;
+    }
+    helpRoomId = null;
+  }
+  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">ペキテイルの使い方の相談窓口。セッションをはじめるとペキが来るよ。<br>セッションは、終了ボタンを押すか、応答が5分以上ないと終わる。同時に開けるのは3部屋まで。</div>';
+  if(opens.length){
+    h += '<div style="margin:4px 0 8px; font-size:13px; color:var(--sub);">開いてるセッション</div>' + opens.map(s =>
+      '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (helpStatus(s) === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
+      '<button class="expbtn" data-helproom="' + s.id + '">部屋に入る</button></div>').join('');
+  }
+  if(opens.length < 3){
     h += '<button class="btn" id="helpStart">セッションをはじめる</button>';
+  } else {
+    h += '<div style="font-size:13.5px; color:var(--sub);">いま3部屋とも開いてるよ。どれか終わるまで待ってね。</div>';
   }
   const past = sessions.filter(s => helpStatus(s) === 'closed').slice().reverse();
   if(past.length){
@@ -1171,34 +1215,18 @@ function renderHelp(){
   el.innerHTML = h;
   const hs = $('#helpStart');
   if(hs) hs.onclick = async () => {
+    let nid = null;
     await commit(() => {
-      state.helpSessions.push({id: state.nextHelpId++, by: myName, startedAt: new Date().toISOString(), status: 'confirming', messages: []});
+      const nowOpen = state.helpSessions.filter(x => helpStatus(x) !== 'closed').length;
+      if(nowOpen >= 3) return;
+      nid = state.nextHelpId++;
+      state.helpSessions.push({id: nid, by: myName, startedAt: new Date().toISOString(), status: 'confirming', messages: []});
     }, 'ペキを呼んだよ');
+    if(nid !== null){ helpRoomId = nid; renderHelp(); }
   };
-  const send = $('#helpSend');
-  if(send){
-    const doSend = async () => {
-      const inp = $('#helpInput'); const text = inp.value.trim(); if(!text) return;
-      await commit(() => {
-        const s = state.helpSessions.find(x => x.id === open.id);
-        if(s){
-          s.messages.push({author: myName, text, at: new Date().toISOString()});
-          if(s.status === 'confirming' && s.messages.some(m => m.author === 'ペキ')) s.status = 'active';
-        }
-      });
-    };
-    send.onclick = doSend;
-    const inp = $('#helpInput');
-    if(inp) inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); doSend(); } };
-  }
-  const end = $('#helpEnd');
-  if(end) end.onclick = async () => {
-    if(!confirm('セッションを終わる？')) return;
-    await commit(() => {
-      const s = state.helpSessions.find(x => x.id === open.id);
-      if(s){ s.status = 'closed'; s.closedAt = new Date().toISOString(); }
-    }, 'セッションを終わったよ');
-  };
+  el.querySelectorAll('[data-helproom]').forEach(elm => {
+    elm.onclick = () => { helpRoomId = +elm.dataset.helproom; renderHelp(); };
+  });
   el.querySelectorAll('[data-helpfold]').forEach(elm => {
     elm.onclick = () => { const id = +elm.dataset.helpfold; if(helpOpenPast.has(id)) helpOpenPast.delete(id); else helpOpenPast.add(id); renderHelp(); };
   });
