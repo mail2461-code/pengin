@@ -220,7 +220,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-09-1340';
+const BUILD = '2026-12-09-1350';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1231,7 +1231,7 @@ function renderHelp(){
     elm.onclick = () => { const id = +elm.dataset.helpfold; if(helpOpenPast.has(id)) helpOpenPast.delete(id); else helpOpenPast.add(id); renderHelp(); };
   });
 }
-$('#tabHelp').onclick = () => { tab = 'help'; render(); };
+$('#tabHelp').onclick = () => { if(tab === 'help'){ helpRoomId = null; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'help'; render(); };
 $('#tabSearch').onclick = () => { tab = 'search'; render(); };
 let expOpen = new Set();
 let pendingImg = null;
