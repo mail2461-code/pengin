@@ -241,7 +241,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-0707';
+const BUILD = '2026-12-10-0712';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -443,7 +443,7 @@ function render(){
   $('#panelSearch').style.display = tab === 'search' ? '' : 'none';
   $('#panelHelp').style.display = tab === 'help' ? '' : 'none';
   $('#composer').style.display = tab === 'chat' ? '' : 'none';
-  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy(); renderAwai(); renderSearch(); renderHelp();
+  renderCharter(); renderChat(); renderKnow(); renderTree(); renderRoom(); renderExp(); renderReview(); renderPolicy(); renderAwai(); renderSearch(); renderHelpAll();
 }
 function renderChat(){
   const el = $('#chatList');
@@ -1166,13 +1166,12 @@ function renderSearch(){
 
 /* ================= help (相談窓口) =================
    ペキサポは専用テーブル pekisapo_sessions / pekisapo_messages で動く。
-   共有JSONの helpSessions は読み書きしない。他のタブには触らない。 */
+   共有JSONの helpSessions は読み書きしない。他のタブには触らない。
+   表示は分離：タブ＝終わったセッションの置き場、右下ポップアップ＝唯一の相談入口。 */
 const HELP_GREETING = 'ペキサポへようこそ。セッションをはじめるよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。今日はどうしました？';
 let helpOpenPast = new Set();
-let helpRoomId = null;
 let helpSessionsCache = [];
 let helpLoaded = false;
-let helpJustSent = null; /* 送信したばかりの文（{id, text}）。エコー再描画の下書き復元で送信済みの文を拾い直さないための目印 */
 async function helpApi(path, opts){
   opts = opts || {};
   const headers = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY};
@@ -1232,121 +1231,108 @@ function helpMsgsHTML(s){
     return '<div style="display:flex; gap:5px; margin-top:8px;' + (guest ? ' flex-direction:row-reverse;' : '') + '">' + bubble + time + '</div>';
   }).join('');
 }
-function renderHelp(){
-  const el = helpTarget();
+/* ============ ペキサポ表示の分離 ============
+   タブ（#helpMain）＝終わったセッションの置き場（履歴倉庫）専用。
+   右下ポップアップ（#helpPopupBody）＝唯一の相談入口で、自分の今のセッションの部屋だけを出す。
+   描画先も要素IDも共有しない（タブ: data-helpfold / 窓: hp*）。データ層（loadHelp 等）だけ共通。 */
+let hpRoomId = null;
+let hpComposing = false;
+let hpJustSent = null; /* 送信したばかりの文（{id, text}）。エコー再描画の下書き復元で送信済みの文を拾い直さないための目印 */
+
+/* ---- タブ側：置き場（終わったセッションの履歴だけ。開いてるセッションは出さない） ---- */
+function renderHelpTab(){
+  const el = $('#helpMain');
   if(!el) return;
-  if(!helpLoaded){ helpLoaded = true; loadHelp().then(() => renderHelp()).catch(() => { helpLoaded = false; }); }
-  const sessions = helpSessionsCache;
-  const opens = sessions.filter(helpIsOpen);
-  if(helpRoomId !== null){
-    const s = sessions.find(x => x.id === helpRoomId);
-    if(s){
-      const st = helpStatus(s);
-      let h = '<div style="margin-bottom:10px;"><button class="expbtn" id="helpBack">' + (helpPopupOpen ? '← 一覧' : '← 部屋一覧にもどる') + '</button></div>' +
-        '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
-        '<div style="background:#e9efdb; border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div>';
-      if(helpIsOpen(s) && s.by === myName){
-        h += '<div style="display:flex; gap:8px; margin-top:10px; align-items:flex-end;"><textarea class="tf" id="helpInput" rows="3" placeholder="書く（改行できるよ。送るときは「送る」ボタン）" style="margin-bottom:0; flex:1; min-height:64px;"></textarea><button class="expbtn" id="helpSend">送る</button></div>' +
-          '<div style="margin-top:10px;"><button class="expbtn" id="helpDiscard">まちがえました( ꏿ_ꏿ)</button></div>' +
-          '<div style="margin-top:10px;"><button class="expbtn" id="helpEnd">セッション終了</button></div>';
-      } else if(helpIsOpen(s)){
-        h += '<div style="margin-top:10px; font-size:13px; color:var(--sub);">このセッションで発言できるのは、はじめた人（' + esc(s.by) + '）だけだよ。見るのは自由だよ。</div>';
-      }
-      h += '</div>';
-      el.innerHTML = h;
-      $('#helpBack').onclick = () => { helpRoomId = null; renderHelp(); };
-      const send = $('#helpSend');
-      if(send){
-        send.onclick = async () => {
-          const inp = $('#helpInput'); const text = inp.value.trim(); if(!text) return;
-          /* 送信する文に目印を立てる（この後のエコー再描画が、下書きとして拾って入力欄に復活させないため） */
-          helpJustSent = {id: s.id, text: text};
-          try{
-            await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: s.id, author: myName, text: text}});
-            /* 送れたら、その場で入力欄を空にする（再描画まかせにしない） */
-            const ci = $('#helpInput'); if(ci) ci.value = '';
-            if(s.status === 'confirming'){
-              await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'active'}});
-            }
-            await loadHelp(); renderHelp(); helpPopupScrollBottom();
-          }catch(e){ helpJustSent = null; showBanner(e.message || '送れなかったよ', true); }
-        };
-        const inp = $('#helpInput');
-        if(inp){
-          inp.addEventListener('input', () => { if(helpJustSent && inp.value.trim() !== helpJustSent.text) helpJustSent = null; });
-          inp.addEventListener('compositionstart', () => { helpComposing = true; });
-          inp.addEventListener('compositionend', () => { helpComposing = false; });
-          inp.addEventListener('focus', () => { if(helpPopupOpen) setTimeout(helpPopupScrollBottom, 150); });
-        }
-      }
-      const end = $('#helpEnd');
-      if(end) end.onclick = async () => {
-        if(!confirm('セッションを終わる？')) return;
-        try{
-          await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'closed', closed_at: new Date().toISOString()}});
-          await loadHelp(); renderHelp();
-          showBanner('セッションを終わったよ', false);
-        }catch(e){ showBanner(e.message || '終わらせられなかったよ', true); }
-      };
-      const disc = $('#helpDiscard');
-      if(disc) disc.onclick = async () => {
-        if(!confirm('このセッションを消す？ 履歴には残らないよ')) return;
-        try{
-          await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'discarded'}});
-          helpRoomId = null;
-          await loadHelp();
-          if(helpPopupOpen) helpPopupHide(); else renderHelp();
-          showBanner('消したよ。履歴には残らないよ', false);
-        }catch(e){ showBanner(e.message || '消せなかったよ', true); }
-      };
-      return;
-    }
-    helpRoomId = null;
-  }
-  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">ペキサポへようこそ。ペキテイルの使い方のサポート窓口だよ。セッションをはじめるとペキが対応するよ。<br>セッションは、終了ボタンを押すか、応答が5分以上ないと終わる。同時に開けるのは3部屋まで。発言できるのは、セッションをはじめた人だけだよ。</div>';
-  if(opens.length){
-    h += '<div style="margin:4px 0 8px; font-size:13px; color:var(--sub);">開いてるセッション</div>' + opens.map(s =>
-      '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (helpStatus(s) === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
-      '<button class="expbtn" data-helproom="' + s.id + '">部屋に入る</button></div>').join('');
-  }
-  if(opens.length < 3){
-    h += '<button class="btn" id="helpStart">セッションをはじめる</button>';
-  } else {
-    h += '<div style="font-size:13.5px; color:var(--sub);">いま3部屋とも開いてるよ。どれか終わるまで待ってね。</div>';
-  }
-  const past = sessions.filter(s => helpStatus(s) === 'closed').slice().reverse();
+  if(!helpLoaded){ helpLoaded = true; loadHelp().then(() => renderHelpAll()).catch(() => { helpLoaded = false; }); }
+  const past = helpSessionsCache.filter(s => helpStatus(s) === 'closed').slice().reverse();
+  let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">ここは終わったセッションの置き場だよ。新しい相談は、右下の「ペキサポ」ボタンから。</div>';
   if(past.length){
-    h += '<div style="margin-top:18px; font-size:13px; color:var(--sub);">終わったセッション</div>' + past.map(s =>
+    h += '<div style="margin:4px 0 8px; font-size:13px; color:var(--sub);">終わったセッション</div>' + past.map(s =>
       '<div class="expcard"><h3 data-helpfold="' + s.id + '" style="cursor:pointer; user-select:none;">' + (helpOpenPast.has(s.id) ? '▼ ' : '▶ ') + 'セッション #' + s.id + '（' + esc(s.by) + '）</h3>' +
       (helpOpenPast.has(s.id) ? '<div>' + helpMsgsHTML(s) + '</div>' : '') + '</div>').join('');
+  } else {
+    h += '<div style="font-size:13.5px; color:var(--sub);">まだ終わったセッションはないよ。</div>';
   }
   el.innerHTML = h;
-  const hs = $('#helpStart');
-  if(hs) hs.onclick = async () => {
-    try{
-      await loadHelp();
-      const nowOpen = helpSessionsCache.filter(helpIsOpen).length;
-      if(nowOpen >= 3){ renderHelp(); return; }
-      const nid = await helpCreateSession();
-      helpRoomId = nid;
-      await loadHelp(); renderHelp();
-      showBanner('ペキを呼んだよ', false);
-    }catch(e){ showBanner(e.message || 'はじめられなかったよ', true); }
-  };
-  el.querySelectorAll('[data-helproom]').forEach(elm => {
-    elm.onclick = () => { helpRoomId = +elm.dataset.helproom; renderHelp(); };
-  });
   el.querySelectorAll('[data-helpfold]').forEach(elm => {
-    elm.onclick = () => { const id = +elm.dataset.helpfold; if(helpOpenPast.has(id)) helpOpenPast.delete(id); else helpOpenPast.add(id); renderHelp(); };
+    elm.onclick = () => { const id = +elm.dataset.helpfold; if(helpOpenPast.has(id)) helpOpenPast.delete(id); else helpOpenPast.add(id); renderHelpTab(); };
   });
 }
-/* ペキサポのポップアップ窓（右下フローティング）: 描画先は窓とタブで1つだけ。
-   窓が開いている間はタブ側を空にして ID の二重化を防ぐ。閉じたらタブへ戻す。 */
+
+/* ---- ポップアップ側：自分の今のセッションの部屋だけ（一覧は出さない） ---- */
+function renderHelpPop(){
+  const el = $('#helpPopupBody');
+  if(!el || !helpPopupOpen) return;
+  const s = hpRoomId !== null ? helpSessionsCache.find(x => x.id === hpRoomId) : null;
+  if(!s){
+    el.innerHTML = '<div style="font-size:13.5px; color:var(--sub); line-height:1.8;">いま3部屋とも開いてるよ。どれか終わるまで待ってね。</div>';
+    return;
+  }
+  const st = helpStatus(s);
+  let h = '<div class="expcard"><h3>セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">' + (st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中') + '</span></h3>' +
+    '<div style="background:#e9efdb; border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px;">' + helpMsgsHTML(s) + '</div>';
+  if(helpIsOpen(s) && s.by === myName){
+    h += '<div style="display:flex; gap:8px; margin-top:10px; align-items:flex-end;"><textarea class="tf" id="hpInput" rows="3" placeholder="書く（改行できるよ。送るときは「送る」ボタン）" style="margin-bottom:0; flex:1; min-height:64px;"></textarea><button class="expbtn" id="hpSend">送る</button></div>' +
+      '<div style="margin-top:10px;"><button class="expbtn" id="hpDiscard">まちがえました( ꏿ_ꏿ)</button></div>' +
+      '<div style="margin-top:10px;"><button class="expbtn" id="hpEnd">セッション終了</button></div>';
+  } else if(helpIsOpen(s)){
+    h += '<div style="margin-top:10px; font-size:13px; color:var(--sub);">このセッションで発言できるのは、はじめた人（' + esc(s.by) + '）だけだよ。</div>';
+  }
+  h += '</div>';
+  el.innerHTML = h;
+  const send = $('#hpSend');
+  if(send){
+    send.onclick = async () => {
+      const inp = $('#hpInput'); const text = inp.value.trim(); if(!text) return;
+      /* 送信する文に目印を立てる（この後のエコー再描画が、下書きとして拾って入力欄に復活させないため） */
+      hpJustSent = {id: s.id, text: text};
+      try{
+        await helpApi('/rest/v1/pekisapo_messages', {method: 'POST', body: {session_id: s.id, author: myName, text: text}});
+        /* 送れたら、その場で入力欄を空にする（再描画まかせにしない） */
+        const ci = $('#hpInput'); if(ci) ci.value = '';
+        if(s.status === 'confirming'){
+          await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'active'}});
+        }
+        await loadHelp(); renderHelpAll(); helpPopupScrollBottom();
+      }catch(e){ hpJustSent = null; showBanner(e.message || '送れなかったよ', true); }
+    };
+    const inp = $('#hpInput');
+    if(inp){
+      inp.addEventListener('input', () => { if(hpJustSent && inp.value.trim() !== hpJustSent.text) hpJustSent = null; });
+      inp.addEventListener('compositionstart', () => { hpComposing = true; });
+      inp.addEventListener('compositionend', () => { hpComposing = false; });
+      inp.addEventListener('focus', () => { setTimeout(helpPopupScrollBottom, 150); });
+    }
+  }
+  const end = $('#hpEnd');
+  if(end) end.onclick = async () => {
+    if(!confirm('セッションを終わる？')) return;
+    try{
+      await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'closed', closed_at: new Date().toISOString()}});
+      await loadHelp(); renderHelpAll();
+      showBanner('セッションを終わったよ', false);
+    }catch(e){ showBanner(e.message || '終わらせられなかったよ', true); }
+  };
+  const disc = $('#hpDiscard');
+  if(disc) disc.onclick = async () => {
+    if(!confirm('このセッションを消す？ 履歴には残らないよ')) return;
+    try{
+      await helpApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method: 'PATCH', body: {status: 'discarded'}});
+      hpRoomId = null;
+      await loadHelp();
+      helpPopupHide();
+      renderHelpTab();
+      showBanner('消したよ。履歴には残らないよ', false);
+    }catch(e){ showBanner(e.message || '消せなかったよ', true); }
+  };
+}
+function renderHelpAll(){ renderHelpTab(); renderHelpPop(); }
+/* ペキサポのポップアップ窓（右下フローティング）: 唯一の相談入口。
+   開いてもタブ側の置き場表示には触らない。閉じてもタブはそのまま。 */
 let helpPopupOpen = false;
 let helpEntering = false;
-function helpTarget(){ return helpPopupOpen ? $('#helpPopupBody') : $('#helpMain'); }
 function helpPopupScrollBottom(){ const b = $('#helpPopupBody'); if(b) b.scrollTop = b.scrollHeight; }
-/* 💬を押したら一覧を経由せず、いきなりチャット画面へ。
+/* 💬を押したら一覧を経由せず、いきなり自分のセッションの部屋へ。
    自分の開いてるセッションがあればそこへ、なければその場で作って開く。 */
 async function helpPopupShow(){
   if(helpEntering) return;
@@ -1354,18 +1340,19 @@ async function helpPopupShow(){
   helpPopupOpen = true;
   const pop = $('#helpPopup');
   pop.classList.add('open'); pop.setAttribute('aria-hidden', 'false');
-  $('#helpMain').innerHTML = '';
   try{
     await loadHelp();
     const mine = helpSessionsCache.find(s => s.by === myName && helpIsOpen(s));
     if(mine){
-      helpRoomId = mine.id;
+      hpRoomId = mine.id;
     } else if(helpSessionsCache.filter(helpIsOpen).length < 3){
-      helpRoomId = await helpCreateSession();
+      hpRoomId = await helpCreateSession();
       await loadHelp();
+    } else {
+      hpRoomId = null;
     }
-    renderHelp(); helpPopupScrollBottom();
-  }catch(e){ try{ renderHelp(); }catch(e2){} }
+    renderHelpPop(); helpPopupScrollBottom();
+  }catch(e){ try{ renderHelpPop(); }catch(e2){} }
   helpEntering = false;
 }
 function helpPopupHide(){
@@ -1373,12 +1360,11 @@ function helpPopupHide(){
   const pop = $('#helpPopup');
   pop.classList.remove('open'); pop.setAttribute('aria-hidden', 'true');
   $('#helpPopupBody').innerHTML = '';
-  if(tab === 'help') renderHelp();
 }
 if(AUTHORS['ペキ'] && AUTHORS['ペキ'].img){ $('#helpFabImg').src = AUTHORS['ペキ'].img; const hp = $('#helpPopupImg'); if(hp) hp.src = AUTHORS['ペキ'].img; }
 $('#helpFab').onclick = () => { if(helpPopupOpen) helpPopupHide(); else helpPopupShow(); };
 $('#helpPopupClose').onclick = helpPopupHide;
-$('#tabHelp').onclick = () => { if(tab === 'help'){ helpRoomId = null; render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'help'; render(); loadHelp().then(() => renderHelp()).catch(() => {}); };
+$('#tabHelp').onclick = () => { if(tab === 'help'){ render(); window.scrollTo({top: 0, behavior: 'smooth'}); return; } tab = 'help'; render(); loadHelp().then(() => renderHelpTab()).catch(() => {}); };
 $('#tabSearch').onclick = () => { tab = 'search'; render(); };
 let expOpen = new Set();
 let expEditing = new Set();
@@ -1424,13 +1410,14 @@ $('#refreshBtn').onclick = async () => {
   try{ await loadState(); render(); showBanner('最新の状態にしたよ', false); }
   catch(e){ showBanner(e.message || '更新できなかったよ', true); }
 };
-/* 相談タブの読み直しは専用テーブルの postgres_changes が基本（入力中は作り直さない）。
-   定期ポーリングはやめて、接続が戻ったときと画面が再表示されたときに1回だけ読み直す */
-let helpComposing = false;
+/* ペキサポの読み直しは専用テーブルの postgres_changes が基本（入力中は作り直さない）。
+   定期ポーリングはやめて、接続が戻ったときと画面が再表示されたときに1回だけ読み直す。
+   タブの置き場とポップアップの部屋の両方へ反映する。入力中ガードはポップアップの
+   入力欄に効く（タブ側には入力欄がないので、守る対象は窓の入力だけ）。 */
 async function helpAutoRefresh(){
   if((tab !== 'help' && !helpPopupOpen) || document.hidden) return;
-  const inp = $('#helpInput');
-  if(inp && document.activeElement === inp && (helpComposing || inp.value !== '')) return;
+  const inp = $('#hpInput');
+  if(inp && document.activeElement === inp && (hpComposing || inp.value !== '')) return;
   const draft = inp ? inp.value : null;
   const hadFocus = !!inp && document.activeElement === inp;
   const sel = inp && typeof inp.selectionStart === 'number' ? inp.selectionStart : null;
@@ -1438,14 +1425,14 @@ async function helpAutoRefresh(){
   const wasNearBottom = helpPopupOpen && pbody ? (pbody.scrollHeight - pbody.scrollTop - pbody.clientHeight < 120) : false;
   try{
     await loadHelp();
-    renderHelp();
+    renderHelpAll();
     if(wasNearBottom) helpPopupScrollBottom();
     if(draft !== null){
-      const ni = $('#helpInput');
+      const ni = $('#hpInput');
       if(ni){
-        if(helpJustSent && helpRoomId === helpJustSent.id && draft.trim() === helpJustSent.text){
+        if(hpJustSent && hpRoomId === hpJustSent.id && draft.trim() === hpJustSent.text){
           /* 退避した文は送信済みだった。再描画で入力欄に復活させない */
-          helpJustSent = null;
+          hpJustSent = null;
           if(hadFocus) ni.focus();
         } else {
           ni.value = draft; if(hadFocus){ ni.focus(); if(sel !== null){ try{ ni.setSelectionRange(sel, sel); }catch(e){} } }
