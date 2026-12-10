@@ -391,7 +391,7 @@
     color:var(--accent2);border:1px solid rgba(240,178,122,.5);
     font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.14em;
   }
-  .dialogue.draft-dialogue{grid-template-columns:38px 1fr auto}
+  .dialogue.draft-dialogue{grid-template-columns:38px 1fr auto auto}
   .draft-delete{
     width:34px;height:34px;margin-top:4px;border-radius:50%;
     border:1px solid rgba(232,226,214,.2);color:var(--muted);
@@ -399,6 +399,14 @@
     transition:color .15s ease,border-color .15s ease,background .15s ease;
   }
   .draft-delete:hover,.draft-delete:focus-visible{color:#ffb59d;border-color:rgba(224,106,77,.7);background:rgba(201,79,61,.14)}
+  .draft-speaker{
+    min-height:34px;margin-top:4px;padding:0 11px;border-radius:999px;
+    border:1px solid rgba(159,216,207,.45);color:#9fd8cf;
+    background:rgba(94,178,164,.07);
+    font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.04em;line-height:1;
+    transition:color .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .draft-speaker:hover,.draft-speaker:focus-visible{color:#c8efe7;border-color:rgba(159,216,207,.85);background:rgba(94,178,164,.16)}
   .deleted-row{
     display:flex;align-items:center;gap:12px;margin:0 0 22px;padding:10px 14px;
     color:var(--faint);border:1px dashed rgba(232,226,214,.18);border-radius:12px;
@@ -496,7 +504,7 @@
     .ah-close{width:44px;height:44px}
   }
   @media (max-width:720px){
-    .dialogue.draft-dialogue{grid-template-columns:34px 1fr auto}
+    .dialogue.draft-dialogue{grid-template-columns:34px 1fr auto auto}
     .amiki-button{margin-left:0}
   }
 
@@ -590,7 +598,7 @@
       <button class="pill-button" id="draftBackButton" type="button">← 下書き一覧</button>
       <div class="reader-bar-title" id="draftBarTitle"></div>
       <div class="font-switch" role="group" aria-label="本文フォント"><button type="button" data-body-font="mincho" aria-pressed="true">明朝</button><button type="button" data-body-font="gothic" aria-pressed="false">ブロック</button><button type="button" data-body-font="rounded" aria-pressed="false">丸文字</button></div>
-      <button class="pill-button" id="draftSaveButton" type="button" disabled>削除を確定</button>
+      <button class="pill-button" id="draftSaveButton" type="button" disabled>変更を確定</button>
       <button class="bind-button" id="draftBindButton" type="button">製本して棚に置く</button>
     </div>
     <p class="draft-note" id="draftNote"></p>
@@ -629,7 +637,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2357';
+const BUILD = '2026-12-11-0013';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
@@ -734,6 +742,7 @@ let booksFromSupabase = false;
 let drafts = [];
 let currentDraftId = null;
 let deletedBlockIds = new Set();
+let speakerOverrides = new Map();
 let draftBusy = false;
 let libraryViewMode = localStorage.getItem('zantei_books_view') === 'list' ? 'list' : 'shelf';
 let shelfColumns = [2,3,4,5].includes(Number(localStorage.getItem('zantei_books_shelf_columns'))) ? Number(localStorage.getItem('zantei_books_shelf_columns')) : 3;
@@ -984,6 +993,7 @@ function closeBook(pushHash){
   currentBookId = null;
   currentDraftId = null;
   deletedBlockIds = new Set();
+  speakerOverrides = new Map();
   closePanel();
   hideSelectionButton();
   showOnly('libraryView');
@@ -1194,10 +1204,31 @@ function ensurePassword(){
 function currentDraft(){
   return drafts.find(d => d.id === currentDraftId) || null;
 }
+const SPEAKER_CYCLE = ['A','B','C'];
+function effectiveSpeaker(block){
+  return speakerOverrides.get(block.id) || block.speaker;
+}
+function nextSpeaker(speaker){
+  return SPEAKER_CYCLE[(SPEAKER_CYCLE.indexOf(speaker) + 1) % SPEAKER_CYCLE.length];
+}
+function pendingSpeakerCount(draft){
+  let count = 0;
+  speakerOverrides.forEach((speaker, blockId) => {
+    const block = draft.blocks.find(b => b.id === blockId);
+    if(block && block.speaker !== speaker && !deletedBlockIds.has(blockId)) count++;
+  });
+  return count;
+}
+function applySpeakerOverrides(blocks){
+  return blocks.map(b => speakerOverrides.has(b.id)
+    ? Object.assign({}, b, {speaker:speakerOverrides.get(b.id)})
+    : b);
+}
 async function openDraftList(){
   currentBookId = null;
   currentDraftId = null;
   deletedBlockIds = new Set();
+  speakerOverrides = new Map();
   closePanel();
   hideSelectionButton();
   showOnly('draftListView');
@@ -1231,6 +1262,7 @@ function openDraft(draftId){
   currentBookId = null;
   currentDraftId = draftId;
   deletedBlockIds = new Set();
+  speakerOverrides = new Map();
   closePanel();
   hideSelectionButton();
   showOnly('draftView');
@@ -1246,12 +1278,21 @@ function renderDraft(){
   if(!draft) return;
   $('#draftBarTitle').textContent = '🧶 ' + draft.title + '（下書き）';
   const deletedCount = deletedBlockIds.size;
+  const speakerCount = pendingSpeakerCount(draft);
   const saveButton = $('#draftSaveButton');
-  saveButton.disabled = draftBusy || deletedCount === 0;
-  saveButton.textContent = deletedCount ? '削除を確定（' + deletedCount + '件）' : '削除を確定';
+  saveButton.disabled = draftBusy || (deletedCount === 0 && speakerCount === 0);
+  saveButton.textContent =
+    deletedCount && speakerCount ? '変更を確定（削除' + deletedCount + '件・話者' + speakerCount + '件）' :
+    deletedCount ? '削除を確定（' + deletedCount + '件）' :
+    speakerCount ? '話者を確定（' + speakerCount + '件）' : '変更を確定';
   $('#draftBindButton').disabled = draftBusy;
   $('#draftNote').innerHTML = '発言の右の <strong>✕</strong> で消せるよ（質問と締め・出典は消せない）。消した発言はその場の「戻す」で復活できる。' +
-    (deletedCount ? '<br>いま <strong>' + deletedCount + '件</strong> 消してある。「削除を確定」で下書きに保存、製本すると消したまま棚に置かれる。' : '') +
+    '<br><strong>A→B</strong> のようなボタンで話者を A→B→C と切り替えられるよ。' +
+    ((deletedCount || speakerCount) ? '<br>いま未確定の変更が' +
+      (deletedCount ? ' 削除 <strong>' + deletedCount + '件</strong>' : '') +
+      (deletedCount && speakerCount ? '・' : '') +
+      (speakerCount ? ' 話者 <strong>' + speakerCount + '件</strong>' : '') +
+      ' ある。「変更を確定」で下書きに保存、製本するとそのまま棚に置かれる。' : '') +
     '<br>製本したら固定で、後から編集はできない。';
   let html = '<p class="reader-kicker">🧶 編み機・下書き</p>' +
     '<h1>' + esc(draft.title) + '</h1>' +
@@ -1275,12 +1316,15 @@ function renderDraft(){
         draftBlockTextHTML(block, 'question-text', 'color:' + color) +
         '</div></div>';
     }else if(block.type === 'dialogue'){
+      const speaker = effectiveSpeaker(block);
       if(deletedBlockIds.has(block.id)){
-        html += '<div class="deleted-row"><span class="deleted-text">' + esc(block.speaker + '：' + block.text) + '</span>' +
+        html += '<div class="deleted-row"><span class="deleted-text">' + esc(speaker + '：' + block.text) + '</span>' +
           '<button class="restore-button" type="button" data-restore-block="' + esc(block.id) + '">戻す</button></div>';
       }else{
-        html += '<div class="dialogue draft-dialogue"><div class="speaker speaker-' + block.speaker.toLowerCase() + '" aria-label="' + block.speaker + '">' + block.speaker + '</div>' +
+        const next = nextSpeaker(speaker);
+        html += '<div class="dialogue draft-dialogue"><div class="speaker speaker-' + speaker.toLowerCase() + '" aria-label="' + speaker + '">' + speaker + '</div>' +
           draftBlockTextHTML(block, '', '') +
+          '<button class="draft-speaker" type="button" data-cycle-speaker="' + esc(block.id) + '" aria-label="話者を' + speaker + 'から' + next + 'に切り替える" title="話者を切り替える">' + speaker + '→' + next + '</button>' +
           '<button class="draft-delete" type="button" data-delete-block="' + esc(block.id) + '" aria-label="この発言を消す" title="この発言を消す">✕</button></div>';
       }
     }else if(block.type === 'source'){
@@ -1293,11 +1337,12 @@ function renderDraft(){
 }
 async function saveDraftDeletions(){
   const draft = currentDraft();
-  if(!draft || draftBusy || !deletedBlockIds.size) return;
+  if(!draft || draftBusy || (!deletedBlockIds.size && !pendingSpeakerCount(draft))) return;
   if(!ensurePassword()) return;
   draftBusy = true;
   renderDraft();
   const deleting = new Set(deletedBlockIds);
+  const speakerChanges = new Map(speakerOverrides);
   let lastError = null;
   try{
     for(let attempt=0; attempt<3; attempt++){
@@ -1306,14 +1351,16 @@ async function saveDraftDeletions(){
         const list = data && Array.isArray(data.drafts) ? data.drafts : [];
         const target = list.find(d => d.id === draft.id);
         if(!target) throw new Error('下書きが見つからないよ。もう製本されたかも');
-        target.blocks = target.blocks.filter(b => !deleting.has(b.id));
+        target.blocks = applySpeakerOverrides(target.blocks.filter(b => !deleting.has(b.id)));
         await patchRowContent(DRAFTS_ROW_ID, {drafts:list});
         const verified = await fetchRowContent(DRAFTS_ROW_ID);
         const vDraft = (verified.drafts || []).find(d => d.id === draft.id);
-        if(vDraft && !vDraft.blocks.some(b => deleting.has(b.id))){
+        if(vDraft && !vDraft.blocks.some(b => deleting.has(b.id)) &&
+           vDraft.blocks.every(b => !speakerChanges.has(b.id) || b.speaker === speakerChanges.get(b.id))){
           drafts = verified.drafts;
           deletedBlockIds = new Set();
-          showToast('削除を確定したよ');
+          speakerOverrides = new Map();
+          showToast('変更を確定したよ');
           return;
         }
         lastError = new Error('保存が競合したみたい。もう一度試してね');
@@ -1334,8 +1381,10 @@ async function bindDraft(){
   const draft = currentDraft();
   if(!draft || draftBusy) return;
   const deletedCount = deletedBlockIds.size;
+  const speakerCount = pendingSpeakerCount(draft);
   const message = '「' + draft.title + '」を製本して棚に置く？' +
     (deletedCount ? '\n消してある発言 ' + deletedCount + '件は、消えたまま製本されるよ。' : '') +
+    (speakerCount ? '\n話者を切り替えた発言 ' + speakerCount + '件は、その話者のまま製本されるよ。' : '') +
     '\n製本したら固定で、後から編集はできないよ。';
   if(!window.confirm(message)) return;
   if(!ensurePassword()) return;
@@ -1354,7 +1403,7 @@ async function bindDraft(){
         if(!bookList.some(b => b.id === draft.id)){
           if(!freshDraft) throw new Error('下書きが見つからないよ。もう製本されたかも');
           const book = Object.assign({}, freshDraft, {
-            blocks:freshDraft.blocks.filter(b => !deleting.has(b.id))
+            blocks:applySpeakerOverrides(freshDraft.blocks.filter(b => !deleting.has(b.id)))
           });
           bookList.push(book);
           await patchRowContent(BOOKS_ROW_ID, {books:bookList});
@@ -1377,6 +1426,7 @@ async function bindDraft(){
           drafts = verifiedDrafts.drafts || [];
         }
         deletedBlockIds = new Set();
+        speakerOverrides = new Map();
         currentDraftId = null;
         showToast('製本して棚に置いたよ📚');
         closeBook(true);
@@ -1898,6 +1948,18 @@ document.addEventListener('click', event => {
     const ids = (rangeEl.dataset.commentIds || '').split(',').filter(Boolean);
     const comments = ids.map(id => commentState.comments.find(c => c.id === id)).filter(Boolean);
     if(comments.length) openPanelForComments(comments);
+    return;
+  }
+  const cycleEl = event.target.closest('[data-cycle-speaker]');
+  if(cycleEl){
+    const draft = currentDraft();
+    const block = draft && draft.blocks.find(b => b.id === cycleEl.dataset.cycleSpeaker);
+    if(block){
+      const next = nextSpeaker(effectiveSpeaker(block));
+      if(next === block.speaker) speakerOverrides.delete(block.id);
+      else speakerOverrides.set(block.id, next);
+      renderDraft();
+    }
     return;
   }
   const deleteEl = event.target.closest('[data-delete-block]');
