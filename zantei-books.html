@@ -364,6 +364,91 @@
     border:1px solid rgba(240,178,122,.55);color:var(--accent2);background:transparent;
     font-family:var(--sans);font-size:12px;font-weight:700;
   }
+
+  /* ---------- 編み機の窓口（ペキサポ方式・フラット） ---------- */
+  .amiki-request{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+    max-width:820px;margin:22px auto 0;padding:14px 16px;
+    background:#171b23;border:1px solid var(--line);border-radius:14px;
+  }
+  .amiki-request p{flex:1 1 260px;margin:0;color:var(--ink-soft);font-size:13.5px;line-height:1.8}
+  .amiki-request-button{
+    min-height:44px;padding:0 18px;border:1px solid transparent;border-radius:999px;
+    color:#24160c;background:#e08a4c;
+    font-family:var(--sans);font-size:13.5px;font-weight:800;letter-spacing:.05em;
+  }
+  #amikiHelpPopup{
+    position:fixed;right:18px;bottom:18px;z-index:75;
+    width:min(450px,calc(100vw - 28px));height:min(70dvh,640px);
+    display:flex;flex-direction:column;overflow:hidden;
+    color:var(--ink);background:#171b23;
+    border:1px solid var(--line);border-radius:16px;
+    font-family:var(--sans);
+  }
+  #amikiHelpPopup[hidden]{display:none!important}
+  .ah-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 14px;border-bottom:1px solid var(--line);flex:0 0 auto;
+  }
+  .ah-title{font-size:15px;font-weight:800;letter-spacing:.06em}
+  .ah-close{
+    width:36px;height:36px;flex:0 0 auto;border:1px solid var(--line);border-radius:50%;
+    color:var(--ink);background:#1d222d;font-size:15px;line-height:1;
+  }
+  #ahMsgs{flex:1;overflow:auto;padding:8px 14px 14px}
+  .ah-session-head{
+    display:flex;align-items:center;gap:8px;margin:6px 0 2px;
+    color:var(--muted);font-size:12px;letter-spacing:.05em;
+  }
+  .ah-badge{
+    padding:1px 8px;border:1px solid rgba(240,178,122,.5);border-radius:999px;
+    color:var(--accent2);font-size:10px;font-weight:700;letter-spacing:.1em;
+  }
+  .ah-row{display:flex;gap:5px;margin-top:8px}
+  .ah-row.guest{flex-direction:row-reverse}
+  .ah-bubble{
+    max-width:78%;padding:7px 11px;border-radius:14px;border-bottom-left-radius:4px;
+    background:#1d222d;border:1px solid var(--line);
+    font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+  }
+  .ah-row.guest .ah-bubble{
+    background:#33402c;border-color:#4a5a3c;
+    border-bottom-left-radius:14px;border-bottom-right-radius:4px;
+  }
+  .ah-author{margin-bottom:2px;color:#a9bd8f;font-size:11px}
+  .ah-time{align-self:flex-end;padding-bottom:2px;color:var(--faint);font-size:10px}
+  .ah-empty{margin:14px 2px;color:var(--muted);font-size:13.5px;line-height:1.85}
+  #ahInputArea{border-top:1px solid var(--line);padding:12px 14px 14px;background:#12151c;flex:0 0 auto}
+  #ahInputArea:empty{display:none}
+  .ah-compose{display:flex;gap:8px;align-items:flex-end}
+  .ah-textarea{
+    flex:1;min-height:64px;padding:10px 11px;resize:vertical;
+    color:var(--ink);background:#0d0f13;border:1px solid var(--line);border-radius:12px;
+    font-family:var(--sans);font-size:15px;line-height:1.6;
+  }
+  .ah-send{
+    min-height:44px;padding:0 18px;border:1px solid transparent;border-radius:999px;
+    color:#24160c;background:#e08a4c;
+    font-family:var(--sans);font-size:13.5px;font-weight:800;letter-spacing:.06em;
+  }
+  .ah-send:disabled{opacity:.55;cursor:wait}
+  .ah-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .ah-sub-button{
+    min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;
+    color:var(--ink-soft);background:#1d222d;
+    font-family:var(--sans);font-size:12.5px;font-weight:700;
+  }
+  .ah-name-label{display:block;margin:0 0 7px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.12em}
+  .ah-name-input{
+    flex:1;min-height:44px;padding:0 12px;
+    color:var(--ink);background:#0d0f13;border:1px solid var(--line);border-radius:12px;
+    font-family:var(--sans);font-size:15px;
+  }
+  .ah-note{color:var(--muted);font-size:13px;line-height:1.8}
+  @media (max-width:720px){
+    #amikiHelpPopup{left:8px;right:8px;bottom:10px;width:auto;height:min(70dvh,640px)}
+    .ah-close{width:44px;height:44px}
+  }
   @media (max-width:720px){
     .dialogue.draft-dialogue{grid-template-columns:34px 1fr auto}
     .amiki-button{margin-left:0}
@@ -438,6 +523,10 @@
       <button class="pill-button" id="draftListBackButton" type="button">← 本棚</button>
       <div class="reader-bar-title">🧶 編み機（下書き）</div>
     </div>
+    <div class="amiki-request">
+      <p>編んでほしいepがあったら、窓口でペキに頼めるよ。編めたら下書きに置くね。</p>
+      <button class="amiki-request-button" id="amikiHelpButton" type="button">🧶 ペキに編んでもらう</button>
+    </div>
     <p class="draft-note">編んだ下書きの置き場。開いて発言を削って、<strong>製本ボタン</strong>で棚に置けるよ。製本したら固定で、後から編集はできない。</p>
     <div id="draftList" style="margin-top:18px"></div>
   </section>
@@ -474,10 +563,18 @@
     <button class="submit-comment" id="commentSubmit" type="submit">コメントを置く</button>
   </form>
 </aside>
+<aside id="amikiHelpPopup" hidden aria-label="編み機の窓口">
+  <div class="ah-head">
+    <div class="ah-title">🧶 編み機の窓口</div>
+    <button class="ah-close" id="amikiHelpClose" type="button" aria-label="窓口を閉じる">✕</button>
+  </div>
+  <div id="ahMsgs"></div>
+  <div id="ahInputArea"></div>
+</aside>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2125';
+const BUILD = '2026-12-10-2140';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
@@ -1375,6 +1472,308 @@ function scheduleSelectionUpdate(){
   selectionTimer = setTimeout(updateSelectionButton, 90);
 }
 
+/* ---------- 編み機の窓口（ペキサポ方式） ----------
+   ペキテイルのペキサポと同じ専用テーブル pekisapo_sessions / pekisapo_messages を共用する。
+   既存の見張り hook が本体ペキを起こすので、ここでは窓口の表示と送受信だけを行う。
+   部屋は「メッセージ一覧（#ahMsgs）」と「入力エリア（#ahInputArea）」に分け、
+   自動読み直しでは一覧だけを作り直す（入力中の文・フォーカス・変換を邪魔しない）。 */
+const AMIKI_HELP_GREETING = '編み機へようこそ🧶 どのepを編む？ 回のタイトルやテーマを教えてね。編めたら下書きに置くよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。';
+let ahName = (localStorage.getItem('zantei_books_name') || '').trim();
+let ahSessionsCache = [];
+let ahRoomId = null;
+let ahPopupOpen = false;
+let ahEntering = false;
+let ahNotice = '';
+let ahRenderedSig = null;
+let ahComposing = false;
+let ahSending = false;
+async function ahApi(path, opts){
+  opts = opts || {};
+  const headers = {'apikey':SB_KEY, 'Authorization':'Bearer ' + SB_KEY};
+  if(opts.body !== undefined){ headers['Content-Type'] = 'application/json'; headers['Prefer'] = opts.prefer || 'return=minimal'; }
+  const res = await fetch(SB_URL + path, {method:opts.method || 'GET', headers:headers, body:opts.body !== undefined ? JSON.stringify(opts.body) : undefined});
+  if(!res.ok) throw new Error('窓口の通信に失敗したよ（' + res.status + '）');
+  const t = await res.text();
+  return t ? JSON.parse(t) : null;
+}
+async function loadAh(){
+  const ss = await ahApi('/rest/v1/pekisapo_sessions?select=id,by_name,status,started_at,closed_at&order=id.desc&limit=200');
+  const byId = {};
+  const list = (ss || []).slice().reverse().map(s => {
+    const o = {id:s.id, by:s.by_name, status:s.status, startedAt:s.started_at, closedAt:s.closed_at, messages:[]};
+    byId[s.id] = o;
+    return o;
+  });
+  if(list.length){
+    const ids = list.map(s => s.id).join(',');
+    const ms = await ahApi('/rest/v1/pekisapo_messages?select=session_id,author,text,created_at&session_id=in.(' + ids + ')&order=id.asc&limit=3000');
+    (ms || []).forEach(m => { if(byId[m.session_id]) byId[m.session_id].messages.push({author:m.author, text:m.text, at:m.created_at}); });
+  }
+  /* まちがえました（discarded）は履歴に残さない: キャッシュ自体に入れない */
+  ahSessionsCache = list.filter(s => s.status !== 'discarded');
+}
+function ahStatus(s){
+  if(s.status === 'discarded') return 'discarded';
+  if(s.status === 'closed') return 'closed';
+  const msgs = s.messages || [];
+  const now = Date.now();
+  if(s.status === 'confirming'){
+    const conf = msgs.find(m => m.author === 'ペキ');
+    if(conf && now - new Date(conf.at).getTime() > 2 * 60 * 1000) return 'closed';
+    return 'confirming';
+  }
+  if(s.status === 'active'){
+    const last = msgs.length ? new Date(msgs[msgs.length - 1].at).getTime() : new Date(s.startedAt).getTime();
+    if(now - last > 5 * 60 * 1000) return 'closed';
+  }
+  return s.status;
+}
+function ahIsOpen(s){ const st = ahStatus(s); return st === 'confirming' || st === 'active'; }
+async function ahCreateSession(){
+  const rows = await ahApi('/rest/v1/pekisapo_sessions', {method:'POST', body:{by_name:ahName, status:'confirming'}, prefer:'return=representation'});
+  const nid = rows && rows[0] ? rows[0].id : null;
+  if(nid === null || nid === undefined) throw new Error('セッションを作れなかったよ');
+  await ahApi('/rest/v1/pekisapo_messages', {method:'POST', body:{session_id:nid, author:'ペキ', text:AMIKI_HELP_GREETING}});
+  return nid;
+}
+function ahCurrentSession(){
+  return ahRoomId !== null ? ahSessionsCache.find(x => x.id === ahRoomId) || null : null;
+}
+function ahMsgsHTML(s){
+  if(!ahName) return '<p class="ah-empty">名前を教えてね。コメントの名前と共通だよ。</p>';
+  if(!s) return '<p class="ah-empty">' + esc(ahNotice || '窓口を開いてるよ…') + '</p>';
+  const st = ahStatus(s);
+  const badge = st === 'closed' ? '終わった' : st === 'confirming' ? 'ペキを呼んでる…' : 'セッション中';
+  let html = '<div class="ah-session-head">セッション #' + s.id + '（' + esc(s.by) + '）<span class="ah-badge">' + badge + '</span></div>';
+  html += (s.messages || []).map(m => {
+    const guest = m.author !== 'ペキ';
+    const t = new Date(m.at);
+    const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
+    return '<div class="ah-row' + (guest ? ' guest' : '') + '">' +
+      '<div class="ah-bubble">' +
+        (guest ? '<div class="ah-author">' + esc(m.author) + '</div>' : '') +
+        esc(m.text) +
+      '</div>' +
+      '<div class="ah-time">' + hh + ':' + mm + '</div>' +
+    '</div>';
+  }).join('');
+  return html;
+}
+function ahInputHTML(s){
+  if(!ahName){
+    return '<label class="ah-name-label" for="ahNameInput">名前</label>' +
+      '<div class="ah-compose"><input class="ah-name-input" id="ahNameInput" type="text" maxlength="40" placeholder="名前" autocomplete="name">' +
+      '<button class="ah-send" id="ahNameStart" type="button">はじめる</button></div>';
+  }
+  if(!s){
+    return '<button class="ah-sub-button" id="ahRetry" type="button">もう一度見る</button>';
+  }
+  if(!ahIsOpen(s)){
+    return '<button class="ah-send" id="ahNew" type="button">新しく頼む</button>';
+  }
+  if(s.by === ahName){
+    return '<div class="ah-compose"><textarea class="ah-textarea" id="ahInput" rows="3" placeholder="どのepを編む？（改行できるよ。送るときは「送る」ボタン）"></textarea>' +
+      '<button class="ah-send" id="ahSend" type="button">送る</button></div>' +
+      '<div class="ah-actions">' +
+        '<button class="ah-sub-button" id="ahDiscard" type="button">まちがえました( ꏿ_ꏿ)</button>' +
+        '<button class="ah-sub-button" id="ahEnd" type="button">セッション終了</button>' +
+      '</div>';
+  }
+  return '<div class="ah-note">このセッションで発言できるのは、はじめた人（' + esc(s.by) + '）だけだよ。</div>';
+}
+function ahInputSig(s){
+  if(!ahName) return 'name';
+  if(!s) return 'none:' + ahNotice;
+  if(!ahIsOpen(s)) return s.id + ':closed';
+  return s.id + (s.by === ahName ? ':input' : ':note');
+}
+function ahInputBusy(){
+  const inp = $('#ahInput');
+  return !!inp && document.activeElement === inp && (ahComposing || inp.value !== '');
+}
+function ahScrollBottom(){
+  const mb = $('#ahMsgs');
+  if(mb) mb.scrollTop = mb.scrollHeight;
+}
+function ahRenderInput(s){
+  const ia = $('#ahInputArea');
+  if(!ia) return;
+  ia.innerHTML = ahInputHTML(s);
+  ahRenderedSig = ahInputSig(s);
+  const nameStart = $('#ahNameStart');
+  if(nameStart){
+    const startWithName = () => {
+      const name = $('#ahNameInput').value.trim();
+      if(!name){ showToast('名前を入れてね'); return; }
+      ahName = name;
+      localStorage.setItem('zantei_books_name', name);
+      const commentName = $('#commentName');
+      if(commentName && !commentName.value) commentName.value = name;
+      ahRenderedSig = null;
+      ahStart();
+    };
+    nameStart.addEventListener('click', startWithName);
+    $('#ahNameInput').addEventListener('keydown', event => { if(event.key === 'Enter') startWithName(); });
+  }
+  const retry = $('#ahRetry');
+  if(retry) retry.addEventListener('click', () => ahStart());
+  const newButton = $('#ahNew');
+  if(newButton) newButton.addEventListener('click', () => ahStart());
+  const send = $('#ahSend');
+  if(send){
+    send.addEventListener('click', async () => {
+      if(ahSending) return;
+      const inp = $('#ahInput');
+      const text = inp.value.trim();
+      if(!text) return;
+      const cs = ahCurrentSession() || s;
+      ahSending = true;
+      send.disabled = true;
+      send.textContent = '送ってる…';
+      try{
+        await ahApi('/rest/v1/pekisapo_messages', {method:'POST', body:{session_id:cs.id, author:ahName, text:text}});
+        const ci = $('#ahInput');
+        if(ci) ci.value = '';
+        if(cs.status === 'confirming'){
+          await ahApi('/rest/v1/pekisapo_sessions?id=eq.' + cs.id, {method:'PATCH', body:{status:'active'}});
+        }
+        await loadAh();
+        renderAh();
+        ahScrollBottom();
+      }catch(e){
+        showToast(e.message || '送れなかったよ');
+      }finally{
+        ahSending = false;
+        const currentSend = $('#ahSend');
+        if(currentSend){ currentSend.disabled = false; currentSend.textContent = '送る'; }
+      }
+    });
+    const inp = $('#ahInput');
+    if(inp){
+      inp.addEventListener('compositionstart', () => { ahComposing = true; });
+      inp.addEventListener('compositionend', () => { ahComposing = false; });
+      inp.addEventListener('focus', () => { setTimeout(ahScrollBottom, 150); });
+    }
+  }
+  const end = $('#ahEnd');
+  if(end) end.addEventListener('click', async () => {
+    if(!window.confirm('セッションを終わる？')) return;
+    try{
+      await ahApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method:'PATCH', body:{status:'closed', closed_at:new Date().toISOString()}});
+      await loadAh();
+      renderAh();
+      showToast('セッションを終わったよ');
+    }catch(e){ showToast(e.message || '終わらせられなかったよ'); }
+  });
+  const disc = $('#ahDiscard');
+  if(disc) disc.addEventListener('click', async () => {
+    if(!window.confirm('このセッションを消す？ 履歴には残らないよ')) return;
+    try{
+      await ahApi('/rest/v1/pekisapo_sessions?id=eq.' + s.id, {method:'PATCH', body:{status:'discarded'}});
+      ahRoomId = null;
+      await loadAh();
+      ahHide();
+      showToast('消したよ。履歴には残らないよ');
+    }catch(e){ showToast(e.message || '消せなかったよ'); }
+  });
+}
+function renderAh(){
+  if(!ahPopupOpen) return;
+  const s = ahCurrentSession();
+  const mb = $('#ahMsgs');
+  if(mb){
+    const st = mb.scrollTop;
+    mb.innerHTML = ahMsgsHTML(s);
+    mb.scrollTop = st;
+  }
+  /* 入力エリアは部屋・状態が切り替わったときだけ作り直す。入力中は触らない。 */
+  if(ahInputSig(s) !== ahRenderedSig && !ahInputBusy()) ahRenderInput(s);
+}
+async function ahStart(){
+  if(ahEntering) return;
+  ahEntering = true;
+  try{
+    if(!ahName){ renderAh(); return; }
+    if(!ahCurrentSession()){
+      ahNotice = '窓口を開いてるよ…';
+      renderAh();
+    }
+    await loadAh();
+    const mine = ahSessionsCache.find(s => s.by === ahName && ahIsOpen(s));
+    if(mine){
+      ahRoomId = mine.id;
+    }else if(ahSessionsCache.filter(ahIsOpen).length < 3){
+      ahRoomId = await ahCreateSession();
+      await loadAh();
+    }else{
+      ahRoomId = null;
+      ahNotice = 'いま3部屋とも開いてるよ。どれか終わるまで待ってね。';
+    }
+    renderAh();
+    ahScrollBottom();
+  }catch(e){
+    ahRoomId = null;
+    ahNotice = '窓口を開けなかったよ。少し待って、もう一度試してね。';
+    renderAh();
+  }finally{
+    ahEntering = false;
+  }
+}
+function ahShow(){
+  ahPopupOpen = true;
+  $('#amikiHelpPopup').hidden = false;
+  ahConnect();
+  ahStart();
+}
+function ahHide(){
+  ahPopupOpen = false;
+  $('#amikiHelpPopup').hidden = true;
+}
+async function ahRefresh(){
+  if(!ahPopupOpen || document.hidden) return;
+  const mb = $('#ahMsgs');
+  const wasNearBottom = mb ? (mb.scrollHeight - mb.scrollTop - mb.clientHeight < 120) : false;
+  try{
+    await loadAh();
+    renderAh();
+    if(wasNearBottom) ahScrollBottom();
+  }catch(e){ /* 更新できなかったら静かに見送る */ }
+}
+/* 専用テーブルの変更（postgres_changes）: メッセージ追加とセッション更新をその場で受ける */
+let ahWs = null, ahWsJoined = false, ahWsRef = 0, ahWsRetry = 1000, ahWsHb = null, ahWsEverJoined = false;
+function ahConnect(){
+  if(ahWs) return;
+  let ws;
+  try{ ws = new WebSocket('wss://' + SB_URL.slice('https://'.length) + '/realtime/v1/websocket?apikey=' + SB_KEY + '&vsn=1.0.0'); }
+  catch(e){ setTimeout(ahConnect, 5000); return; }
+  ahWs = ws;
+  ws.onopen = () => {
+    ahWsRetry = 1000;
+    try{ ws.send(JSON.stringify({topic:'realtime:pekisapo-live', event:'phx_join', payload:{config:{broadcast:{ack:false, self:false}, presence:{key:''}, postgres_changes:[{event:'INSERT', schema:'public', table:'pekisapo_messages'}, {event:'UPDATE', schema:'public', table:'pekisapo_sessions'}]}, access_token:SB_KEY}, ref:String(++ahWsRef)})); }catch(e){}
+    ahWsHb = setInterval(() => { try{ ws.send(JSON.stringify({topic:'phoenix', event:'heartbeat', payload:{}, ref:String(++ahWsRef)})); }catch(e){} }, 15000);
+  };
+  ws.onmessage = ev => {
+    let m;
+    try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.topic === 'realtime:pekisapo-live' && m.event === 'phx_reply' && m.payload && m.payload.status === 'ok'){
+      if(ahWsEverJoined) ahRefresh();
+      ahWsJoined = true;
+      ahWsEverJoined = true;
+    }
+    if(m.event === 'postgres_changes') ahRefresh();
+  };
+  ws.onclose = () => {
+    ahWsJoined = false;
+    ahWs = null;
+    if(ahWsHb){ clearInterval(ahWsHb); ahWsHb = null; }
+    setTimeout(ahConnect, ahWsRetry);
+    ahWsRetry = Math.min(ahWsRetry * 2, 30000);
+  };
+  ws.onerror = () => { try{ ws.close(); }catch(e){} };
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) ahRefresh(); });
+window.addEventListener('online', () => { ahConnect(); ahRefresh(); });
+
 /* ---------- events ---------- */
 $('#searchInput').addEventListener('input', renderLibrary);
 $('#shelfViewButton').addEventListener('click', () => {
@@ -1394,6 +1793,8 @@ $('#draftListBackButton').addEventListener('click', () => closeBook(true));
 $('#draftBackButton').addEventListener('click', openDraftList);
 $('#draftSaveButton').addEventListener('click', saveDraftDeletions);
 $('#draftBindButton').addEventListener('click', bindDraft);
+$('#amikiHelpButton').addEventListener('click', ahShow);
+$('#amikiHelpClose').addEventListener('click', ahHide);
 $('#commentToggle').addEventListener('click', () => {
   commentsVisible = !commentsVisible;
   localStorage.setItem('zantei_books_comments_visible', commentsVisible ? '1' : '0');
@@ -1433,6 +1834,7 @@ document.addEventListener('keydown', event => {
   if(event.key === 'Escape'){
     closePanel();
     hideSelectionButton();
+    if(ahPopupOpen && !(event.target.closest && event.target.closest('#ahInput, #ahNameInput'))) ahHide();
     return;
   }
   const rangeEl = event.target.closest && event.target.closest('.comment-range');
