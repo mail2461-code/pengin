@@ -277,6 +277,23 @@
   }
   .speaker-a{color:#211910;background:#eee4d2;box-shadow:0 6px 16px rgba(0,0,0,.32)}
   .speaker-b{color:var(--accent2);background:rgba(224,138,76,.08);border:1px solid rgba(224,138,76,.72)}
+  .speaker.speaker-c{
+    width:29px;height:29px;margin:8px 0 0 3px;
+    color:#9fd8cf;background:rgba(94,178,164,.10);
+    border:1px dashed rgba(159,216,207,.72);
+    box-shadow:0 4px 12px rgba(0,0,0,.24);font-size:13px;
+  }
+  .speaker:not(.speaker-a):not(.speaker-b):not(.speaker-c){
+    color:#cdbcf0;background:rgba(167,139,250,.10);
+    border:1px dashed rgba(205,188,240,.66);
+    box-shadow:0 4px 12px rgba(0,0,0,.24);
+  }
+  .dialogue:has(> .speaker-c),
+  .dialogue:has(> .speaker:not(.speaker-a):not(.speaker-b):not(.speaker-c)){padding-left:16px}
+  .dialogue:has(> .speaker-c) .block-text,
+  .dialogue:has(> .speaker:not(.speaker-a):not(.speaker-b):not(.speaker-c)) .block-text{
+    color:var(--ink-soft);font-size:clamp(16px,2.1vw,19px);
+  }
   .source{margin:42px 0 0;text-align:center;color:var(--faint);font-size:13px;letter-spacing:.08em}
   .comment-range{
     border-radius:3px;cursor:pointer;
@@ -612,7 +629,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2307';
+const BUILD = '2026-12-10-2357';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
