@@ -244,7 +244,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-1112';
+const BUILD = '2026-12-10-1152';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1179,6 +1179,7 @@ function renderSearch(){
    表示は分離：タブ＝終わったセッションの置き場、右下ポップアップ＝唯一の相談入口。 */
 const HELP_GREETING = 'ペキサポへようこそ。セッションをはじめるよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。今日はどうしました？';
 let helpOpenPast = new Set();
+let helpLiveOpen = new Set(); /* ぺん銀専用Live欄で開いているセッション */
 let helpSessionsCache = [];
 let helpLoaded = false;
 async function helpApi(path, opts){
@@ -1255,6 +1256,18 @@ function renderHelpTab(){
   if(!helpLoaded){ helpLoaded = true; loadHelp().then(() => renderHelpAll()).catch(() => { helpLoaded = false; }); }
   const past = helpSessionsCache.filter(s => helpStatus(s) === 'closed').slice().reverse();
   let h = '<div style="background:#f4efe4; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.8; margin-bottom:12px;">ここは終わったセッションの置き場だよ。新しい相談は、右下の「ペキサポ」ボタンから。</div>';
+  /* ぺん銀専用：進行中の他者のセッションを Live で眺める（読み取り専用）。ぺん銀のときだけ出す */
+  if(myName === 'ぺん銀'){
+    const live = helpSessionsCache.filter(s => helpIsOpen(s) && s.by !== myName);
+    h += '<div style="margin:4px 0 8px; font-size:13px; color:#b03a2e;">🔴 Live（進行中のセッション・眺めるだけ）</div>';
+    if(live.length){
+      h += live.map(s =>
+        '<div class="expcard"><h3 data-helplive="' + s.id + '" style="cursor:pointer; user-select:none;">' + (helpLiveOpen.has(s.id) ? '▼ ' : '▶ ') + 'セッション #' + s.id + '（' + esc(s.by) + '）<span class="expbadge">Live</span></h3>' +
+        (helpLiveOpen.has(s.id) ? '<div>' + helpMsgsHTML(s) + '</div>' : '') + '</div>').join('');
+    } else {
+      h += '<div style="font-size:13.5px; color:var(--sub); margin-bottom:12px;">いま進行中のセッションはないよ。</div>';
+    }
+  }
   if(past.length){
     h += '<div style="margin:4px 0 8px; font-size:13px; color:var(--sub);">終わったセッション</div>' + past.map(s =>
       '<div class="expcard"><h3 data-helpfold="' + s.id + '" style="cursor:pointer; user-select:none;">' + (helpOpenPast.has(s.id) ? '▼ ' : '▶ ') + 'セッション #' + s.id + '（' + esc(s.by) + '）</h3>' +
@@ -1265,6 +1278,9 @@ function renderHelpTab(){
   el.innerHTML = h;
   el.querySelectorAll('[data-helpfold]').forEach(elm => {
     elm.onclick = () => { const id = +elm.dataset.helpfold; if(helpOpenPast.has(id)) helpOpenPast.delete(id); else helpOpenPast.add(id); renderHelpTab(); };
+  });
+  el.querySelectorAll('[data-helplive]').forEach(elm => {
+    elm.onclick = () => { const id = +elm.dataset.helplive; if(helpLiveOpen.has(id)) helpLiveOpen.delete(id); else helpLiveOpen.add(id); renderHelpTab(); };
   });
 }
 
