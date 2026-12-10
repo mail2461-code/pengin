@@ -323,6 +323,52 @@
   #toast.show{opacity:1;transform:translate(-50%,0)}
   #buildStr{position:fixed;left:12px;bottom:9px;z-index:30;color:rgba(232,226,214,.34);font-family:var(--sans);font-size:10px;letter-spacing:.08em;pointer-events:none}
 
+  /* ---------- 編み機（下書き） ---------- */
+  .amiki-button{margin-left:auto;min-height:44px;font-size:13px}
+  .draft-bar{flex-wrap:wrap}
+  .bind-button{
+    min-height:42px;padding:0 18px;border:0;border-radius:999px;color:#24160c;
+    background:linear-gradient(180deg,#ffd09a,#e79a5c);
+    font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.06em;
+    box-shadow:0 10px 24px rgba(224,138,76,.28);
+  }
+  .bind-button:disabled,.pill-button:disabled{opacity:.45;cursor:default}
+  .draft-note{
+    max-width:820px;margin:22px auto 0;padding:13px 16px;
+    color:var(--muted);background:rgba(23,27,35,.66);
+    border:1px dashed rgba(232,226,214,.22);border-radius:14px;
+    font-size:13px;line-height:1.85;
+  }
+  .draft-note strong{color:var(--accent2)}
+  .draft-badge{
+    display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;vertical-align:2px;
+    color:var(--accent2);border:1px solid rgba(240,178,122,.5);
+    font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.14em;
+  }
+  .dialogue.draft-dialogue{grid-template-columns:38px 1fr auto}
+  .draft-delete{
+    width:34px;height:34px;margin-top:4px;border-radius:50%;
+    border:1px solid rgba(232,226,214,.2);color:var(--muted);
+    background:rgba(255,255,255,.03);font-size:14px;line-height:1;
+    transition:color .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .draft-delete:hover,.draft-delete:focus-visible{color:#ffb59d;border-color:rgba(224,106,77,.7);background:rgba(201,79,61,.14)}
+  .deleted-row{
+    display:flex;align-items:center;gap:12px;margin:0 0 22px;padding:10px 14px;
+    color:var(--faint);border:1px dashed rgba(232,226,214,.18);border-radius:12px;
+    font-family:var(--sans);font-size:12px;letter-spacing:.06em;
+  }
+  .deleted-row .deleted-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:line-through}
+  .restore-button{
+    flex:0 0 auto;min-height:32px;padding:0 13px;border-radius:999px;
+    border:1px solid rgba(240,178,122,.55);color:var(--accent2);background:transparent;
+    font-family:var(--sans);font-size:12px;font-weight:700;
+  }
+  @media (max-width:720px){
+    .dialogue.draft-dialogue{grid-template-columns:34px 1fr auto}
+    .amiki-button{margin-left:0}
+  }
+
   @media (max-width:720px){
     .header-note{display:none}
     .reader-bar{top:58px}
@@ -369,6 +415,7 @@
           <button id="shelfViewButton" type="button" aria-pressed="true">シェルフ</button>
           <button id="listViewButton" type="button" aria-pressed="false">リスト</button>
         </div>
+        <button class="pill-button amiki-button" id="amikiButton" type="button">🧶 編み機</button>
       </div>
     <p class="result-meta" id="resultMeta"></p>
 
@@ -384,6 +431,26 @@
       <button class="pill-button" id="commentToggle" type="button" aria-pressed="true">💬 コメント ON</button>
     </div>
     <article class="reader" id="readerArticle"></article>
+  </section>
+
+  <section id="draftListView" hidden aria-label="編み機・下書き一覧">
+    <div class="reader-bar">
+      <button class="pill-button" id="draftListBackButton" type="button">← 本棚</button>
+      <div class="reader-bar-title">🧶 編み機（下書き）</div>
+    </div>
+    <p class="draft-note">編んだ下書きの置き場。開いて発言を削って、<strong>製本ボタン</strong>で棚に置けるよ。製本したら固定で、後から編集はできない。</p>
+    <div id="draftList" style="margin-top:18px"></div>
+  </section>
+
+  <section id="draftView" hidden aria-label="編み機・下書き">
+    <div class="reader-bar draft-bar">
+      <button class="pill-button" id="draftBackButton" type="button">← 下書き一覧</button>
+      <div class="reader-bar-title" id="draftBarTitle"></div>
+      <button class="pill-button" id="draftSaveButton" type="button" disabled>削除を確定</button>
+      <button class="bind-button" id="draftBindButton" type="button">製本して棚に置く</button>
+    </div>
+    <p class="draft-note" id="draftNote"></p>
+    <article class="reader" id="draftArticle"></article>
   </section>
 </main>
 
@@ -410,20 +477,23 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2053';
+const BUILD = '2026-12-10-2125';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
+const BOOKS_ROW_ID = '5ca24eeb-b8e1-4cd7-a579-3567ae0e8deb';
+const DRAFTS_ROW_ID = '031b62dc-92b0-4b29-9477-b484c16ca21b';
 const QUESTION_COLORS = ['#4d545f','#5f6772','#757e8a','#8d97a5','#a9b3c1','#c7d0dc','#e7edf5','#ffffff'];
 const $ = s => document.querySelector(s);
 
 /*
-  本を追加するときは BOOKS に1件足す。
-  blocks の id はコメントの錨になるので、公開後に変えない。
+  本データの正本は Supabase（BOOKS_ROW_ID の {"books":[...]}）。
+  下の FALLBACK_BOOKS は、取得に失敗したときだけ表示するフォールバック用。
+  blocks の id はコメントの錨になるので、製本後に変えない。
   type: guide / question / dialogue / closing / source
   sample:true の本には表紙に斜めの「サンプル」リボンが付く。
 */
-const BOOKS = [
+const FALLBACK_BOOKS = [
   {
     id:'rotation',
     title:'回転の話',
@@ -507,6 +577,12 @@ const BOOKS = [
   }
 ];
 
+let BOOKS = FALLBACK_BOOKS;
+let booksFromSupabase = false;
+let drafts = [];
+let currentDraftId = null;
+let deletedBlockIds = new Set();
+let draftBusy = false;
 let libraryViewMode = localStorage.getItem('zantei_books_view') === 'list' ? 'list' : 'shelf';
 let commentsVisible = localStorage.getItem('zantei_books_comments_visible') !== '0';
 let currentBookId = null;
@@ -723,12 +799,17 @@ function renderReader(){
   $('#readerArticle').innerHTML = html;
   paintAllBlockTexts();
 }
+function showOnly(viewId){
+  ['libraryView','readerView','draftListView','draftView'].forEach(id => {
+    $('#' + id).hidden = id !== viewId;
+  });
+}
 function openBook(bookId, pushHash){
   const book = BOOKS.find(b => b.id === bookId);
   if(!book) return;
   currentBookId = bookId;
-  $('#libraryView').hidden = true;
-  $('#readerView').hidden = false;
+  currentDraftId = null;
+  showOnly('readerView');
   renderReader();
   window.scrollTo({top:0, behavior:'auto'});
   if(pushHash !== false && location.hash !== '#/book/' + bookId){
@@ -737,10 +818,11 @@ function openBook(bookId, pushHash){
 }
 function closeBook(pushHash){
   currentBookId = null;
+  currentDraftId = null;
+  deletedBlockIds = new Set();
   closePanel();
   hideSelectionButton();
-  $('#readerView').hidden = true;
-  $('#libraryView').hidden = false;
+  showOnly('libraryView');
   renderLibrary();
   if(pushHash !== false && location.hash){
     history.pushState(null, '', location.pathname + location.search);
@@ -846,6 +928,46 @@ async function fetchCommentState(){
   const parsed = typeof rows[0].content === 'string' ? JSON.parse(rows[0].content) : rows[0].content;
   return {comments:Array.isArray(parsed.comments) ? parsed.comments : []};
 }
+async function fetchRowContent(rowId){
+  const res = await fetch(SB_URL + '/rest/v1/wiki_pages?id=eq.' + rowId + '&select=content', {
+    headers:{'apikey':SB_KEY, 'Authorization':'Bearer ' + SB_KEY},
+    cache:'no-store'
+  });
+  if(!res.ok) throw new Error('読込に失敗したよ（' + res.status + '）');
+  const rows = await res.json();
+  if(!rows.length) throw new Error('保存場所が見つからないよ');
+  return typeof rows[0].content === 'string' ? JSON.parse(rows[0].content) : rows[0].content;
+}
+async function patchRowContent(rowId, data){
+  const res = await fetch(SB_URL + '/rest/v1/wiki_pages?id=eq.' + rowId, {
+    method:'PATCH',
+    headers:{
+      'apikey':SB_KEY,
+      'Authorization':'Bearer ' + SB_KEY,
+      'Content-Type':'application/json',
+      'Prefer':'return=minimal'
+    },
+    body:JSON.stringify({content:JSON.stringify(data)})
+  });
+  if(!res.ok) throw new Error('保存に失敗したよ（' + res.status + '）');
+}
+async function loadBooks(){
+  try{
+    const data = await fetchRowContent(BOOKS_ROW_ID);
+    if(!data || !Array.isArray(data.books)) throw new Error('本データの形が違うよ');
+    BOOKS = data.books;
+    booksFromSupabase = true;
+    renderLibrary();
+    if(currentBookId){
+      if(BOOKS.some(b => b.id === currentBookId)) renderReader();
+      else closeBook(false);
+    }else if(!$('#libraryView').hidden){
+      routeFromHash();
+    }
+  }catch(e){
+    /* 取得失敗時は埋め込みのフォールバック表示のまま */
+  }
+}
 async function loadComments(){
   try{
     commentState = await fetchCommentState();
@@ -889,6 +1011,224 @@ async function saveComment(comment){
     }
   }
   throw lastError || new Error('コメントを保存できなかったよ');
+}
+
+/* ---------- 編み機（下書き） ---------- */
+const EDIT_PASSWORD = '2501';
+function ensurePassword(){
+  if(localStorage.getItem('zantei_books_edit_ok') === '1') return true;
+  const input = window.prompt('合言葉を入れてね');
+  if(input === null) return false;
+  if(input.trim() === EDIT_PASSWORD){
+    localStorage.setItem('zantei_books_edit_ok', '1');
+    showToast('合言葉OK。この端末では次から聞かないよ');
+    return true;
+  }
+  showToast('合言葉が違うみたい');
+  return false;
+}
+function currentDraft(){
+  return drafts.find(d => d.id === currentDraftId) || null;
+}
+async function openDraftList(){
+  currentBookId = null;
+  currentDraftId = null;
+  deletedBlockIds = new Set();
+  closePanel();
+  hideSelectionButton();
+  showOnly('draftListView');
+  window.scrollTo({top:0, behavior:'auto'});
+  $('#draftList').innerHTML = '<div class="empty-state">下書きを読み込んでるよ…</div>';
+  try{
+    const data = await fetchRowContent(DRAFTS_ROW_ID);
+    drafts = data && Array.isArray(data.drafts) ? data.drafts : [];
+    renderDraftList();
+  }catch(e){
+    $('#draftList').innerHTML = '<div class="empty-state">下書きを読み込めなかったよ。<br>少し待って、もう一度開いてみて。</div>';
+  }
+}
+function renderDraftList(){
+  if(!drafts.length){
+    $('#draftList').innerHTML = '<div class="empty-state">下書きはまだないよ。<br>編み機で編んだものが、ここに置かれる。</div>';
+    return;
+  }
+  $('#draftList').innerHTML = '<div class="book-list">' + drafts.map(draft => {
+    const dialogueCount = draft.blocks.filter(b => b.type === 'dialogue').length;
+    return '<button class="list-item" type="button" data-open-draft="' + esc(draft.id) + '" aria-label="下書き「' + esc(draft.title) + '」を開く">' +
+      '<span class="mini-cover" style="background:' + esc(draft.cover.background) + '"><span class="mini-title">' + esc(draft.title) + '</span>' + (draft.sample ? sampleRibbonHTML('sample-ribbon-mini') : '') + '</span>' +
+      '<span class="list-main"><h2>' + esc(draft.title) + '<span class="draft-badge">下書き</span></h2><p>' + esc(draft.description || '') + '</p></span>' +
+      '<span class="list-meta">' + esc(draft.author) + '<br>' + esc(draft.subtitle) + '<br>発言 ' + dialogueCount + '件</span>' +
+    '</button>';
+  }).join('') + '</div>';
+}
+function openDraft(draftId){
+  const draft = drafts.find(d => d.id === draftId);
+  if(!draft) return;
+  currentBookId = null;
+  currentDraftId = draftId;
+  deletedBlockIds = new Set();
+  closePanel();
+  hideSelectionButton();
+  showOnly('draftView');
+  renderDraft();
+  window.scrollTo({top:0, behavior:'auto'});
+}
+function draftBlockTextHTML(block, className, style){
+  return '<p class="block-text ' + esc(className || '') + '"' +
+    (style ? ' style="' + esc(style) + '"' : '') + '>' + esc(block.text) + '</p>';
+}
+function renderDraft(){
+  const draft = currentDraft();
+  if(!draft) return;
+  $('#draftBarTitle').textContent = '🧶 ' + draft.title + '（下書き）';
+  const deletedCount = deletedBlockIds.size;
+  const saveButton = $('#draftSaveButton');
+  saveButton.disabled = draftBusy || deletedCount === 0;
+  saveButton.textContent = deletedCount ? '削除を確定（' + deletedCount + '件）' : '削除を確定';
+  $('#draftBindButton').disabled = draftBusy;
+  $('#draftNote').innerHTML = '発言の右の <strong>✕</strong> で消せるよ（質問と締め・出典は消せない）。消した発言はその場の「戻す」で復活できる。' +
+    (deletedCount ? '<br>いま <strong>' + deletedCount + '件</strong> 消してある。「削除を確定」で下書きに保存、製本すると消したまま棚に置かれる。' : '') +
+    '<br>製本したら固定で、後から編集はできない。';
+  let html = '<p class="reader-kicker">🧶 編み機・下書き</p>' +
+    '<h1>' + esc(draft.title) + '</h1>' +
+    '<p class="reader-subtitle">' + esc(draft.subtitle) + '</p>' +
+    '<div class="reader-rule" aria-hidden="true">○</div>';
+  let questionIndex = -1;
+  let inSection = false;
+  draft.blocks.forEach(block => {
+    if(block.type === 'guide'){
+      html += '<div class="guide">' + draftBlockTextHTML(block, '', '') + '</div>';
+    }else if(block.type === 'question' || block.type === 'closing'){
+      if(inSection) html += '</section>';
+      inSection = true;
+      const isClosing = block.type === 'closing';
+      if(!isClosing) questionIndex++;
+      const stage = isClosing ? 0 : questionIndex;
+      const color = QUESTION_COLORS[Math.min(stage, QUESTION_COLORS.length - 1)];
+      html += '<section class="question-section"><div class="question-row">' +
+        meterHTML(block, stage) +
+        '<div><p class="question-label">質問者</p>' +
+        draftBlockTextHTML(block, 'question-text', 'color:' + color) +
+        '</div></div>';
+    }else if(block.type === 'dialogue'){
+      if(deletedBlockIds.has(block.id)){
+        html += '<div class="deleted-row"><span class="deleted-text">' + esc(block.speaker + '：' + block.text) + '</span>' +
+          '<button class="restore-button" type="button" data-restore-block="' + esc(block.id) + '">戻す</button></div>';
+      }else{
+        html += '<div class="dialogue draft-dialogue"><div class="speaker speaker-' + block.speaker.toLowerCase() + '" aria-label="' + block.speaker + '">' + block.speaker + '</div>' +
+          draftBlockTextHTML(block, '', '') +
+          '<button class="draft-delete" type="button" data-delete-block="' + esc(block.id) + '" aria-label="この発言を消す" title="この発言を消す">✕</button></div>';
+      }
+    }else if(block.type === 'source'){
+      if(inSection){ html += '</section>'; inSection = false; }
+      html += '<div class="source">' + draftBlockTextHTML(block, '', '') + '</div>';
+    }
+  });
+  if(inSection) html += '</section>';
+  $('#draftArticle').innerHTML = html;
+}
+async function saveDraftDeletions(){
+  const draft = currentDraft();
+  if(!draft || draftBusy || !deletedBlockIds.size) return;
+  if(!ensurePassword()) return;
+  draftBusy = true;
+  renderDraft();
+  const deleting = new Set(deletedBlockIds);
+  let lastError = null;
+  try{
+    for(let attempt=0; attempt<3; attempt++){
+      try{
+        const data = await fetchRowContent(DRAFTS_ROW_ID);
+        const list = data && Array.isArray(data.drafts) ? data.drafts : [];
+        const target = list.find(d => d.id === draft.id);
+        if(!target) throw new Error('下書きが見つからないよ。もう製本されたかも');
+        target.blocks = target.blocks.filter(b => !deleting.has(b.id));
+        await patchRowContent(DRAFTS_ROW_ID, {drafts:list});
+        const verified = await fetchRowContent(DRAFTS_ROW_ID);
+        const vDraft = (verified.drafts || []).find(d => d.id === draft.id);
+        if(vDraft && !vDraft.blocks.some(b => deleting.has(b.id))){
+          drafts = verified.drafts;
+          deletedBlockIds = new Set();
+          showToast('削除を確定したよ');
+          return;
+        }
+        lastError = new Error('保存が競合したみたい。もう一度試してね');
+      }catch(e){
+        lastError = e;
+        if(attempt === 2) throw e;
+      }
+    }
+    throw lastError || new Error('保存できなかったよ');
+  }catch(e){
+    showToast(e.message || '保存できなかったよ');
+  }finally{
+    draftBusy = false;
+    renderDraft();
+  }
+}
+async function bindDraft(){
+  const draft = currentDraft();
+  if(!draft || draftBusy) return;
+  const deletedCount = deletedBlockIds.size;
+  const message = '「' + draft.title + '」を製本して棚に置く？' +
+    (deletedCount ? '\n消してある発言 ' + deletedCount + '件は、消えたまま製本されるよ。' : '') +
+    '\n製本したら固定で、後から編集はできないよ。';
+  if(!window.confirm(message)) return;
+  if(!ensurePassword()) return;
+  draftBusy = true;
+  renderDraft();
+  const deleting = new Set(deletedBlockIds);
+  let lastError = null;
+  try{
+    for(let attempt=0; attempt<3; attempt++){
+      try{
+        const booksData = await fetchRowContent(BOOKS_ROW_ID);
+        const draftsData = await fetchRowContent(DRAFTS_ROW_ID);
+        const bookList = booksData && Array.isArray(booksData.books) ? booksData.books : [];
+        const draftList = draftsData && Array.isArray(draftsData.drafts) ? draftsData.drafts : [];
+        const freshDraft = draftList.find(d => d.id === draft.id);
+        if(!bookList.some(b => b.id === draft.id)){
+          if(!freshDraft) throw new Error('下書きが見つからないよ。もう製本されたかも');
+          const book = Object.assign({}, freshDraft, {
+            blocks:freshDraft.blocks.filter(b => !deleting.has(b.id))
+          });
+          bookList.push(book);
+          await patchRowContent(BOOKS_ROW_ID, {books:bookList});
+          const verifiedBooks = await fetchRowContent(BOOKS_ROW_ID);
+          if(!(verifiedBooks.books || []).some(b => b.id === draft.id)){
+            lastError = new Error('製本が競合したみたい。もう一度試してね');
+            continue;
+          }
+          BOOKS = verifiedBooks.books;
+          booksFromSupabase = true;
+        }
+        if(freshDraft){
+          const remaining = draftList.filter(d => d.id !== draft.id);
+          await patchRowContent(DRAFTS_ROW_ID, {drafts:remaining});
+          const verifiedDrafts = await fetchRowContent(DRAFTS_ROW_ID);
+          if((verifiedDrafts.drafts || []).some(d => d.id === draft.id)){
+            lastError = new Error('下書きの片付けが競合したみたい。もう一度試してね');
+            continue;
+          }
+          drafts = verifiedDrafts.drafts || [];
+        }
+        deletedBlockIds = new Set();
+        currentDraftId = null;
+        showToast('製本して棚に置いたよ📚');
+        closeBook(true);
+        return;
+      }catch(e){
+        lastError = e;
+        if(attempt === 2) throw e;
+      }
+    }
+    throw lastError || new Error('製本できなかったよ');
+  }catch(e){
+    showToast(e.message || '製本できなかったよ');
+  }finally{
+    draftBusy = false;
+    if(currentDraftId) renderDraft();
+  }
 }
 
 /* ---------- comment panel ---------- */
@@ -1049,6 +1389,11 @@ $('#listViewButton').addEventListener('click', () => {
 });
 $('#brandButton').addEventListener('click', () => closeBook(true));
 $('#backButton').addEventListener('click', () => closeBook(true));
+$('#amikiButton').addEventListener('click', openDraftList);
+$('#draftListBackButton').addEventListener('click', () => closeBook(true));
+$('#draftBackButton').addEventListener('click', openDraftList);
+$('#draftSaveButton').addEventListener('click', saveDraftDeletions);
+$('#draftBindButton').addEventListener('click', bindDraft);
 $('#commentToggle').addEventListener('click', () => {
   commentsVisible = !commentsVisible;
   localStorage.setItem('zantei_books_comments_visible', commentsVisible ? '1' : '0');
@@ -1067,6 +1412,20 @@ document.addEventListener('click', event => {
     if(comments.length) openPanelForComments(comments);
     return;
   }
+  const deleteEl = event.target.closest('[data-delete-block]');
+  if(deleteEl){
+    deletedBlockIds.add(deleteEl.dataset.deleteBlock);
+    renderDraft();
+    return;
+  }
+  const restoreEl = event.target.closest('[data-restore-block]');
+  if(restoreEl){
+    deletedBlockIds.delete(restoreEl.dataset.restoreBlock);
+    renderDraft();
+    return;
+  }
+  const draftEl = event.target.closest('[data-open-draft]');
+  if(draftEl){ openDraft(draftEl.dataset.openDraft); return; }
   const openEl = event.target.closest('[data-open-book]');
   if(openEl) openBook(openEl.dataset.openBook, true);
 });
@@ -1163,6 +1522,7 @@ window.addEventListener('hashchange', routeFromHash);
 $('#buildStr').textContent = 'BUILD ' + BUILD;
 renderLibrary();
 routeFromHash();
+loadBooks();
 loadComments();
 (async () => {
   try{
