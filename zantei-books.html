@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ざんてい Books</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0f13;
+    --bg2:#12151c;
+    --panel:#171b23;
+    --panel2:#1d222d;
+    --ink:#e8e2d6;
+    --ink-soft:#cfc8ba;
+    --muted:#9b9589;
+    --faint:#6f6a61;
+    --line:rgba(232,226,214,.14);
+    --accent:#e08a4c;
+    --accent2:#f0b27a;
+    --red:#c94f3d;
+    --wood1:#4a3423;
+    --wood2:#2d1e14;
+    --wood3:#17100b;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+    --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+    --sans:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 520px at 18% -8%, rgba(224,138,76,.13), transparent 62%),
+      radial-gradient(760px 520px at 92% 0%, rgba(91,143,196,.10), transparent 58%),
+      linear-gradient(180deg,#10131a 0%,var(--bg) 42%,#090b0f 100%);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+    outline:2px solid var(--accent2);
+    outline-offset:3px;
+  }
+  ::selection{background:rgba(224,138,76,.38);color:#fff8ec}
+
+  .app-header{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:12px clamp(16px,4vw,42px);
+    background:rgba(13,15,19,.86);
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(14px);
+  }
+  .brand{
+    display:flex;align-items:center;gap:11px;
+    border:0;background:none;color:var(--ink);padding:2px;
+    font-family:var(--sans);font-weight:700;font-size:19px;letter-spacing:.08em;text-align:left;
+  }
+  .brand-mark{width:34px;height:34px;flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+  .brand small{display:block;margin-top:1px;color:var(--muted);font-family:var(--sans);font-size:10px;letter-spacing:.22em}
+  .header-note{color:var(--faint);font-family:var(--sans);font-size:11px;letter-spacing:.14em;white-space:nowrap}
+
+  main{width:min(1180px,100%);margin:0 auto;padding:0 clamp(16px,4vw,42px) 76px}
+  .library-controls{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+    margin:22px 0 14px;
+  }
+  .search-wrap{position:relative;flex:1 1 300px;max-width:560px}
+  .search-wrap span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-family:var(--sans)}
+  .search-input{
+    width:100%;height:48px;padding:0 16px 0 43px;
+    color:var(--ink);background:rgba(23,27,35,.88);
+    border:1px solid var(--line);border-radius:999px;
+    font-family:var(--sans);font-size:15px;
+  }
+  .search-input::placeholder{color:#777166}
+  .view-toggle{display:flex;padding:4px;background:rgba(23,27,35,.9);border:1px solid var(--line);border-radius:999px}
+  .view-toggle button{
+    min-width:88px;height:40px;padding:0 16px;border:0;border-radius:999px;
+    color:var(--muted);background:transparent;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.08em;
+  }
+  .view-toggle button[aria-pressed="true"]{color:#20150d;background:linear-gradient(180deg,#f2c08d,#df9257);box-shadow:0 5px 16px rgba(224,138,76,.25)}
+  .result-meta{min-height:22px;margin:0 2px 14px;color:var(--muted);font-family:var(--sans);font-size:12px;letter-spacing:.08em}
+
+  /* ---------- shelf ---------- */
+  .shelf-scene{
+    position:relative;overflow:hidden;
+    min-height:430px;
+    padding:34px clamp(18px,4vw,48px) 34px;
+    border:1px solid rgba(232,226,214,.11);
+    border-radius:26px;
+    background:
+      radial-gradient(620px 330px at 28% 8%, rgba(240,178,122,.16), transparent 62%),
+      radial-gradient(520px 420px at 96% 12%, rgba(91,143,196,.10), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 92px),
+      linear-gradient(180deg,#1a1d24 0%,#12151b 54%,#0c0e12 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), inset 0 -70px 90px rgba(0,0,0,.42), var(--shadow);
+  }
+  .shelf-scene::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(340px 340px at 86% 18%, transparent 0 58%, rgba(232,226,214,.045) 59%, transparent 61%),
+      radial-gradient(230px 230px at 86% 18%, transparent 0 58%, rgba(232,226,214,.035) 59%, transparent 61%),
+      linear-gradient(90deg,rgba(0,0,0,.34),transparent 16%,transparent 84%,rgba(0,0,0,.38));
+  }
+  .shelf-face{
+    position:absolute;right:clamp(14px,4vw,48px);top:26px;z-index:1;
+    width:92px;text-align:center;transform:rotate(3deg);
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.5));
+    pointer-events:none;
+  }
+  .shelf-face svg{display:block;width:78px;height:78px;margin:0 auto}
+  .shelf-face span{display:block;margin-top:2px;color:rgba(232,226,214,.52);font-family:var(--sans);font-size:9px;letter-spacing:.18em}
+  .shelf-grid{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,232px));
+    gap:42px 4px;align-items:end;
+  }
+  .shelf-item{border:0;background:none;color:inherit;padding:0;text-align:center}
+  .cover-wrap{display:block;position:relative;padding:0 18px 30px}
+  .cover-wrap::before,.cover-wrap::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
+  .cover-wrap::before{
+    bottom:13px;height:17px;border-radius:3px 3px 1px 1px;
+    background:
+      repeating-linear-gradient(92deg, rgba(255,220,180,.05) 0 2px, transparent 2px 17px),
+      linear-gradient(180deg,#6b4a2f 0%,var(--wood1) 34%,#382619 78%,var(--wood2) 100%);
+    box-shadow:0 13px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,226,190,.28);
+  }
+  .cover-wrap::after{
+    bottom:4px;height:10px;border-radius:0 0 4px 4px;
+    background:linear-gradient(180deg,#24170f,var(--wood3));
+    box-shadow:0 18px 28px rgba(0,0,0,.5);
+  }
+  .book-cover{
+    position:relative;width:min(178px,100%);aspect-ratio:.68;margin:0 auto;
+    overflow:hidden;border-radius:5px 10px 10px 5px;
+    transform:rotate(-1.35deg) translateY(2px);transform-origin:50% 100%;
+    transition:transform .35s ease, filter .35s ease;
+    box-shadow:-14px 22px 34px rgba(0,0,0,.58), 5px 8px 18px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.08);
+    text-align:left;
+  }
+  .shelf-item:hover .book-cover,.shelf-item:focus-visible .book-cover{transform:rotate(-.25deg) translateY(-7px);filter:brightness(1.07)}
+  .book-cover::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:17px;z-index:3;
+    background:linear-gradient(90deg,rgba(0,0,0,.58),rgba(255,255,255,.13) 42%,rgba(0,0,0,.34) 78%,transparent);
+    border-right:1px solid rgba(255,255,255,.08);
+  }
+  .book-cover::after{
+    content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+    background:linear-gradient(112deg,rgba(255,255,255,.13),transparent 34%,transparent 72%,rgba(0,0,0,.24));
+  }
+  .cover-spine{
+    position:absolute;left:3px;top:18px;bottom:18px;z-index:5;width:12px;
+    color:rgba(255,244,224,.78);font-size:9px;letter-spacing:.28em;
+    writing-mode:vertical-rl;text-orientation:mixed;
+  }
+  .cover-inner{position:absolute;inset:0;padding:24px 20px 20px 34px;display:flex;flex-direction:column}
+  .cover-kicker{color:rgba(255,244,224,.72);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.24em}
+  .cover-motif{width:118px;height:118px;margin:24px auto 8px;opacity:.94}
+  .cover-title{margin:0;color:#fff6e8;font-size:34px;line-height:1.28;font-weight:600;letter-spacing:.12em;text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.45)}
+  .cover-subtitle{margin-top:auto;color:rgba(255,244,224,.76);font-size:12px;letter-spacing:.16em;text-align:center}
+  .shelf-caption{display:block;padding:12px 8px 0}
+  .shelf-caption strong{display:block;font-size:17px;font-weight:600;letter-spacing:.08em}
+  .shelf-caption span{display:block;margin-top:4px;color:var(--muted);font-family:var(--sans);font-size:11px;letter-spacing:.08em}
+  .shelf-note{position:relative;z-index:2;margin:34px 4px 0;color:rgba(232,226,214,.48);font-size:13px;letter-spacing:.08em}
+
+  /* ---------- list ---------- */
+  .book-list{display:grid;gap:12px}
+  .list-item{
+    display:grid;grid-template-columns:62px 1fr auto;gap:18px;align-items:center;
+    width:100%;padding:16px 18px;text-align:left;color:var(--ink);
+    background:rgba(23,27,35,.72);border:1px solid var(--line);border-radius:18px;
+    transition:border-color .2s ease,background .2s ease,transform .2s ease;
+  }
+  .list-item:hover{border-color:rgba(240,178,122,.42);background:rgba(29,34,45,.9);transform:translateY(-1px)}
+  .mini-cover{display:block;position:relative;width:62px;aspect-ratio:.68;overflow:hidden;border-radius:3px 6px 6px 3px;box-shadow:0 10px 20px rgba(0,0,0,.42)}
+  .mini-cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.14),transparent)}
+  .mini-cover span{position:absolute;inset:9px 5px 7px 12px;display:grid;place-items:center;color:#fff6e8;font-size:13px;line-height:1.45;letter-spacing:.12em;text-align:center;writing-mode:vertical-rl}
+  .list-main{display:block;min-width:0}
+  .list-main h2{margin:0;font-size:21px;font-weight:600;letter-spacing:.08em}
+  .list-main p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.75}
+  .list-meta{color:var(--faint);font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-align:right;white-space:nowrap}
+  .empty-state{padding:54px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:20px;line-height:1.9}
+
+  /* ---------- reader ---------- */
+  .reader-bar{
+    position:sticky;top:59px;z-index:35;
+    display:flex;align-items:center;gap:12px;
+    margin:0 calc(clamp(16px,4vw,42px) * -1);padding:12px clamp(16px,4vw,42px);
+    background:rgba(13,15,19,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(14px);
+  }
+  .reader-bar-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;letter-spacing:.1em}
+  .pill-button{
+    min-height:40px;padding:0 15px;border:1px solid var(--line);border-radius:999px;
+    color:var(--ink-soft);background:rgba(29,34,45,.9);font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.06em;
+  }
+  .pill-button[aria-pressed="true"]{color:#20150d;background:linear-gradient(180deg,#f2c08d,#df9257);border-color:transparent}
+  .reader{max-width:820px;margin:0 auto;padding:clamp(34px,6vw,68px) 0 30px}
+  .reader-kicker{margin:0 0 12px;color:var(--accent2);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.3em;text-align:center}
+  .reader h1{margin:0;text-align:center;font-size:clamp(38px,7vw,64px);line-height:1.25;font-weight:600;letter-spacing:.12em}
+  .reader-subtitle{margin:14px 0 0;text-align:center;color:var(--muted);font-size:14px;letter-spacing:.18em}
+  .reader-rule{display:flex;align-items:center;gap:14px;margin:34px auto 8px;max-width:420px;color:var(--faint)}
+  .reader-rule::before,.reader-rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+  .guide{
+    margin:28px 0 8px;padding:18px 20px;
+    color:var(--ink-soft);background:rgba(23,27,35,.66);
+    border:1px solid var(--line);border-radius:16px;
+    font-size:14px;line-height:1.95;
+  }
+  .question-section{padding:34px 0 8px;border-top:1px solid rgba(232,226,214,.09)}
+  .question-section:first-of-type{border-top:0}
+  .question-row{display:grid;grid-template-columns:154px 1fr;gap:24px;align-items:start;margin-bottom:28px}
+  .meter-card{
+    padding:12px 12px 10px;text-align:center;
+    background:linear-gradient(180deg,rgba(74,39,32,.92),rgba(43,25,24,.96));
+    border:1px solid rgba(240,178,122,.22);border-radius:16px;
+    box-shadow:0 16px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .meter-label{margin:0 0 6px;color:rgba(255,232,208,.78);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.22em}
+  .meter-visual{display:flex;align-items:center;justify-content:center;gap:5px}
+  .meter-face{width:48px;height:48px;flex:0 0 auto}
+  .meter-gauge{width:82px;height:auto;flex:0 0 auto}
+  .meter-value{margin-top:2px;color:rgba(255,232,208,.72);font-family:var(--sans);font-size:10px;letter-spacing:.08em}
+  .meter-value strong{color:var(--accent2);font-size:14px}
+  .question-label{margin:2px 0 8px;color:var(--faint);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.28em}
+  .block-text{margin:0;font-family:var(--serif);font-size:clamp(17px,2.25vw,20px);line-height:2.05;letter-spacing:.025em}
+  .question-text{font-weight:600}
+  .dialogue{display:grid;grid-template-columns:38px 1fr;gap:14px;align-items:start;margin:0 0 22px}
+  .speaker{
+    display:grid;place-items:center;width:34px;height:34px;margin-top:5px;border-radius:50%;
+    font-family:var(--sans);font-size:15px;font-weight:700;
+  }
+  .speaker-a{color:#211910;background:#eee4d2;box-shadow:0 6px 16px rgba(0,0,0,.32)}
+  .speaker-b{color:var(--accent2);background:rgba(224,138,76,.08);border:1px solid rgba(224,138,76,.72)}
+  .source{margin:42px 0 0;text-align:center;color:var(--faint);font-size:13px;letter-spacing:.08em}
+  .comment-range{
+    border-radius:3px;cursor:pointer;
+    text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;
+    text-decoration-color:rgba(240,178,122,.88);
+    background:rgba(224,138,76,.09);
+    transition:background .15s ease;
+  }
+  .comment-range:hover,.comment-range:focus-visible{background:rgba(224,138,76,.2)}
+  .comment-range.intensity-2{background:rgba(224,138,76,.16);text-decoration-color:#f0b27a}
+  .comment-range.intensity-3{background:rgba(224,138,76,.25);text-decoration-color:#ffd09a}
+
+  /* ---------- comments ---------- */
+  #selectionButton{
+    position:fixed;z-index:65;transform:translate(-50%,-115%);
+    min-height:42px;padding:0 16px;border:1px solid rgba(255,214,170,.5);border-radius:999px;
+    color:#24160c;background:linear-gradient(180deg,#ffd09a,#e79a5c);
+    box-shadow:0 14px 34px rgba(0,0,0,.48);
+    font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.04em;
+  }
+  #panelScrim{position:fixed;inset:0;z-index:68;background:rgba(0,0,0,.42);backdrop-filter:blur(2px)}
+  #commentPanel[hidden],#panelScrim[hidden],#selectionButton[hidden]{display:none!important}
+  #commentPanel{
+    position:fixed;z-index:70;right:18px;top:76px;bottom:18px;width:min(410px,calc(100vw - 36px));
+    display:flex;flex-direction:column;overflow:hidden;
+    color:var(--ink);background:rgba(24,28,37,.97);
+    border:1px solid rgba(232,226,214,.16);border-radius:22px;
+    box-shadow:0 28px 80px rgba(0,0,0,.62);
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px 12px;border-bottom:1px solid var(--line)}
+  .panel-head h2{margin:0;font-size:18px;letter-spacing:.1em}
+  .icon-button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:rgba(255,255,255,.04);font-size:18px}
+  .panel-scroll{overflow:auto;padding:16px 18px}
+  .panel-quote{
+    margin:0 0 16px;font-family:var(--serif);padding:13px 15px;color:#ffe2bd;
+    background:rgba(224,138,76,.1);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;
+    line-height:1.85;
+  }
+  .range-options{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .range-chip{
+    max-width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);background:rgba(255,255,255,.035);font-family:var(--sans);font-size:11px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .range-chip[aria-pressed="true"]{color:#24160c;background:var(--accent2);border-color:transparent;font-weight:800}
+  .comments-list{display:grid;gap:12px}
+  .comment-item{padding:13px 14px;background:rgba(255,255,255,.035);border:1px solid rgba(232,226,214,.09);border-radius:14px}
+  .comment-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-family:var(--sans);font-size:11px}
+  .comment-meta strong{color:var(--ink-soft);font-size:12px}
+  .comment-text{margin:8px 0 0;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+  .comment-quote-small{margin:8px 0 0;color:var(--faint);font-size:12px;line-height:1.7}
+  .no-comments{margin:0;color:var(--muted);line-height:1.9}
+  .comment-form{padding:16px 18px 18px;border-top:1px solid var(--line);background:rgba(13,15,19,.42)}
+  .comment-form label{display:block;margin:0 0 7px;color:var(--muted);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.12em}
+  .comment-form input,.comment-form textarea{
+    width:100%;margin:0 0 12px;padding:11px 12px;color:var(--ink);
+    background:#11141b;border:1px solid var(--line);border-radius:12px;font-family:var(--sans);font-size:14px;
+  }
+  .comment-form textarea{min-height:88px;resize:vertical;line-height:1.7}
+  .submit-comment{
+    width:100%;min-height:46px;border:0;border-radius:999px;color:#24160c;
+    background:linear-gradient(180deg,#ffd09a,#e79a5c);
+    font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:.08em;
+  }
+  .submit-comment:disabled{opacity:.55;cursor:wait}
+  #toast{
+    position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,16px);
+    max-width:calc(100vw - 32px);padding:11px 16px;border-radius:999px;
+    color:var(--ink);background:rgba(29,34,45,.96);border:1px solid var(--line);
+    box-shadow:0 16px 40px rgba(0,0,0,.45);
+    font-family:var(--sans);font-size:13px;opacity:0;pointer-events:none;transition:.25s ease;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #buildStr{position:fixed;left:12px;bottom:9px;z-index:30;color:rgba(232,226,214,.34);font-family:var(--sans);font-size:10px;letter-spacing:.08em;pointer-events:none}
+
+  @media (max-width:720px){
+    .header-note{display:none}
+    .reader-bar{top:58px}
+    .shelf-scene{min-height:430px;padding-top:76px}
+    .shelf-face{top:14px;right:16px;width:76px}
+    .shelf-face svg{width:64px;height:64px}
+    .shelf-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+    .list-item{grid-template-columns:52px 1fr;gap:14px;padding:14px}
+    .mini-cover{width:52px}
+    .list-meta{display:none}
+    .question-row{display:block;margin-bottom:26px}
+    .meter-card{width:158px;margin:0 0 16px}
+    .dialogue{grid-template-columns:34px 1fr;gap:10px}
+    .speaker{width:31px;height:31px}
+    #commentPanel{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:82dvh;border-radius:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <button class="brand" id="brandButton" type="button" aria-label="ざんてい Books の本棚へ戻る">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="19" fill="none" stroke="#e08a4c" stroke-width="2" stroke-dasharray="5 5"/>
+      <circle cx="24" cy="24" r="11" fill="none" stroke="#e8e2d6" stroke-width="1.6" opacity=".72"/>
+      <path d="M24 10v8M24 30v8M10 24h8M30 24h8" stroke="#f0b27a" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3.2" fill="#f0b27a"/>
+    </svg>
+    <span>ざんてい Books<small>ZANTEI BOOKS</small></span>
+  </button>
+  <div class="header-note">暫定のまま、棚に置く。</div>
+</header>
+
+<main>
+  <section id="libraryView" aria-label="本棚">
+    <div class="library-controls">
+        <label class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input class="search-input" id="searchInput" type="search" placeholder="タイトル・本文を検索" autocomplete="off">
+        </label>
+        <div class="view-toggle" role="group" aria-label="表示方法">
+          <button id="shelfViewButton" type="button" aria-pressed="true">シェルフ</button>
+          <button id="listViewButton" type="button" aria-pressed="false">リスト</button>
+        </div>
+      </div>
+    <p class="result-meta" id="resultMeta"></p>
+
+    <div id="shelfView"></div>
+    <div id="listView" hidden></div>
+    <div class="empty-state" id="emptyState" hidden>その言葉の本は、まだ棚にありません。<br>検索を少し短くしてみてください。</div>
+  </section>
+
+  <section id="readerView" hidden aria-label="読書画面">
+    <div class="reader-bar">
+      <button class="pill-button" id="backButton" type="button">← 本棚</button>
+      <div class="reader-bar-title" id="readerBarTitle"></div>
+      <button class="pill-button" id="commentToggle" type="button" aria-pressed="true">💬 コメント ON</button>
+    </div>
+    <article class="reader" id="readerArticle"></article>
+  </section>
+</main>
+
+<button id="selectionButton" type="button" hidden>💬 コメント</button>
+<div id="panelScrim" hidden></div>
+<aside id="commentPanel" hidden aria-label="コメント">
+  <div class="panel-head">
+    <h2>💬 コメント</h2>
+    <button class="icon-button" id="panelClose" type="button" aria-label="コメントを閉じる">×</button>
+  </div>
+  <div class="panel-scroll">
+    <p class="panel-quote" id="panelQuote"></p>
+    <div class="range-options" id="rangeOptions"></div>
+    <div class="comments-list" id="commentsList"></div>
+  </div>
+  <form class="comment-form" id="commentForm">
+    <label for="commentName">名前</label>
+    <input id="commentName" type="text" maxlength="40" placeholder="名前（空でもOK）" autocomplete="name">
+    <label for="commentText">コメント</label>
+    <textarea id="commentText" maxlength="1000" placeholder="ここにツッコむ" required></textarea>
+    <button class="submit-comment" id="commentSubmit" type="submit">コメントを置く</button>
+  </form>
+</aside>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="buildStr" aria-hidden="true"></div>
+<script>
+const BUILD = '2026-12-10-2031';
+const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
+const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
+const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
+const QUESTION_COLORS = ['#4d545f','#5f6772','#757e8a','#8d97a5','#a9b3c1','#c7d0dc','#e7edf5','#ffffff'];
+const $ = s => document.querySelector(s);
+
+/*
+  本を追加するときは BOOKS に1件足す。
+  blocks の id はコメントの錨になるので、公開後に変えない。
+  type: guide / question / dialogue / source
+*/
+const BOOKS = [
+  {
+    id:'rotation',
+    title:'回転の話',
+    subtitle:'独楽 全4回より',
+    author:'ざんていラジオ',
+    description:'地球も電子も回っているのに、人間だけ回っていない。腰、ラーメン、星、歩き方、そして無視まで辿る対談。',
+    cover:{
+      background:'radial-gradient(circle at 50% 34%, rgba(240,178,122,.34), transparent 34%), linear-gradient(160deg,#26364a 0%,#172638 48%,#0d1622 100%)',
+      motif:'rotation'
+    },
+    blocks:[
+      {id:'rotation-guide',type:'guide',text:'読み方：質問者の文字は、最初は背景に溶け込むほど薄く、話が進むにつれて白く明るくなります。ざんていメーターと表情は、質問者の様子を表しています。本文を選択すると💬からコメントを付けられ、右上の切り替えでコメント表示を消せます。'},
+
+      {id:'rotation-q1',type:'question',meter:10,text:'――今日は「回転」の話を聞かせてください。そもそも、どういうところから始まった話なんですか。'},
+      {id:'rotation-q1-a1',type:'dialogue',speaker:'A',text:'地球も回ってるし、電子も一応回ってるらしい。だったら、上も下も回転してるのに、人間だけ回転してないのはおかしくないか、と。'},
+      {id:'rotation-q1-b1',type:'dialogue',speaker:'B',text:'回転してたら、しんどくないですか。目が回るでしょう。'},
+      {id:'rotation-q1-a2',type:'dialogue',speaker:'A',text:'腰なんて、回ってる時がいちばんリラックスしてる。一番楽だから回ってるんです、腰は。'},
+      {id:'rotation-q1-b2',type:'dialogue',speaker:'B',text:'じゃあ回らないでいる方が無理してる、ということですか。'},
+      {id:'rotation-q1-a3',type:'dialogue',speaker:'A',text:'そう。無理して止まってるから、腰が痛くなる。'},
+
+      {id:'rotation-q2',type:'question',meter:22,text:'――止まっている方が高度だ、ということですか。'},
+      {id:'rotation-q2-a1',type:'dialogue',speaker:'A',text:'本来は回転しかできないものが、うまいことやって、ラーメンを食べられるようになったんですよ。アイススケートで回転してる人は、ラーメン食べられないでしょう。'},
+      {id:'rotation-q2-b1',type:'dialogue',speaker:'B',text:'確かに。'},
+      {id:'rotation-q2-a2',type:'dialogue',speaker:'A',text:'止まって見えるけど、計算できないくらい複雑に回転が組み合わさってる。逆に、フィギュアスケートできれいに円を描く回転は、原始的な方なんです。'},
+      {id:'rotation-q2-b2',type:'dialogue',speaker:'B',text:'それが何か、って言いそうになりましたけど。フィギュアの方が単純で、ラーメンを食べる方が複雑だ、と。'},
+      {id:'rotation-q2-a3',type:'dialogue',speaker:'A',text:'日常の方が、よっぽど高度なんです。'},
+
+      {id:'rotation-q3',type:'question',meter:35,text:'――「原始的」というのは、劣っているという意味ではないんですね。'},
+      {id:'rotation-q3-a1',type:'dialogue',speaker:'A',text:'劣ってるじゃなく、より根源的という意味です。だから星の動きに憧れる。星は、何十億年もバカみたいにずっと回ってる。'},
+      {id:'rotation-q3-b1',type:'dialogue',speaker:'B',text:'恐竜はすごい、みたいなものですかね。'},
+      {id:'rotation-q3-a2',type:'dialogue',speaker:'A',text:'恐竜は近すぎる。星とかだよね、俺らが憧れるのは。'},
+      {id:'rotation-q3-b2',type:'dialogue',speaker:'B',text:'例えですよ。'},
+      {id:'rotation-q3-a3',type:'dialogue',speaker:'A',text:'3回転半が5回転半に進化した、みたいな話じゃなかったんです。疑似的にでも星の動きをなぞって、元の感じに戻ろうとしてるのかもしれない。'},
+      {id:'rotation-q3-b3',type:'dialogue',speaker:'B',text:'回転の数が増えることが進化、じゃない。'},
+
+      {id:'rotation-q4',type:'question',meter:48,text:'――憧れと、実際に役に立つことは、別なんですか。'},
+      {id:'rotation-q4-a1',type:'dialogue',speaker:'A',text:'そういう憧れもあり、実際に役にも立つんです。バランスの上でも。'},
+      {id:'rotation-q4-b1',type:'dialogue',speaker:'B',text:'そうだった、そうだった。全部回転してる、という話でしたね。ややこしいね。'},
+
+      {id:'rotation-q5',type:'question',meter:60,text:'――回転は、日常の動きの中にもあるんですか。M歩きって、聞いただけでも試してみたくなるんですけど、肩甲骨まで回すって、歩きながら意識できるものなんですか。'},
+      {id:'rotation-q5-a1',type:'dialogue',speaker:'A',text:'M歩きも回転を意識してるんですよ。足を回すように、前へ行きすぎないでその場で。肩甲骨も回転する。'},
+      {id:'rotation-q5-b1',type:'dialogue',speaker:'B',text:'普通に歩いてる方が回転してるように見えますけどね。'},
+      {id:'rotation-q5-a2',type:'dialogue',speaker:'A',text:'回すとバランスがよくなるんです。独楽みたいに。'},
+      {id:'rotation-q5-b2',type:'dialogue',speaker:'B',text:'ジャイロ的な。'},
+      {id:'rotation-q5-a3',type:'dialogue',speaker:'A',text:'ジャイロ的な。'},
+      {id:'rotation-q5-b3',type:'dialogue',speaker:'B',text:'ツテペリ的な。ニョホホ的な。'},
+      {id:'rotation-q5-a4',type:'dialogue',speaker:'A',text:'バランスがよくなるなら、それを使わない手はないんじゃないかな。'},
+
+      {id:'rotation-q6',type:'question',meter:72,text:'――バランスというのは、どういう力なんですか。頭を上から吊られているように意識する、というのも、僕がやってみたら何か変わるんでしょうか。'},
+      {id:'rotation-q6-a1',type:'dialogue',speaker:'A',text:'バランスは中心に向かう力です。重心に吸い込まれるような。逆に、上から吊られても同じ力が起きる。「上から吊られているように意識しなさい」って言われるでしょう。'},
+      {id:'rotation-q6-b1',type:'dialogue',speaker:'B',text:'ウォーキングの先生がよく言うやつですね。'},
+      {id:'rotation-q6-a2',type:'dialogue',speaker:'A',text:'あれは、吊られてるように感じさせて、バランスを取ろうとする働きを弱めてる。意識すると体が対応してくれる。まるでAIと自分みたいじゃないですか。'},
+      {id:'rotation-q6-b2',type:'dialogue',speaker:'B',text:'本当だ。意識が合図して、体が勝手にやってくれる。'},
+      {id:'rotation-q6-a3',type:'dialogue',speaker:'A',text:'先生は高度なことをしてるけど、説明できない人が多い。経験則や言い伝えで伝わってきた。'},
+      {id:'rotation-q6-b3',type:'dialogue',speaker:'B',text:'思いついたのは老子とかですか。'},
+      {id:'rotation-q6-a4',type:'dialogue',speaker:'A',text:'そのぐらいの時代の人でしょうね。太極拳も、よく見ると円の動きばかりしてる。'},
+      {id:'rotation-q6-b4',type:'dialogue',speaker:'B',text:'ああ、円だ。'},
+
+      {id:'rotation-q7',type:'question',meter:85,text:'――仕組みが分かってしまったら、どうなるんですか。「上から吊られているように」と言われて、その理由まで知ってしまったら、もう同じようには効かないんでしょうか。'},
+      {id:'rotation-q7-a1',type:'dialogue',speaker:'A',text:'分かっちゃうと、効かなくなる場合があるんです。「上から紐で吊るされているように」と言われて、これはバランスを取るのを利用してるんだと知ってしまうと。'},
+      {id:'rotation-q7-b1',type:'dialogue',speaker:'B',text:'Z軸ね。Z軸を知ってる人にとっては、すぐバレてしまう。'},
+      {id:'rotation-q7-a2',type:'dialogue',speaker:'A',text:'無心で引っ張られることができなくなる。'},
+      {id:'rotation-q7-b2',type:'dialogue',speaker:'B',text:'まずいですよ、それは。'},
+      {id:'rotation-q7-a3',type:'dialogue',speaker:'A',text:'でも入れ子で、気づいても大丈夫、さらに無視しましょう、という段階があるかもしれない。'},
+      {id:'rotation-q7-b3',type:'dialogue',speaker:'B',text:'無視してることは覚えてる、みたいな。'},
+      {id:'rotation-q7-a4',type:'dialogue',speaker:'A',text:'無視が効果的だということは覚えてるわけだから、たぶん忘れない。'},
+      {id:'rotation-q7-b4',type:'dialogue',speaker:'B',text:'でも無視しすぎると、本当に忘れちゃわないですか。'},
+      {id:'rotation-q7-a5',type:'dialogue',speaker:'A',text:'分からない。やったことないから。'},
+
+      {id:'rotation-q8',type:'question',meter:95,text:'――では、実際にやってみるとどうなるんでしょう。それ、僕も今度歩くときにやってみたいんですけど。……いや、待ってください。最初は「回転の話」を聞くつもりだったんです。それが腰の話になって、ラーメンになって、星になって、歩き方になって、今は「無視をやってみる」ところまで来てる。で、その無視って、やろうと意識した時点で、もう無視できてないんじゃないですか。そこ、どうなんですか。'},
+      {id:'rotation-q8-b1',type:'dialogue',speaker:'B',text:'やってみるか、無視を。じゃあ俺、無視するわ。'},
+      {id:'rotation-q8-a1',type:'dialogue',speaker:'A',text:'今度歩くとき、上に引っ張られるように意識してみてください。必ずZ軸の方式だと気づくと思うんです。'},
+      {id:'rotation-q8-b2',type:'dialogue',speaker:'B',text:'さっと気づきますね、これは。'},
+      {id:'rotation-q8-a2',type:'dialogue',speaker:'A',text:'それを無視してください。'},
+      {id:'rotation-q8-b3',type:'dialogue',speaker:'B',text:'それをさらに無視します。分かりました、先生。'},
+      {id:'rotation-q8-a3',type:'dialogue',speaker:'A',text:'お願いします。'},
+      {id:'rotation-q8-b4',type:'dialogue',speaker:'B',text:'感想は、やってみてから言おうと思ってます。'},
+
+      {id:'rotation-source',type:'source',text:'（サンプル：独楽 全4回の文字起こしより再構成）'}
+    ]
+  }
+];
+
+let libraryViewMode = localStorage.getItem('zantei_books_view') === 'list' ? 'list' : 'shelf';
+let commentsVisible = localStorage.getItem('zantei_books_comments_visible') !== '0';
+let currentBookId = null;
+let commentState = {comments:[]};
+let commentsLoaded = false;
+let pendingSelection = null;
+let panelTarget = null;
+let panelGroups = [];
+let panelComments = [];
+let toastTimer = null;
+let selectionTimer = null;
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function normalizeSearch(s){
+  return String(s ?? '').toLocaleLowerCase('ja-JP').replace(/\s+/g,'');
+}
+function bookPlainText(book){
+  return [book.title,book.subtitle,book.author,book.description].concat(book.blocks.map(b => b.text)).join('\n');
+}
+function filteredBooks(){
+  const q = normalizeSearch($('#searchInput').value);
+  if(!q) return BOOKS.slice();
+  return BOOKS.filter(book => normalizeSearch(bookPlainText(book)).includes(q));
+}
+function searchSnippet(book){
+  const raw = $('#searchInput').value.trim();
+  if(!raw) return book.description;
+  const text = bookPlainText(book);
+  const idx = normalizeSearch(text).indexOf(normalizeSearch(raw));
+  if(idx < 0) return book.description;
+  const start = Math.max(0, idx - 34);
+  const end = Math.min(text.length, idx + raw.length + 54);
+  return (start > 0 ? '…' : '') + text.slice(start,end).replace(/\s+/g,' ') + (end < text.length ? '…' : '');
+}
+function commentsForBook(bookId){
+  return commentState.comments.filter(c => c.bookId === bookId);
+}
+function showToast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+}
+
+function starPoints(cx,cy,rOuter,rInner){
+  const pts = [];
+  for(let i=0;i<10;i++){
+    const r = i % 2 ? rInner : rOuter;
+    const a = -Math.PI/2 + i * Math.PI/5;
+    pts.push((cx + Math.cos(a)*r).toFixed(1) + ',' + (cy + Math.sin(a)*r).toFixed(1));
+  }
+  return pts.join(' ');
+}
+function faceSVG(stage, className){
+  const s = Math.max(0, Math.min(7, stage|0));
+  const blush = s >= 4 ? '<ellipse cx="17" cy="39" rx="6" ry="3.4" fill="#e58b78" opacity=".62"/><ellipse cx="47" cy="39" rx="6" ry="3.4" fill="#e58b78" opacity=".62"/>' : '';
+  const sparkles = s >= 7 ? '<path d="M8 15l1.6 4 4 1.6-4 1.6L8 26l-1.6-3.8-4-1.6 4-1.6zM56 12l1.3 3.2 3.2 1.3-3.2 1.3L56 21l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#f0b27a"/>' : '';
+  let brows = '';
+  if(s === 0) brows = '<path d="M17 22h10M37 22h10" stroke="#3a2d24" stroke-width="2.4" stroke-linecap="round"/>';
+  else if(s <= 3) brows = '<path d="M17 23q5-3 10 0M37 23q5-3 10 0" fill="none" stroke="#3a2d24" stroke-width="2.4" stroke-linecap="round"/>';
+  else brows = '<path d="M16 21q6-5 12-1M36 20q6-4 12 1" fill="none" stroke="#3a2d24" stroke-width="2.5" stroke-linecap="round"/>';
+  let eyes = '';
+  if(s >= 6){
+    eyes = '<polygon points="' + starPoints(22,30,6.4,2.8) + '" fill="#d96f32"/><polygon points="' + starPoints(42,30,6.4,2.8) + '" fill="#d96f32"/>';
+  }else if(s === 3){
+    eyes = '<path d="M16 31q6-6 12 0M36 31q6-6 12 0" fill="none" stroke="#3a2d24" stroke-width="2.8" stroke-linecap="round"/>';
+  }else{
+    const r = s >= 4 ? 3.2 : 2.7;
+    eyes = '<circle cx="22" cy="30" r="' + r + '" fill="#3a2d24"/><circle cx="42" cy="30" r="' + r + '" fill="#3a2d24"/>';
+    if(s >= 2) eyes += '<circle cx="23" cy="29" r="1" fill="#fff8ec"/><circle cx="43" cy="29" r="1" fill="#fff8ec"/>';
+  }
+  let mouth = '';
+  if(s === 0) mouth = '<path d="M25 43h14" stroke="#3a2d24" stroke-width="2.6" stroke-linecap="round"/>';
+  else if(s === 1) mouth = '<path d="M25 42q7 4 14 0" fill="none" stroke="#3a2d24" stroke-width="2.6" stroke-linecap="round"/>';
+  else if(s <= 4) mouth = '<path d="M23 41q9 8 18 0" fill="none" stroke="#3a2d24" stroke-width="2.8" stroke-linecap="round"/>';
+  else mouth = '<path d="M22 40q10 12 20 0q-3 10-10 10t-10-10z" fill="#7c3f31" stroke="#3a2d24" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 48q5 3 10 0" fill="none" stroke="#e58b78" stroke-width="2.4" stroke-linecap="round"/>';
+  return '<svg class="' + esc(className || '') + '" viewBox="0 0 64 64" role="img" aria-label="質問者の表情">' +
+    '<circle cx="32" cy="32" r="28" fill="#f3e5cf" stroke="rgba(58,45,36,.28)" stroke-width="1.5"/>' +
+    blush + brows + eyes + mouth + sparkles + '</svg>';
+}
+function gaugeSVG(percent){
+  const p = Math.max(0, Math.min(100, percent));
+  const angle = -90 + p * 1.8;
+  let ticks = '';
+  for(let i=0;i<=10;i++){
+    const phi = (-90 + i*18) * Math.PI/180;
+    const x1 = 60 + Math.sin(phi)*37, y1 = 64 - Math.cos(phi)*37;
+    const x2 = 60 + Math.sin(phi)*45, y2 = 64 - Math.cos(phi)*45;
+    ticks += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (i >= 9 ? '#e06a4d' : 'rgba(255,232,208,.72)') + '" stroke-width="' + (i % 5 === 0 ? 2.2 : 1.3) + '" stroke-linecap="round"/>';
+  }
+  return '<svg class="meter-gauge" viewBox="0 0 120 78" role="img" aria-label="ざんていメーター ' + p + '%">' +
+    '<path d="M15 64A45 45 0 0 1 105 64" fill="none" stroke="rgba(255,232,208,.28)" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M100.1 43.6A45 45 0 0 1 105 64" fill="none" stroke="#c94f3d" stroke-width="5" stroke-linecap="round"/>' +
+    ticks +
+    '<g transform="rotate(' + angle.toFixed(1) + ' 60 64)"><line x1="60" y1="64" x2="60" y2="29" stroke="#f08a4c" stroke-width="3.4" stroke-linecap="round"/></g>' +
+    '<circle cx="60" cy="64" r="5" fill="#f3e5cf" stroke="#7c4a2d" stroke-width="1.5"/>' +
+    '<text x="12" y="76" fill="rgba(255,232,208,.62)" font-size="8" font-family="sans-serif">0</text>' +
+    '<text x="98" y="76" fill="rgba(255,232,208,.62)" font-size="8" font-family="sans-serif">100</text></svg>';
+}
+function meterHTML(block, stage){
+  return '<div class="meter-card" aria-label="ざんていメーター、巻き込まれ度' + block.meter + '%">' +
+    '<p class="meter-label">ざんていメーター</p>' +
+    '<div class="meter-visual">' + faceSVG(stage,'meter-face') + gaugeSVG(block.meter) + '</div>' +
+    '<div class="meter-value">巻き込まれ度 <strong>' + block.meter + '%</strong></div></div>';
+}
+function coverMotifSVG(){
+  return '<svg class="cover-motif" viewBox="0 0 120 120" aria-hidden="true">' +
+    '<circle cx="60" cy="58" r="48" fill="none" stroke="rgba(240,178,122,.72)" stroke-width="1.6" stroke-dasharray="4 7"/>' +
+    '<circle cx="60" cy="58" r="36" fill="none" stroke="rgba(232,226,214,.55)" stroke-width="1.3"/>' +
+    '<circle cx="60" cy="58" r="24" fill="none" stroke="rgba(240,178,122,.8)" stroke-width="1.5" stroke-dasharray="18 8"/>' +
+    '<path d="M60 22v18M60 76v18M24 58h18M78 58h18" stroke="rgba(255,246,232,.72)" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<path d="M43 82h34l-17 22z" fill="rgba(240,178,122,.9)"/>' +
+    '<circle cx="60" cy="58" r="5" fill="#f0b27a"/></svg>';
+}
+function coverHTML(book){
+  return '<div class="book-cover" style="background:' + esc(book.cover.background) + '">' +
+    '<div class="cover-spine">' + esc(book.title) + '　' + esc(book.author) + '</div>' +
+    '<div class="cover-inner"><div class="cover-kicker">' + esc(book.author) + '</div>' +
+    coverMotifSVG() +
+    '<h2 class="cover-title">' + esc(book.title) + '</h2>' +
+    '<div class="cover-subtitle">' + esc(book.subtitle) + '</div></div></div>';
+}
+</script>
+<script>
+function renderLibrary(){
+  const books = filteredBooks();
+  const query = $('#searchInput').value.trim();
+  $('#shelfViewButton').setAttribute('aria-pressed', String(libraryViewMode === 'shelf'));
+  $('#listViewButton').setAttribute('aria-pressed', String(libraryViewMode === 'list'));
+  $('#resultMeta').textContent = query ? '「' + query + '」に合う本：' + books.length + '冊' : '棚にある本：' + books.length + '冊';
+  $('#emptyState').hidden = books.length !== 0;
+  $('#shelfView').hidden = libraryViewMode !== 'shelf' || books.length === 0;
+  $('#listView').hidden = libraryViewMode !== 'list' || books.length === 0;
+
+  $('#shelfView').innerHTML =
+    '<div class="shelf-scene">' +
+      '<div class="shelf-face" aria-hidden="true">' + faceSVG(4,'') + '<span>ざんていメーター</span></div>' +
+      '<div class="shelf-grid">' + books.map(book =>
+        '<button class="shelf-item" type="button" data-open-book="' + esc(book.id) + '" aria-label="' + esc(book.title) + 'を開く">' +
+          '<span class="cover-wrap">' + coverHTML(book) + '</span>' +
+          '<span class="shelf-caption"><strong>' + esc(book.title) + '</strong>' +
+          '<span>' + esc(book.subtitle) + (commentsLoaded ? '　💬 ' + commentsForBook(book.id).length : '') + '</span></span>' +
+        '</button>'
+      ).join('') + '</div>' +
+      '<p class="shelf-note">次の本も、暫定のままここへ。</p>' +
+    '</div>';
+
+  $('#listView').innerHTML = '<div class="book-list">' + books.map(book =>
+    '<button class="list-item" type="button" data-open-book="' + esc(book.id) + '" aria-label="' + esc(book.title) + 'を開く">' +
+      '<span class="mini-cover" style="background:' + esc(book.cover.background) + '"><span>' + esc(book.title) + '</span></span>' +
+      '<span class="list-main"><h2>' + esc(book.title) + '</h2><p>' + esc(searchSnippet(book)) + '</p></span>' +
+      '<span class="list-meta">' + esc(book.author) + '<br>' + esc(book.subtitle) + (commentsLoaded ? '<br>💬 ' + commentsForBook(book.id).length : '') + '</span>' +
+    '</button>'
+  ).join('') + '</div>';
+}
+
+function currentBook(){
+  return BOOKS.find(book => book.id === currentBookId) || null;
+}
+function blockTextHTML(book, block, className, style){
+  return '<p class="block-text ' + esc(className || '') + '" data-book-id="' + esc(book.id) + '" data-block-id="' + esc(block.id) + '"' +
+    (style ? ' style="' + esc(style) + '"' : '') + '>' + esc(block.text) + '</p>';
+}
+function renderReader(){
+  const book = currentBook();
+  if(!book) return;
+  $('#readerBarTitle').textContent = book.title;
+  updateCommentToggle();
+  let html = '<p class="reader-kicker">' + esc(book.author) + '</p>' +
+    '<h1>' + esc(book.title) + '</h1>' +
+    '<p class="reader-subtitle">' + esc(book.subtitle) + '</p>' +
+    '<div class="reader-rule" aria-hidden="true">○</div>';
+  let questionIndex = -1;
+  let inSection = false;
+  book.blocks.forEach(block => {
+    if(block.type === 'guide'){
+      html += '<div class="guide">' + blockTextHTML(book, block, '', '') + '</div>';
+    }else if(block.type === 'question'){
+      if(inSection) html += '</section>';
+      inSection = true;
+      questionIndex++;
+      const color = QUESTION_COLORS[Math.min(questionIndex, QUESTION_COLORS.length - 1)];
+      html += '<section class="question-section"><div class="question-row">' +
+        meterHTML(block, questionIndex) +
+        '<div><p class="question-label">質問者</p>' +
+        blockTextHTML(book, block, 'question-text', 'color:' + color) +
+        '</div></div>';
+    }else if(block.type === 'dialogue'){
+      html += '<div class="dialogue"><div class="speaker speaker-' + block.speaker.toLowerCase() + '" aria-label="' + block.speaker + '">' + block.speaker + '</div>' +
+        blockTextHTML(book, block, '', '') + '</div>';
+    }else if(block.type === 'source'){
+      if(inSection){ html += '</section>'; inSection = false; }
+      html += '<div class="source">' + blockTextHTML(book, block, '', '') + '</div>';
+    }
+  });
+  if(inSection) html += '</section>';
+  $('#readerArticle').innerHTML = html;
+  paintAllBlockTexts();
+}
+function openBook(bookId, pushHash){
+  const book = BOOKS.find(b => b.id === bookId);
+  if(!book) return;
+  currentBookId = bookId;
+  $('#libraryView').hidden = true;
+  $('#readerView').hidden = false;
+  renderReader();
+  window.scrollTo({top:0, behavior:'auto'});
+  if(pushHash !== false && location.hash !== '#/book/' + bookId){
+    history.pushState(null, '', '#/book/' + encodeURIComponent(bookId));
+  }
+}
+function closeBook(pushHash){
+  currentBookId = null;
+  closePanel();
+  hideSelectionButton();
+  $('#readerView').hidden = true;
+  $('#libraryView').hidden = false;
+  renderLibrary();
+  if(pushHash !== false && location.hash){
+    history.pushState(null, '', location.pathname + location.search);
+  }
+}
+function routeFromHash(){
+  const m = location.hash.match(/^#\/book\/(.+)$/);
+  if(m){
+    const id = decodeURIComponent(m[1]);
+    if(BOOKS.some(book => book.id === id)){ openBook(id, false); return; }
+  }
+  closeBook(false);
+}
+function updateCommentToggle(){
+  const btn = $('#commentToggle');
+  btn.setAttribute('aria-pressed', String(commentsVisible));
+  btn.textContent = commentsVisible ? '💬 コメント ON' : '💬 コメント OFF';
+}
+
+/* ---------- comment ranges ---------- */
+function findBlock(bookId, blockId){
+  const book = BOOKS.find(b => b.id === bookId);
+  if(!book) return null;
+  const block = book.blocks.find(b => b.id === blockId);
+  return block ? {book, block} : null;
+}
+function resolveRange(block, comment){
+  const text = block.text;
+  const quote = String(comment.quote || '');
+  let start = Math.max(0, Math.min(text.length, Number(comment.start) || 0));
+  let end = Math.max(start, Math.min(text.length, Number(comment.end) || start));
+  if(quote && text.slice(start, end) === quote) return {start, end, quote};
+  if(!quote) return end > start ? {start, end, quote:text.slice(start,end)} : null;
+  let best = -1, bestDistance = Infinity, from = 0;
+  while(true){
+    const idx = text.indexOf(quote, from);
+    if(idx < 0) break;
+    const distance = Math.abs(idx - start);
+    if(distance < bestDistance){ best = idx; bestDistance = distance; }
+    from = idx + Math.max(1, quote.length);
+  }
+  if(best < 0) return null;
+  return {start:best, end:best + quote.length, quote};
+}
+function paintBlockText(el){
+  const found = findBlock(el.dataset.bookId, el.dataset.blockId);
+  if(!found) return;
+  const {book, block} = found;
+  if(!commentsVisible){
+    el.textContent = block.text;
+    return;
+  }
+  const ranges = commentState.comments
+    .filter(c => c.bookId === book.id && c.blockId === block.id)
+    .map(comment => {
+      const resolved = resolveRange(block, comment);
+      return resolved ? Object.assign({}, resolved, {comment}) : null;
+    })
+    .filter(Boolean);
+  if(!ranges.length){
+    el.textContent = block.text;
+    return;
+  }
+  const boundaries = new Set([0, block.text.length]);
+  ranges.forEach(r => { boundaries.add(r.start); boundaries.add(r.end); });
+  const points = Array.from(boundaries).sort((a,b) => a-b);
+  const fragment = document.createDocumentFragment();
+  for(let i=0;i<points.length-1;i++){
+    const start = points[i], end = points[i+1];
+    if(end <= start) continue;
+    const active = ranges.filter(r => r.start <= start && r.end >= end);
+    const text = block.text.slice(start, end);
+    if(!active.length){
+      fragment.appendChild(document.createTextNode(text));
+    }else{
+      const span = document.createElement('span');
+      const rangeKeys = new Set(active.map(r => r.start + ':' + r.end + ':' + r.quote));
+      span.className = 'comment-range intensity-' + Math.min(3, rangeKeys.size);
+      span.dataset.commentIds = active.map(r => r.comment.id).join(',');
+      span.setAttribute('role','button');
+      span.setAttribute('tabindex','0');
+      span.setAttribute('aria-label', active.length + '件のコメントを開く');
+      span.title = active.length + '件のコメント';
+      span.textContent = text;
+      fragment.appendChild(span);
+    }
+  }
+  el.replaceChildren(fragment);
+}
+function paintAllBlockTexts(){
+  document.querySelectorAll('.block-text').forEach(paintBlockText);
+}
+
+/* ---------- Supabase ---------- */
+async function fetchCommentState(){
+  const res = await fetch(SB_URL + '/rest/v1/wiki_pages?id=eq.' + COMMENT_ROW_ID + '&select=content', {
+    headers:{'apikey':SB_KEY, 'Authorization':'Bearer ' + SB_KEY},
+    cache:'no-store'
+  });
+  if(!res.ok) throw new Error('コメントの読込に失敗したよ（' + res.status + '）');
+  const rows = await res.json();
+  if(!rows.length) throw new Error('コメントの保存場所が見つからないよ');
+  const parsed = typeof rows[0].content === 'string' ? JSON.parse(rows[0].content) : rows[0].content;
+  return {comments:Array.isArray(parsed.comments) ? parsed.comments : []};
+}
+async function loadComments(){
+  try{
+    commentState = await fetchCommentState();
+    commentsLoaded = true;
+    renderLibrary();
+    if(currentBookId) paintAllBlockTexts();
+  }catch(e){
+    commentsLoaded = false;
+    showToast('コメントを読み込めなかったよ。本文は読めるよ');
+  }
+}
+async function saveComment(comment){
+  let lastError = null;
+  for(let attempt=0; attempt<3; attempt++){
+    try{
+      const fresh = await fetchCommentState();
+      if(!fresh.comments.some(c => c.id === comment.id)){
+        fresh.comments.push(comment);
+        const res = await fetch(SB_URL + '/rest/v1/wiki_pages?id=eq.' + COMMENT_ROW_ID, {
+          method:'PATCH',
+          headers:{
+            'apikey':SB_KEY,
+            'Authorization':'Bearer ' + SB_KEY,
+            'Content-Type':'application/json',
+            'Prefer':'return=minimal'
+          },
+          body:JSON.stringify({content:JSON.stringify(fresh)})
+        });
+        if(!res.ok) throw new Error('コメントの保存に失敗したよ（' + res.status + '）');
+      }
+      const verified = await fetchCommentState();
+      if(verified.comments.some(c => c.id === comment.id)){
+        commentState = verified;
+        commentsLoaded = true;
+        return;
+      }
+      lastError = new Error('コメントが競合したみたい。もう一度試してね');
+    }catch(e){
+      lastError = e;
+      if(attempt === 2) throw e;
+    }
+  }
+  throw lastError || new Error('コメントを保存できなかったよ');
+}
+
+/* ---------- comment panel ---------- */
+function formatCommentTime(iso){
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  return (d.getMonth()+1) + '/' + d.getDate() + ' ' +
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function groupComments(comments){
+  const map = new Map();
+  comments.forEach(comment => {
+    const found = findBlock(comment.bookId, comment.blockId);
+    const resolved = found ? resolveRange(found.block, comment) : null;
+    const start = resolved ? resolved.start : Number(comment.start) || 0;
+    const end = resolved ? resolved.end : Number(comment.end) || start;
+    const quote = resolved ? resolved.quote : String(comment.quote || '');
+    const key = [comment.bookId, comment.blockId, start, end, quote].join('|');
+    if(!map.has(key)){
+      map.set(key, {key, bookId:comment.bookId, blockId:comment.blockId, start, end, quote, comments:[]});
+    }
+    map.get(key).comments.push(comment);
+  });
+  return Array.from(map.values()).sort((a,b) => a.start - b.start || a.end - b.end);
+}
+function openPanelForRange(target, comments){
+  panelTarget = Object.assign({}, target);
+  panelComments = (comments || []).slice().sort((a,b) => String(a.at).localeCompare(String(b.at)));
+  panelGroups = [{key:'target', bookId:target.bookId, blockId:target.blockId, start:target.start, end:target.end, quote:target.quote, comments:panelComments}];
+  renderPanel();
+}
+function openPanelForComments(comments){
+  panelComments = comments.slice().sort((a,b) => String(a.at).localeCompare(String(b.at)));
+  panelGroups = groupComments(panelComments);
+  if(!panelGroups.length) return;
+  const g = panelGroups[0];
+  panelTarget = {bookId:g.bookId, blockId:g.blockId, start:g.start, end:g.end, quote:g.quote};
+  renderPanel();
+}
+function renderPanel(){
+  if(!panelTarget) return;
+  $('#panelQuote').textContent = '「' + panelTarget.quote + '」';
+  const options = $('#rangeOptions');
+  if(panelGroups.length > 1){
+    options.innerHTML = panelGroups.map((g,i) => {
+      const selected = g.bookId === panelTarget.bookId && g.blockId === panelTarget.blockId &&
+        g.start === panelTarget.start && g.end === panelTarget.end && g.quote === panelTarget.quote;
+      const label = g.quote.length > 24 ? g.quote.slice(0,24) + '…' : g.quote;
+      return '<button class="range-chip" type="button" data-range-index="' + i + '" aria-pressed="' + selected + '">💬 ' + esc(label) + '（' + g.comments.length + '）</button>';
+    }).join('');
+  }else{
+    options.innerHTML = '';
+  }
+  const list = $('#commentsList');
+  if(!panelComments.length){
+    list.innerHTML = '<p class="no-comments">まだコメントはありません。最初のツッコミを置いてみてください。</p>';
+  }else{
+    list.innerHTML = panelComments.map(comment =>
+      '<article class="comment-item">' +
+        '<div class="comment-meta"><strong>' + esc(comment.name || '名なし') + '</strong><span>' + esc(formatCommentTime(comment.at)) + '</span></div>' +
+        '<p class="comment-text">' + esc(comment.text) + '</p>' +
+        (panelGroups.length > 1 ? '<p class="comment-quote-small">「' + esc(comment.quote) + '」</p>' : '') +
+      '</article>'
+    ).join('');
+  }
+  const nameInput = $('#commentName');
+  if(!nameInput.value) nameInput.value = localStorage.getItem('zantei_books_name') || '';
+  $('#panelScrim').hidden = false;
+  $('#commentPanel').hidden = false;
+}
+function closePanel(){
+  $('#panelScrim').hidden = true;
+  $('#commentPanel').hidden = true;
+  panelTarget = null;
+  panelGroups = [];
+  panelComments = [];
+}
+
+/* ---------- text selection ---------- */
+function closestBlockText(node){
+  const el = node && node.nodeType === 1 ? node : node && node.parentElement;
+  return el ? el.closest('.block-text') : null;
+}
+function offsetInBlock(blockEl, container, offset){
+  const range = document.createRange();
+  range.selectNodeContents(blockEl);
+  range.setEnd(container, offset);
+  return range.toString().length;
+}
+function getSelectionInfo(){
+  if(!commentsVisible || !currentBookId || !$('#commentPanel').hidden) return null;
+  const sel = window.getSelection();
+  if(!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+  const range = sel.getRangeAt(0);
+  const startBlock = closestBlockText(range.startContainer);
+  const endBlock = closestBlockText(range.endContainer);
+  if(!startBlock || startBlock !== endBlock) return null;
+  const found = findBlock(startBlock.dataset.bookId, startBlock.dataset.blockId);
+  if(!found) return null;
+  let start = offsetInBlock(startBlock, range.startContainer, range.startOffset);
+  let end = offsetInBlock(startBlock, range.endContainer, range.endOffset);
+  if(end < start){ const tmp = start; start = end; end = tmp; }
+  let quote = found.block.text.slice(start, end);
+  const leading = quote.match(/^\s*/)[0].length;
+  const trailing = quote.match(/\s*$/)[0].length;
+  start += leading;
+  end -= trailing;
+  quote = found.block.text.slice(start, end);
+  if(!quote || end <= start) return null;
+  return {
+    bookId:found.book.id,
+    blockId:found.block.id,
+    start, end, quote,
+    rect:range.getBoundingClientRect()
+  };
+}
+function hideSelectionButton(){
+  $('#selectionButton').hidden = true;
+  pendingSelection = null;
+}
+function updateSelectionButton(){
+  const info = getSelectionInfo();
+  if(!info){ hideSelectionButton(); return; }
+  pendingSelection = info;
+  const btn = $('#selectionButton');
+  const left = Math.max(78, Math.min(window.innerWidth - 78, info.rect.left + info.rect.width / 2));
+  const top = Math.max(76, info.rect.top - 8);
+  btn.style.left = left + 'px';
+  btn.style.top = top + 'px';
+  btn.hidden = false;
+}
+function scheduleSelectionUpdate(){
+  clearTimeout(selectionTimer);
+  selectionTimer = setTimeout(updateSelectionButton, 90);
+}
+
+/* ---------- events ---------- */
+$('#searchInput').addEventListener('input', renderLibrary);
+$('#shelfViewButton').addEventListener('click', () => {
+  libraryViewMode = 'shelf';
+  localStorage.setItem('zantei_books_view', libraryViewMode);
+  renderLibrary();
+});
+$('#listViewButton').addEventListener('click', () => {
+  libraryViewMode = 'list';
+  localStorage.setItem('zantei_books_view', libraryViewMode);
+  renderLibrary();
+});
+$('#brandButton').addEventListener('click', () => closeBook(true));
+$('#backButton').addEventListener('click', () => closeBook(true));
+$('#commentToggle').addEventListener('click', () => {
+  commentsVisible = !commentsVisible;
+  localStorage.setItem('zantei_books_comments_visible', commentsVisible ? '1' : '0');
+  updateCommentToggle();
+  if(!commentsVisible){ closePanel(); hideSelectionButton(); }
+  paintAllBlockTexts();
+  showToast(commentsVisible ? 'コメントを表示したよ' : 'コメントを隠したよ');
+});
+document.addEventListener('click', event => {
+  const rangeEl = event.target.closest('.comment-range');
+  if(rangeEl && commentsVisible){
+    const selectedText = window.getSelection ? window.getSelection().toString().trim() : '';
+    if(selectedText) return;
+    const ids = (rangeEl.dataset.commentIds || '').split(',').filter(Boolean);
+    const comments = ids.map(id => commentState.comments.find(c => c.id === id)).filter(Boolean);
+    if(comments.length) openPanelForComments(comments);
+    return;
+  }
+  const openEl = event.target.closest('[data-open-book]');
+  if(openEl) openBook(openEl.dataset.openBook, true);
+});
+document.addEventListener('keydown', event => {
+  if(event.key === 'Escape'){
+    closePanel();
+    hideSelectionButton();
+    return;
+  }
+  const rangeEl = event.target.closest && event.target.closest('.comment-range');
+  if(rangeEl && (event.key === 'Enter' || event.key === ' ')){
+    event.preventDefault();
+    const ids = (rangeEl.dataset.commentIds || '').split(',').filter(Boolean);
+    const comments = ids.map(id => commentState.comments.find(c => c.id === id)).filter(Boolean);
+    if(comments.length) openPanelForComments(comments);
+  }
+});
+document.addEventListener('selectionchange', scheduleSelectionUpdate);
+document.addEventListener('mouseup', scheduleSelectionUpdate);
+document.addEventListener('touchend', scheduleSelectionUpdate, {passive:true});
+window.addEventListener('scroll', scheduleSelectionUpdate, {passive:true});
+window.addEventListener('resize', scheduleSelectionUpdate);
+$('#selectionButton').addEventListener('mousedown', event => event.preventDefault());
+$('#selectionButton').addEventListener('click', () => {
+  if(!pendingSelection) return;
+  const target = {
+    bookId:pendingSelection.bookId,
+    blockId:pendingSelection.blockId,
+    start:pendingSelection.start,
+    end:pendingSelection.end,
+    quote:pendingSelection.quote
+  };
+  const existing = commentState.comments.filter(c =>
+    c.bookId === target.bookId && c.blockId === target.blockId &&
+    Number(c.start) === target.start && Number(c.end) === target.end && c.quote === target.quote
+  );
+  hideSelectionButton();
+  if(window.getSelection) window.getSelection().removeAllRanges();
+  openPanelForRange(target, existing);
+});
+$('#panelClose').addEventListener('click', closePanel);
+$('#panelScrim').addEventListener('click', closePanel);
+$('#rangeOptions').addEventListener('click', event => {
+  const chip = event.target.closest('[data-range-index]');
+  if(!chip) return;
+  const g = panelGroups[Number(chip.dataset.rangeIndex)];
+  if(!g) return;
+  panelTarget = {bookId:g.bookId, blockId:g.blockId, start:g.start, end:g.end, quote:g.quote};
+  renderPanel();
+});
+$('#commentForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if(!panelTarget) return;
+  const name = $('#commentName').value.trim();
+  const text = $('#commentText').value.trim();
+  if(!text){ showToast('コメントを書いてね'); return; }
+  const comment = {
+    id:(window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'c-' + Date.now() + '-' + Math.random().toString(16).slice(2),
+    bookId:panelTarget.bookId,
+    blockId:panelTarget.blockId,
+    start:panelTarget.start,
+    end:panelTarget.end,
+    quote:panelTarget.quote,
+    name:name || '名なし',
+    text:text,
+    at:new Date().toISOString()
+  };
+  const submit = $('#commentSubmit');
+  submit.disabled = true;
+  submit.textContent = '置いています…';
+  try{
+    await saveComment(comment);
+    if(name) localStorage.setItem('zantei_books_name', name);
+    $('#commentText').value = '';
+    panelComments = commentState.comments.filter(c =>
+      c.bookId === panelTarget.bookId && c.blockId === panelTarget.blockId &&
+      Number(c.start) === panelTarget.start && Number(c.end) === panelTarget.end && c.quote === panelTarget.quote
+    ).sort((a,b) => String(a.at).localeCompare(String(b.at)));
+    panelGroups = groupComments(panelComments);
+    renderPanel();
+    paintAllBlockTexts();
+    renderLibrary();
+    showToast('コメントを置いたよ');
+  }catch(e){
+    showToast(e.message || 'コメントを保存できなかったよ');
+  }finally{
+    submit.disabled = false;
+    submit.textContent = 'コメントを置く';
+  }
+});
+window.addEventListener('hashchange', routeFromHash);
+
+/* ---------- init ---------- */
+$('#buildStr').textContent = 'BUILD ' + BUILD;
+renderLibrary();
+routeFromHash();
+loadComments();
+(async () => {
+  try{
+    if(!/^https?:$/.test(location.protocol)) return;
+    if(!location.pathname.endsWith('zantei-books.html')) return;
+    const res = await fetch(location.pathname.split('/').pop(), {cache:'no-store'});
+    if(!res.ok) return;
+    const text = await res.text();
+    const m = text.match(/const BUILD = '([^']+)'/);
+    if(m && m[1] !== BUILD && sessionStorage.getItem('zanteiBooksBuildReload') !== m[1]){
+      sessionStorage.setItem('zanteiBooksBuildReload', m[1]);
+      location.reload();
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
