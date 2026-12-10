@@ -244,7 +244,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-0727';
+const BUILD = '2026-12-10-1112';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -520,12 +520,18 @@ function renderKnow(){
 function renderTree(){
   const el = $('#treeMain');
   if(!el) return;
-  const W = 780, groundY = 500, H = 560;
+  const W = 780;
   // each tree owns a third of the width; branches and labels stay inside it
   const centers = {seigo: 130, kaiso: 390, saiki: 650};
   const zones = {seigo: [0, 260], kaiso: [260, 520], saiki: [520, 780]};
   const byTree = {seigo: [], kaiso: [], saiki: []};
   state.knowledge.slice().sort((a,b) => a.id - b.id).forEach(k => byTree[treeOf(k)].push(k));
+  // 枝が増えるたびに画面が少しずつ伸びて、幹も一緒に伸びる（ねむさんの要望 2026-12-10）
+  // 先の伸びしろとして、いちばん上の枝のさらに上に2枝分の空を用意しておく（ぺん銀 2026-12-10）
+  const STEP = 58;
+  const maxN = Math.max(0, byTree.seigo.length, byTree.kaiso.length, byTree.saiki.length);
+  const groundY = Math.max(500, maxN > 1 ? 194 + (maxN - 1) * STEP + 2 * STEP : 500);
+  const H = groundY + 60;
   let svg = '';
   // ground
   svg += '<path d="M0 ' + groundY + ' Q ' + (W/2) + ' ' + (groundY - 14) + ' ' + W + ' ' + groundY + ' L ' + W + ' ' + H + ' L 0 ' + H + ' Z" fill="#e6dcc4"/>';
@@ -535,7 +541,7 @@ function renderTree(){
     const n = items.length;
     const zx0 = zones[key][0], zx1 = zones[key][1];
     // attach heights spread up the trunk so the upper space is used too
-    const step = n > 1 ? Math.min(62, 250 / (n - 1)) : 0;
+    const step = n > 1 ? STEP : 0;
     const slotY = i => groundY - 96 - i * step;
     const trunkTop = n ? Math.max(56, slotY(n - 1) - 58) : groundY - 120;
     // roots & trunk (tapers via two paths)
