@@ -165,11 +165,11 @@
   .cover-inner{position:absolute;inset:0;padding:24px 20px 20px 34px;display:flex;flex-direction:column}
   .cover-kicker{color:rgba(255,244,224,.72);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.24em}
   .cover-motif{width:118px;height:118px;margin:24px auto 8px;opacity:.94}
-  .cover-title{margin:0;color:#fff6e8;font-size:34px;line-height:1.28;font-weight:600;letter-spacing:.12em;text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.45)}
+  .cover-title{margin:0;color:#fff6e8;font-size:28px;line-height:1.32;font-weight:600;letter-spacing:.06em;text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.45);text-wrap:balance;word-break:auto-phrase}
   .cover-subtitle{margin-top:auto;color:rgba(255,244,224,.76);font-size:12px;letter-spacing:.16em;text-align:center}
   .shelf-caption{display:block;padding:12px 8px 0}
-  .shelf-caption strong{display:block;font-size:17px;font-weight:600;letter-spacing:.08em}
-  .shelf-caption span{display:block;margin-top:4px;color:var(--muted);font-family:var(--sans);font-size:11px;letter-spacing:.08em}
+  .shelf-caption strong{display:block;font-size:17px;font-weight:600;letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
+  .shelf-caption span{display:block;margin-top:4px;color:var(--muted);font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
   .shelf-note{position:relative;z-index:2;margin:34px 4px 0;color:rgba(232,226,214,.48);font-size:13px;letter-spacing:.08em}
 
   /* ---------- list ---------- */
@@ -402,7 +402,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2042';
+const BUILD = '2026-12-10-2044';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
@@ -615,12 +615,20 @@ function coverMotifSVG(){
     '<path d="M43 82h34l-17 22z" fill="rgba(240,178,122,.9)"/>' +
     '<circle cx="60" cy="58" r="5" fill="#f0b27a"/></svg>';
 }
+function coverTitleFontSize(title){
+  const n = [...String(title || '')].length;
+  if(n <= 4) return 28;
+  if(n <= 6) return 24;
+  if(n <= 8) return 21;
+  if(n <= 12) return 18;
+  return 15;
+}
 function coverHTML(book){
   return '<div class="book-cover" style="background:' + esc(book.cover.background) + '">' +
     '<div class="cover-spine">' + esc(book.title) + '　' + esc(book.author) + '</div>' +
     '<div class="cover-inner"><div class="cover-kicker">' + esc(book.author) + '</div>' +
     coverMotifSVG() +
-    '<h2 class="cover-title">' + esc(book.title) + '</h2>' +
+    '<h2 class="cover-title" style="font-size:' + coverTitleFontSize(book.title) + 'px">' + esc(book.title) + '</h2>' +
     '<div class="cover-subtitle">' + esc(book.subtitle) + '</div></div></div>';
 }
 </script>
