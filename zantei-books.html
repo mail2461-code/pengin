@@ -167,6 +167,14 @@
   .cover-motif{width:118px;height:118px;margin:24px auto 8px;opacity:.94}
   .cover-title{margin:0;color:#fff6e8;font-size:28px;line-height:1.32;font-weight:600;letter-spacing:.06em;text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.45);text-wrap:balance;word-break:auto-phrase}
   .cover-subtitle{margin-top:auto;color:rgba(255,244,224,.76);font-size:12px;letter-spacing:.16em;text-align:center}
+  .sample-ribbon{
+    position:absolute;top:20px;right:-42px;z-index:6;width:150px;padding:6px 0;
+    transform:rotate(38deg);pointer-events:none;text-align:center;text-indent:.34em;
+    color:#24160c;background:linear-gradient(180deg,#ffd09a,#e79a5c);
+    font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.34em;
+    box-shadow:0 8px 18px rgba(0,0,0,.38);
+  }
+  .sample-ribbon-mini{top:9px;right:-27px;width:82px;padding:3px 0;font-size:7px;letter-spacing:.24em;text-indent:.24em;box-shadow:0 5px 10px rgba(0,0,0,.35)}
   .shelf-caption{display:block;padding:12px 8px 0}
   .shelf-caption strong{display:block;font-size:17px;font-weight:600;letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
   .shelf-caption span{display:block;margin-top:4px;color:var(--muted);font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
@@ -183,7 +191,7 @@
   .list-item:hover{border-color:rgba(240,178,122,.42);background:rgba(29,34,45,.9);transform:translateY(-1px)}
   .mini-cover{display:block;position:relative;width:62px;aspect-ratio:.68;overflow:hidden;border-radius:3px 6px 6px 3px;box-shadow:0 10px 20px rgba(0,0,0,.42)}
   .mini-cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.14),transparent)}
-  .mini-cover span{position:absolute;inset:9px 5px 7px 12px;display:grid;place-items:center;color:#fff6e8;font-size:13px;line-height:1.45;letter-spacing:.12em;text-align:center;writing-mode:vertical-rl}
+  .mini-cover .mini-title{position:absolute;inset:9px 5px 7px 12px;display:grid;place-items:center;color:#fff6e8;font-size:13px;line-height:1.45;letter-spacing:.12em;text-align:center;writing-mode:vertical-rl}
   .list-main{display:block;min-width:0}
   .list-main h2{margin:0;font-size:21px;font-weight:600;letter-spacing:.08em}
   .list-main p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.75}
@@ -402,7 +410,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2044';
+const BUILD = '2026-12-10-2053';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
@@ -412,7 +420,8 @@ const $ = s => document.querySelector(s);
 /*
   本を追加するときは BOOKS に1件足す。
   blocks の id はコメントの錨になるので、公開後に変えない。
-  type: guide / question / dialogue / source
+  type: guide / question / dialogue / closing / source
+  sample:true の本には表紙に斜めの「サンプル」リボンが付く。
 */
 const BOOKS = [
   {
@@ -421,13 +430,12 @@ const BOOKS = [
     subtitle:'独楽 全4回より',
     author:'ざんていラジオ',
     description:'地球も電子も回っているのに、人間だけ回っていない。腰、ラーメン、星、歩き方、そして無視まで辿る対談。',
+    sample:true,
     cover:{
       background:'radial-gradient(circle at 50% 34%, rgba(240,178,122,.34), transparent 34%), linear-gradient(160deg,#26364a 0%,#172638 48%,#0d1622 100%)',
       motif:'rotation'
     },
     blocks:[
-      {id:'rotation-guide',type:'guide',text:'読み方：質問者の文字は、最初は背景に溶け込むほど薄く、話が進むにつれて白く明るくなります。ざんていメーターと表情は、質問者の様子を表しています。本文を選択すると💬からコメントを付けられ、右上の切り替えでコメント表示を消せます。'},
-
       {id:'rotation-q1',type:'question',meter:10,text:'――今日は「回転」の話を聞かせてください。そもそも、どういうところから始まった話なんですか。'},
       {id:'rotation-q1-a1',type:'dialogue',speaker:'A',text:'地球も回ってるし、電子も一応回ってるらしい。だったら、上も下も回転してるのに、人間だけ回転してないのはおかしくないか、と。'},
       {id:'rotation-q1-b1',type:'dialogue',speaker:'B',text:'回転してたら、しんどくないですか。目が回るでしょう。'},
@@ -493,6 +501,7 @@ const BOOKS = [
       {id:'rotation-q8-a3',type:'dialogue',speaker:'A',text:'お願いします。'},
       {id:'rotation-q8-b4',type:'dialogue',speaker:'B',text:'感想は、やってみてから言おうと思ってます。'},
 
+      {id:'rotation-closing',type:'closing',meter:5,text:'――今日はここまで。ありがとうございました。'},
       {id:'rotation-source',type:'source',text:'（サンプル：独楽 全4回の文字起こしより再構成）'}
     ]
   }
@@ -623,13 +632,17 @@ function coverTitleFontSize(title){
   if(n <= 12) return 18;
   return 15;
 }
+function sampleRibbonHTML(extraClass){
+  return '<span class="sample-ribbon ' + esc(extraClass || '') + '" aria-label="サンプル">サンプル</span>';
+}
 function coverHTML(book){
   return '<div class="book-cover" style="background:' + esc(book.cover.background) + '">' +
     '<div class="cover-spine">' + esc(book.title) + '　' + esc(book.author) + '</div>' +
     '<div class="cover-inner"><div class="cover-kicker">' + esc(book.author) + '</div>' +
     coverMotifSVG() +
     '<h2 class="cover-title" style="font-size:' + coverTitleFontSize(book.title) + 'px">' + esc(book.title) + '</h2>' +
-    '<div class="cover-subtitle">' + esc(book.subtitle) + '</div></div></div>';
+    '<div class="cover-subtitle">' + esc(book.subtitle) + '</div></div>' +
+    (book.sample ? sampleRibbonHTML('') : '') + '</div>';
 }
 </script>
 <script>
@@ -658,7 +671,7 @@ function renderLibrary(){
 
   $('#listView').innerHTML = '<div class="book-list">' + books.map(book =>
     '<button class="list-item" type="button" data-open-book="' + esc(book.id) + '" aria-label="' + esc(book.title) + 'を開く">' +
-      '<span class="mini-cover" style="background:' + esc(book.cover.background) + '"><span>' + esc(book.title) + '</span></span>' +
+      '<span class="mini-cover" style="background:' + esc(book.cover.background) + '"><span class="mini-title">' + esc(book.title) + '</span>' + (book.sample ? sampleRibbonHTML('sample-ribbon-mini') : '') + '</span>' +
       '<span class="list-main"><h2>' + esc(book.title) + '</h2><p>' + esc(searchSnippet(book)) + '</p></span>' +
       '<span class="list-meta">' + esc(book.author) + '<br>' + esc(book.subtitle) + (commentsLoaded ? '<br>💬 ' + commentsForBook(book.id).length : '') + '</span>' +
     '</button>'
@@ -686,13 +699,15 @@ function renderReader(){
   book.blocks.forEach(block => {
     if(block.type === 'guide'){
       html += '<div class="guide">' + blockTextHTML(book, block, '', '') + '</div>';
-    }else if(block.type === 'question'){
+    }else if(block.type === 'question' || block.type === 'closing'){
       if(inSection) html += '</section>';
       inSection = true;
-      questionIndex++;
-      const color = QUESTION_COLORS[Math.min(questionIndex, QUESTION_COLORS.length - 1)];
+      const isClosing = block.type === 'closing';
+      if(!isClosing) questionIndex++;
+      const stage = isClosing ? 0 : questionIndex;
+      const color = QUESTION_COLORS[Math.min(stage, QUESTION_COLORS.length - 1)];
       html += '<section class="question-section"><div class="question-row">' +
-        meterHTML(block, questionIndex) +
+        meterHTML(block, stage) +
         '<div><p class="question-label">質問者</p>' +
         blockTextHTML(book, block, 'question-text', 'color:' + color) +
         '</div></div>';
