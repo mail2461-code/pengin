@@ -91,66 +91,67 @@
     color:var(--muted);background:transparent;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.08em;
   }
   .view-toggle button[aria-pressed="true"]{color:#20150d;background:linear-gradient(180deg,#f2c08d,#df9257);box-shadow:0 5px 16px rgba(224,138,76,.25)}
+  .shelf-columns-control{display:flex;align-items:center;gap:2px;padding:4px;background:rgba(23,27,35,.9);border:1px solid var(--line);border-radius:999px}
+  .shelf-columns-control[hidden]{display:none}
+  .shelf-columns-control span{padding:0 5px 0 10px;color:var(--muted);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+  .shelf-columns-control button{min-width:38px;height:40px;padding:0 8px;border:0;border-radius:999px;color:var(--muted);background:transparent;font-family:var(--sans);font-size:13px;font-weight:700}
+  .shelf-columns-control button[aria-pressed="true"]{color:#20150d;background:linear-gradient(180deg,#f2c08d,#df9257);box-shadow:0 5px 16px rgba(224,138,76,.25)}
   .result-meta{min-height:22px;margin:0 2px 14px;color:var(--muted);font-family:var(--sans);font-size:12px;letter-spacing:.08em}
 
   /* ---------- shelf ---------- */
   .shelf-scene{
+    --cover-max:262px;
     position:relative;overflow:hidden;
     min-height:430px;
-    padding:34px clamp(18px,4vw,48px) 34px;
-    border:1px solid rgba(232,226,214,.11);
-    border-radius:26px;
+    padding:40px clamp(24px,4vw,52px) 38px;
+    border:1px solid rgba(0,0,0,.68);
+    border-radius:14px;
     background:
-      radial-gradient(620px 330px at 28% 8%, rgba(240,178,122,.16), transparent 62%),
-      radial-gradient(520px 420px at 96% 12%, rgba(91,143,196,.10), transparent 60%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 92px),
-      linear-gradient(180deg,#1a1d24 0%,#12151b 54%,#0c0e12 100%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), inset 0 -70px 90px rgba(0,0,0,.42), var(--shadow);
+      linear-gradient(90deg, rgba(0,0,0,.58), transparent 8%, transparent 92%, rgba(0,0,0,.6)),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.3) 0 2px, transparent 2px 118px),
+      repeating-linear-gradient(93deg, rgba(255,214,170,.028) 0 2px, transparent 2px 19px),
+      repeating-linear-gradient(88deg, rgba(0,0,0,.14) 0 1px, transparent 1px 47px),
+      linear-gradient(180deg,#261a11 0%,#1b120c 48%,#110b07 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,226,190,.07), inset 0 36px 56px rgba(0,0,0,.52), inset 0 -56px 72px rgba(0,0,0,.58), var(--shadow);
   }
+  .shelf-scene[data-columns="2"]{--cover-max:320px}
+  .shelf-scene[data-columns="3"]{--cover-max:262px}
+  .shelf-scene[data-columns="4"]{--cover-max:212px}
+  .shelf-scene[data-columns="5"]{--cover-max:176px}
   .shelf-scene::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
+    content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
     background:
-      radial-gradient(340px 340px at 86% 18%, transparent 0 58%, rgba(232,226,214,.045) 59%, transparent 61%),
-      radial-gradient(230px 230px at 86% 18%, transparent 0 58%, rgba(232,226,214,.035) 59%, transparent 61%),
-      linear-gradient(90deg,rgba(0,0,0,.34),transparent 16%,transparent 84%,rgba(0,0,0,.38));
+      linear-gradient(180deg,#65462c 0%,#3d2818 52%,#21140c 100%) left top/18px 100% no-repeat,
+      linear-gradient(180deg,#65462c 0%,#3d2818 52%,#21140c 100%) right top/18px 100% no-repeat,
+      repeating-linear-gradient(91deg, rgba(255,219,175,.08) 0 2px, transparent 2px 23px) left top/100% 18px no-repeat,
+      linear-gradient(90deg,#755233 0%,#46301d 55%,#28190f 100%) left top/100% 18px no-repeat;
+    box-shadow:inset 0 1px 0 rgba(255,232,198,.24), inset 18px 0 24px rgba(0,0,0,.34), inset -18px 0 24px rgba(0,0,0,.34);
   }
-  .shelf-face{
-    position:absolute;right:clamp(14px,4vw,48px);top:26px;z-index:1;
-    width:92px;text-align:center;transform:rotate(3deg);
-    filter:drop-shadow(0 14px 18px rgba(0,0,0,.5));
-    pointer-events:none;
+  .shelf-row{position:relative;z-index:2;margin-top:50px}
+  .shelf-row:first-child{margin-top:4px}
+  .shelf-books,.shelf-captions{
+    display:grid;grid-template-columns:repeat(var(--shelf-columns,3),minmax(0,1fr));
+    column-gap:clamp(8px,2.4vw,30px);
   }
-  .shelf-face svg{display:block;width:78px;height:78px;margin:0 auto}
-  .shelf-face span{display:block;margin-top:2px;color:rgba(232,226,214,.52);font-family:var(--sans);font-size:9px;letter-spacing:.18em}
-  .shelf-grid{
-    position:relative;z-index:2;
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,232px));
-    gap:42px 4px;align-items:end;
-  }
-  .shelf-item{border:0;background:none;color:inherit;padding:0;text-align:center}
-  .cover-wrap{display:block;position:relative;padding:0 18px 30px}
-  .cover-wrap::before,.cover-wrap::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
-  .cover-wrap::before{
-    bottom:13px;height:17px;border-radius:3px 3px 1px 1px;
-    background:
-      repeating-linear-gradient(92deg, rgba(255,220,180,.05) 0 2px, transparent 2px 17px),
-      linear-gradient(180deg,#6b4a2f 0%,var(--wood1) 34%,#382619 78%,var(--wood2) 100%);
-    box-shadow:0 13px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,226,190,.28);
-  }
+  .shelf-books{align-items:end}
+  .shelf-captions{align-items:start}
+  .shelf-item{border:0;background:none;color:inherit;padding:0;text-align:center;min-width:0}
+  .cover-wrap{display:block;position:relative;container-type:inline-size}
   .cover-wrap::after{
-    bottom:4px;height:10px;border-radius:0 0 4px 4px;
-    background:linear-gradient(180deg,#24170f,var(--wood3));
-    box-shadow:0 18px 28px rgba(0,0,0,.5);
+    content:"";position:absolute;left:7%;right:7%;bottom:-8px;height:17px;z-index:0;
+    border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.66), transparent 68%);
+    filter:blur(2px);
   }
   .book-cover{
-    position:relative;width:min(178px,100%);aspect-ratio:.68;margin:0 auto;
-    overflow:hidden;border-radius:5px 10px 10px 5px;
-    transform:rotate(-1.35deg) translateY(2px);transform-origin:50% 100%;
-    transition:transform .35s ease, filter .35s ease;
-    box-shadow:-14px 22px 34px rgba(0,0,0,.58), 5px 8px 18px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.08);
+    position:relative;z-index:1;width:min(var(--cover-max),94%);aspect-ratio:.68;margin:0 auto;
+    overflow:hidden;border-radius:4px 7px 7px 4px;
+    transform:none;transform-origin:50% 100%;
+    transition:transform .3s ease, filter .3s ease;
+    box-shadow:-11px 18px 28px rgba(0,0,0,.6), 6px 10px 18px rgba(0,0,0,.44), inset 0 0 0 1px rgba(255,255,255,.09);
     text-align:left;
   }
-  .shelf-item:hover .book-cover,.shelf-item:focus-visible .book-cover{transform:rotate(-.25deg) translateY(-7px);filter:brightness(1.07)}
+  .shelf-item:hover .book-cover,.shelf-item:focus-visible .book-cover{transform:translateY(-4px);filter:brightness(1.07)}
   .book-cover::before{
     content:"";position:absolute;left:0;top:0;bottom:0;width:17px;z-index:3;
     background:linear-gradient(90deg,rgba(0,0,0,.58),rgba(255,255,255,.13) 42%,rgba(0,0,0,.34) 78%,transparent);
@@ -161,27 +162,46 @@
     background:linear-gradient(112deg,rgba(255,255,255,.13),transparent 34%,transparent 72%,rgba(0,0,0,.24));
   }
   .cover-spine{
-    position:absolute;left:3px;top:18px;bottom:18px;z-index:5;width:12px;
-    color:rgba(255,244,224,.78);font-size:9px;letter-spacing:.28em;
+    position:absolute;left:3px;top:clamp(10px,9cqw,18px);bottom:clamp(10px,9cqw,18px);z-index:5;width:clamp(8px,6.5cqw,12px);
+    color:rgba(255,244,224,.78);font-size:min(9px,4.8cqw);letter-spacing:.28em;
     writing-mode:vertical-rl;text-orientation:mixed;
   }
-  .cover-inner{position:absolute;inset:0;padding:24px 20px 20px 34px;display:flex;flex-direction:column}
-  .cover-kicker{color:rgba(255,244,224,.72);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.24em}
-  .cover-motif{width:118px;height:118px;margin:24px auto 8px;opacity:.94}
-  .cover-title{margin:0;color:#fff6e8;font-size:28px;line-height:1.32;font-weight:600;letter-spacing:.06em;text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.45);text-wrap:balance;word-break:auto-phrase}
-  .cover-subtitle{margin-top:auto;color:rgba(255,244,224,.76);font-size:12px;letter-spacing:.16em;text-align:center}
+  .cover-inner{position:absolute;inset:0;padding:clamp(11px,12cqw,24px) clamp(8px,10cqw,20px) clamp(10px,10cqw,20px) clamp(18px,18cqw,34px);display:flex;flex-direction:column}
+  .cover-kicker{color:rgba(255,244,224,.72);font-family:var(--sans);font-size:min(10px,5.4cqw);font-weight:700;letter-spacing:.24em}
+  .cover-motif{width:min(118px,56cqw);height:auto;aspect-ratio:1;margin:clamp(9px,11cqw,24px) auto clamp(4px,4cqw,8px);opacity:.94}
+  .cover-title{margin:0;color:#fff6e8;font-size:28px;line-height:1.3;font-weight:600;letter-spacing:.06em;text-align:center;text-shadow:0 3px 14px rgba(0,0,0,.45);text-wrap:balance;word-break:auto-phrase}
+  .cover-subtitle{margin-top:auto;color:rgba(255,244,224,.76);font-size:min(12px,6.4cqw);letter-spacing:.16em;text-align:center}
   .sample-ribbon{
-    position:absolute;top:20px;right:-42px;z-index:6;width:150px;padding:6px 0;
+    position:absolute;top:min(20px,10cqw);right:calc(-1 * min(42px,23cqw));z-index:6;width:min(150px,82cqw);padding:min(6px,3.2cqw) 0;
     transform:rotate(38deg);pointer-events:none;text-align:center;text-indent:.34em;
     color:#24160c;background:linear-gradient(180deg,#ffd09a,#e79a5c);
-    font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.34em;
+    font-family:var(--sans);font-size:min(11px,6cqw);font-weight:800;letter-spacing:.34em;
     box-shadow:0 8px 18px rgba(0,0,0,.38);
   }
   .sample-ribbon-mini{top:9px;right:-27px;width:82px;padding:3px 0;font-size:7px;letter-spacing:.24em;text-indent:.24em;box-shadow:0 5px 10px rgba(0,0,0,.35)}
-  .shelf-caption{display:block;padding:12px 8px 0}
-  .shelf-caption strong{display:block;font-size:17px;font-weight:600;letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
-  .shelf-caption span{display:block;margin-top:4px;color:var(--muted);font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
-  .shelf-note{position:relative;z-index:2;margin:34px 4px 0;color:rgba(232,226,214,.48);font-size:13px;letter-spacing:.08em}
+  .shelf-plank{
+    position:relative;height:34px;
+    margin:0 calc(clamp(14px,2.2vw,28px) * -1);
+    border-radius:3px;
+    background:
+      repeating-linear-gradient(0deg, rgba(20,10,5,.24) 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(91deg, rgba(255,219,175,.075) 0 2px, transparent 2px 27px),
+      repeating-linear-gradient(89deg, rgba(0,0,0,.18) 0 1px, transparent 1px 43px),
+      linear-gradient(180deg,#7d5a39 0%,#583c26 30%,#3a2718 68%,#21140c 100%);
+    box-shadow:0 19px 32px rgba(0,0,0,.64), inset 0 2px 0 rgba(255,232,198,.36), inset 0 -11px 15px rgba(0,0,0,.5);
+  }
+  .shelf-plank::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:7px;border-radius:3px 3px 0 0;
+    background:linear-gradient(180deg,rgba(255,226,190,.34),rgba(255,226,190,.04));
+  }
+  .shelf-plank::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:6px;border-radius:0 0 3px 3px;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.55));
+  }
+  .shelf-caption{container-type:inline-size;display:block;width:100%;border:0;background:none;color:inherit;padding:15px 4px 0;text-align:center;min-width:0}
+  .shelf-caption strong{display:block;font-size:clamp(11px,8.5cqw,17px);font-weight:600;letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
+  .shelf-caption span{display:block;margin-top:4px;color:var(--muted);font-family:var(--sans);font-size:clamp(9px,5.8cqw,12px);letter-spacing:.08em;text-wrap:balance;word-break:auto-phrase}
+  .shelf-note{position:relative;z-index:2;margin:42px 4px 0;color:rgba(232,226,214,.48);font-size:13px;letter-spacing:.08em}
 
   /* ---------- list ---------- */
   .book-list{display:grid;gap:12px}
@@ -466,10 +486,10 @@
   @media (max-width:720px){
     .header-note{display:none}
     .reader-bar{top:58px}
-    .shelf-scene{min-height:430px;padding-top:76px}
-    .shelf-face{top:14px;right:16px;width:76px}
-    .shelf-face svg{width:64px;height:64px}
-    .shelf-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+    .shelf-scene{min-height:360px;padding:32px 20px 32px}
+    .shelf-row{margin-top:38px}
+    .shelf-row:first-child{margin-top:2px}
+    .shelf-plank{height:28px}
     .list-item{grid-template-columns:52px 1fr;gap:14px;padding:14px}
     .mini-cover{width:52px}
     .list-meta{display:none}
@@ -508,6 +528,13 @@
         <div class="view-toggle" role="group" aria-label="表示方法">
           <button id="shelfViewButton" type="button" aria-pressed="true">シェルフ</button>
           <button id="listViewButton" type="button" aria-pressed="false">リスト</button>
+        </div>
+        <div class="shelf-columns-control" id="shelfColumnsControl" role="group" aria-label="1列に並べる本の数">
+          <span>1列</span>
+          <button type="button" data-shelf-columns="2" aria-pressed="false">2冊</button>
+          <button type="button" data-shelf-columns="3" aria-pressed="true">3冊</button>
+          <button type="button" data-shelf-columns="4" aria-pressed="false">4冊</button>
+          <button type="button" data-shelf-columns="5" aria-pressed="false">5冊</button>
         </div>
         <button class="pill-button amiki-button" id="amikiButton" type="button">🧶 編み機</button>
       </div>
@@ -585,7 +612,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2221';
+const BUILD = '2026-12-10-2307';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
@@ -692,6 +719,7 @@ let currentDraftId = null;
 let deletedBlockIds = new Set();
 let draftBusy = false;
 let libraryViewMode = localStorage.getItem('zantei_books_view') === 'list' ? 'list' : 'shelf';
+let shelfColumns = [2,3,4,5].includes(Number(localStorage.getItem('zantei_books_shelf_columns'))) ? Number(localStorage.getItem('zantei_books_shelf_columns')) : 3;
 let commentsVisible = localStorage.getItem('zantei_books_comments_visible') !== '0';
 let currentBookId = null;
 let commentState = {comments:[]};
@@ -810,11 +838,8 @@ function coverMotifSVG(){
 }
 function coverTitleFontSize(title){
   const n = [...String(title || '')].length;
-  if(n <= 4) return 28;
-  if(n <= 6) return 24;
-  if(n <= 8) return 21;
-  if(n <= 12) return 18;
-  return 15;
+  const px = n <= 4 ? 28 : n <= 6 ? 24 : n <= 8 ? 21 : n <= 12 ? 18 : 15;
+  return px + 'px;font-size:clamp(10px,' + (px * 0.62).toFixed(1) + 'cqw,' + px + 'px)';
 }
 function sampleRibbonHTML(extraClass){
   return '<span class="sample-ribbon ' + esc(extraClass || '') + '" aria-label="サンプル">サンプル</span>';
@@ -824,7 +849,7 @@ function coverHTML(book){
     '<div class="cover-spine">' + esc(book.title) + '　' + esc(book.author) + '</div>' +
     '<div class="cover-inner"><div class="cover-kicker">' + esc(book.author) + '</div>' +
     coverMotifSVG() +
-    '<h2 class="cover-title" style="font-size:' + coverTitleFontSize(book.title) + 'px">' + esc(book.title) + '</h2>' +
+    '<h2 class="cover-title" style="font-size:' + coverTitleFontSize(book.title) + '">' + esc(book.title) + '</h2>' +
     '<div class="cover-subtitle">' + esc(book.subtitle) + '</div></div>' +
     (book.sample ? sampleRibbonHTML('') : '') + '</div>';
 }
@@ -840,16 +865,30 @@ function renderLibrary(){
   $('#shelfView').hidden = libraryViewMode !== 'shelf' || books.length === 0;
   $('#listView').hidden = libraryViewMode !== 'list' || books.length === 0;
 
+  $('#shelfColumnsControl').hidden = libraryViewMode !== 'shelf';
+  document.querySelectorAll('[data-shelf-columns]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.shelfColumns) === shelfColumns));
+  });
+  const shelfRows = [];
+  for(let i = 0; i < books.length; i += shelfColumns) shelfRows.push(books.slice(i, i + shelfColumns));
   $('#shelfView').innerHTML =
-    '<div class="shelf-scene">' +
-      '<div class="shelf-face" aria-hidden="true">' + faceSVG(4,'') + '<span>ざんていメーター</span></div>' +
-      '<div class="shelf-grid">' + books.map(book =>
-        '<button class="shelf-item" type="button" data-open-book="' + esc(book.id) + '" aria-label="' + esc(book.title) + 'を開く">' +
-          '<span class="cover-wrap">' + coverHTML(book) + '</span>' +
-          '<span class="shelf-caption"><strong>' + esc(book.title) + '</strong>' +
-          '<span>' + esc(book.subtitle) + (commentsLoaded ? '　💬 ' + commentsForBook(book.id).length : '') + '</span></span>' +
-        '</button>'
-      ).join('') + '</div>' +
+    '<div class="shelf-scene" data-columns="' + shelfColumns + '" style="--shelf-columns:' + shelfColumns + '">' +
+      shelfRows.map(row =>
+        '<div class="shelf-row">' +
+          '<div class="shelf-books">' + row.map(book =>
+            '<button class="shelf-item" type="button" data-open-book="' + esc(book.id) + '" aria-label="' + esc(book.title) + 'を開く">' +
+              '<span class="cover-wrap">' + coverHTML(book) + '</span>' +
+            '</button>'
+          ).join('') + '</div>' +
+          '<div class="shelf-plank" aria-hidden="true"></div>' +
+          '<div class="shelf-captions">' + row.map(book =>
+            '<button class="shelf-caption" type="button" data-open-book="' + esc(book.id) + '" aria-label="' + esc(book.title) + 'を開く">' +
+              '<strong>' + esc(book.title) + '</strong>' +
+              '<span>' + esc(book.subtitle) + (commentsLoaded ? '　💬 ' + commentsForBook(book.id).length : '') + '</span>' +
+            '</button>'
+          ).join('') + '</div>' +
+        '</div>'
+      ).join('') +
       '<p class="shelf-note">次の本も、暫定のままここへ。</p>' +
     '</div>';
 
@@ -1796,6 +1835,13 @@ $('#listViewButton').addEventListener('click', () => {
   libraryViewMode = 'list';
   localStorage.setItem('zantei_books_view', libraryViewMode);
   renderLibrary();
+});
+document.querySelectorAll('[data-shelf-columns]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    shelfColumns = Number(btn.dataset.shelfColumns);
+    localStorage.setItem('zantei_books_shelf_columns', String(shelfColumns));
+    renderLibrary();
+  });
 });
 $('#brandButton').addEventListener('click', () => closeBook(true));
 const BODY_FONTS = {mincho:'var(--serif)', gothic:'var(--gothic)', rounded:'var(--rounded)'};
