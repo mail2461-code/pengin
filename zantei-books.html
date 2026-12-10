@@ -254,7 +254,7 @@
 
   /* ---------- comments ---------- */
   #selectionButton{
-    position:fixed;z-index:65;transform:translate(-50%,-115%);
+    position:fixed;z-index:65;transform:translate(-50%,0);
     min-height:42px;padding:0 16px;border:1px solid rgba(255,214,170,.5);border-radius:999px;
     color:#24160c;background:linear-gradient(180deg,#ffd09a,#e79a5c);
     box-shadow:0 14px 34px rgba(0,0,0,.48);
@@ -402,7 +402,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2031';
+const BUILD = '2026-12-10-2042';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
@@ -992,10 +992,20 @@ function updateSelectionButton(){
   pendingSelection = info;
   const btn = $('#selectionButton');
   const left = Math.max(78, Math.min(window.innerWidth - 78, info.rect.left + info.rect.width / 2));
-  const top = Math.max(76, info.rect.top - 8);
-  btn.style.left = left + 'px';
-  btn.style.top = top + 'px';
   btn.hidden = false;
+  const btnHeight = btn.offsetHeight || 42;
+  const gap = 10;
+  const belowTop = info.rect.bottom + gap;
+  if(belowTop + btnHeight <= window.innerHeight - 12){
+    /* iPadの標準選択メニューは選択範囲の上に出るので、ボタンは下に出す */
+    btn.style.transform = 'translate(-50%,0)';
+    btn.style.top = belowTop + 'px';
+  }else{
+    /* 画面下端に近いときだけ上側へ（画面外に出さない） */
+    btn.style.transform = 'translate(-50%,-100%)';
+    btn.style.top = Math.max(76, info.rect.top - gap) + 'px';
+  }
+  btn.style.left = left + 'px';
 }
 function scheduleSelectionUpdate(){
   clearTimeout(selectionTimer);
