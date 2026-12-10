@@ -28,6 +28,9 @@
     --shadow:0 24px 60px rgba(0,0,0,.5);
     --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
     --sans:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    --gothic:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP","Meiryo",sans-serif;
+    --rounded:var(--sans);
+    --body-font:var(--serif);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -211,6 +214,12 @@
     color:var(--ink-soft);background:rgba(29,34,45,.9);font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.06em;
   }
   .pill-button[aria-pressed="true"]{color:#20150d;background:linear-gradient(180deg,#f2c08d,#df9257);border-color:transparent}
+  .font-switch{display:flex;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(29,34,45,.9)}
+  .font-switch button{min-height:40px;padding:0 11px;border:0;color:var(--muted);background:transparent;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+  .font-switch button[aria-pressed="true"]{color:#20150d;background:linear-gradient(180deg,#f2c08d,#df9257)}
+  .font-switch button[data-body-font="mincho"]{font-family:var(--serif)}
+  .font-switch button[data-body-font="gothic"]{font-family:var(--gothic)}
+  .font-switch button[data-body-font="rounded"]{font-family:var(--rounded)}
   .reader{max-width:820px;margin:0 auto;padding:clamp(34px,6vw,68px) 0 30px}
   .reader-kicker{margin:0 0 12px;color:var(--accent2);font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.3em;text-align:center}
   .reader h1{margin:0;text-align:center;font-size:clamp(38px,7vw,64px);line-height:1.25;font-weight:600;letter-spacing:.12em}
@@ -239,7 +248,7 @@
   .meter-value{margin-top:2px;color:rgba(255,232,208,.72);font-family:var(--sans);font-size:10px;letter-spacing:.08em}
   .meter-value strong{color:var(--accent2);font-size:14px}
   .question-label{margin:2px 0 8px;color:var(--faint);font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.28em}
-  .block-text{margin:0;font-family:var(--serif);font-size:clamp(17px,2.25vw,20px);line-height:2.05;letter-spacing:.025em}
+  .block-text{margin:0;font-family:var(--body-font);font-size:clamp(17px,2.25vw,20px);line-height:2.05;letter-spacing:.025em}
   .question-text{font-weight:600}
   .dialogue{display:grid;grid-template-columns:38px 1fr;gap:14px;align-items:start;margin:0 0 22px}
   .speaker{
@@ -282,7 +291,7 @@
   .icon-button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:rgba(255,255,255,.04);font-size:18px}
   .panel-scroll{overflow:auto;padding:16px 18px}
   .panel-quote{
-    margin:0 0 16px;font-family:var(--serif);padding:13px 15px;color:#ffe2bd;
+    margin:0 0 16px;font-family:var(--body-font);padding:13px 15px;color:#ffe2bd;
     background:rgba(224,138,76,.1);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;
     line-height:1.85;
   }
@@ -513,6 +522,7 @@
     <div class="reader-bar">
       <button class="pill-button" id="backButton" type="button">← 本棚</button>
       <div class="reader-bar-title" id="readerBarTitle"></div>
+      <div class="font-switch" role="group" aria-label="本文フォント"><button type="button" data-body-font="mincho" aria-pressed="true">明朝</button><button type="button" data-body-font="gothic" aria-pressed="false">ブロック</button><button type="button" data-body-font="rounded" aria-pressed="false">丸文字</button></div>
       <button class="pill-button" id="commentToggle" type="button" aria-pressed="true">💬 コメント ON</button>
     </div>
     <article class="reader" id="readerArticle"></article>
@@ -535,6 +545,7 @@
     <div class="reader-bar draft-bar">
       <button class="pill-button" id="draftBackButton" type="button">← 下書き一覧</button>
       <div class="reader-bar-title" id="draftBarTitle"></div>
+      <div class="font-switch" role="group" aria-label="本文フォント"><button type="button" data-body-font="mincho" aria-pressed="true">明朝</button><button type="button" data-body-font="gothic" aria-pressed="false">ブロック</button><button type="button" data-body-font="rounded" aria-pressed="false">丸文字</button></div>
       <button class="pill-button" id="draftSaveButton" type="button" disabled>削除を確定</button>
       <button class="bind-button" id="draftBindButton" type="button">製本して棚に置く</button>
     </div>
@@ -574,13 +585,13 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-10-2140';
+const BUILD = '2026-12-10-2220';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
 const BOOKS_ROW_ID = '5ca24eeb-b8e1-4cd7-a579-3567ae0e8deb';
 const DRAFTS_ROW_ID = '031b62dc-92b0-4b29-9477-b484c16ca21b';
-const QUESTION_COLORS = ['#4d545f','#5f6772','#757e8a','#8d97a5','#a9b3c1','#c7d0dc','#e7edf5','#ffffff'];
+const QUESTION_COLORS = ['#8d97a5','#9aa5b4','#a9b3c1','#b8c2cf','#c7d0dc','#d7dfe9','#eef2f8','#ffffff'];
 const $ = s => document.querySelector(s);
 
 /*
@@ -1787,6 +1798,19 @@ $('#listViewButton').addEventListener('click', () => {
   renderLibrary();
 });
 $('#brandButton').addEventListener('click', () => closeBook(true));
+const BODY_FONTS = {mincho:'var(--serif)', gothic:'var(--gothic)', rounded:'var(--rounded)'};
+function applyBodyFont(name){
+  if(!BODY_FONTS[name]) name = 'mincho';
+  document.documentElement.style.setProperty('--body-font', BODY_FONTS[name]);
+  document.querySelectorAll('[data-body-font]').forEach(btn => {
+    btn.setAttribute('aria-pressed', btn.dataset.bodyFont === name ? 'true' : 'false');
+  });
+  localStorage.setItem('zantei_books_body_font', name);
+}
+applyBodyFont(localStorage.getItem('zantei_books_body_font') || 'mincho');
+document.querySelectorAll('[data-body-font]').forEach(btn => {
+  btn.addEventListener('click', () => applyBodyFont(btn.dataset.bodyFont));
+});
 $('#backButton').addEventListener('click', () => closeBook(true));
 $('#amikiButton').addEventListener('click', openDraftList);
 $('#draftListBackButton').addEventListener('click', () => closeBook(true));
