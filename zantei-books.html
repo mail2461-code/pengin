@@ -234,6 +234,8 @@
     color:var(--ink-soft);background:rgba(29,34,45,.9);font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.06em;
   }
   .pill-button[aria-pressed="true"]{color:#20150d;background:linear-gradient(180deg,#f2c08d,#df9257);border-color:transparent}
+  .unbind-button{opacity:.72;font-weight:400}
+  .unbind-button:hover{opacity:1}
   .font-switch{display:flex;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(29,34,45,.9)}
   .font-switch button{min-height:40px;padding:0 11px;border:0;color:var(--muted);background:transparent;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.04em;cursor:pointer}
   .font-switch button[aria-pressed="true"]{color:#20150d;background:linear-gradient(180deg,#f2c08d,#df9257)}
@@ -576,6 +578,7 @@
       <div class="reader-bar-title" id="readerBarTitle"></div>
       <div class="font-switch" role="group" aria-label="本文フォント"><button type="button" data-body-font="mincho" aria-pressed="true">明朝</button><button type="button" data-body-font="gothic" aria-pressed="false">ブロック</button><button type="button" data-body-font="rounded" aria-pressed="false">丸文字</button></div>
       <button class="pill-button" id="commentToggle" type="button" aria-pressed="true">💬 コメント ON</button>
+      <button class="pill-button unbind-button" id="unbindButton" type="button" title="棚から外して編み機の下書きに戻す">🧶 下書きに戻す</button>
     </div>
     <article class="reader" id="readerArticle"></article>
   </section>
@@ -589,7 +592,7 @@
       <p>編んでほしいepがあったら、窓口でペキに頼めるよ。編めたら下書きに置くね。</p>
       <button class="amiki-request-button" id="amikiHelpButton" type="button">🧶 ペキに編んでもらう</button>
     </div>
-    <p class="draft-note">編んだ下書きの置き場。開いて発言を削って、<strong>製本ボタン</strong>で棚に置けるよ。製本したら固定で、後から編集はできない。</p>
+    <p class="draft-note">編んだ下書きの置き場。開いて発言を削って、<strong>製本ボタン</strong>で棚に置けるよ。製本しても、読書ページの「🧶 下書きに戻す」で戻して編集できる。</p>
     <div id="draftList" style="margin-top:18px"></div>
   </section>
 
@@ -637,7 +640,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-11-0013';
+const BUILD = '2026-12-11-0725';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
@@ -744,6 +747,7 @@ let currentDraftId = null;
 let deletedBlockIds = new Set();
 let speakerOverrides = new Map();
 let draftBusy = false;
+let unbindBusy = false;
 let libraryViewMode = localStorage.getItem('zantei_books_view') === 'list' ? 'list' : 'shelf';
 let shelfColumns = [2,3,4,5].includes(Number(localStorage.getItem('zantei_books_shelf_columns'))) ? Number(localStorage.getItem('zantei_books_shelf_columns')) : 3;
 let commentsVisible = localStorage.getItem('zantei_books_comments_visible') !== '0';
@@ -938,6 +942,7 @@ function renderReader(){
   const book = currentBook();
   if(!book) return;
   $('#readerBarTitle').textContent = book.title;
+  $('#unbindButton').disabled = unbindBusy;
   updateCommentToggle();
   let html = '<p class="reader-kicker">' + esc(book.author) + '</p>' +
     '<h1>' + esc(book.title) + '</h1>' +
@@ -1293,7 +1298,7 @@ function renderDraft(){
       (deletedCount && speakerCount ? '・' : '') +
       (speakerCount ? ' 話者 <strong>' + speakerCount + '件</strong>' : '') +
       ' ある。「変更を確定」で下書きに保存、製本するとそのまま棚に置かれる。' : '') +
-    '<br>製本したら固定で、後から編集はできない。';
+    '<br>製本しても、読書ページから下書きに戻して編集できるよ。';
   let html = '<p class="reader-kicker">🧶 編み機・下書き</p>' +
     '<h1>' + esc(draft.title) + '</h1>' +
     '<p class="reader-subtitle">' + esc(draft.subtitle) + '</p>' +
@@ -1385,7 +1390,7 @@ async function bindDraft(){
   const message = '「' + draft.title + '」を製本して棚に置く？' +
     (deletedCount ? '\n消してある発言 ' + deletedCount + '件は、消えたまま製本されるよ。' : '') +
     (speakerCount ? '\n話者を切り替えた発言 ' + speakerCount + '件は、その話者のまま製本されるよ。' : '') +
-    '\n製本したら固定で、後から編集はできないよ。';
+    '\n製本しても、読書ページの「🧶 下書きに戻す」で戻せるよ。';
   if(!window.confirm(message)) return;
   if(!ensurePassword()) return;
   draftBusy = true;
@@ -1442,6 +1447,74 @@ async function bindDraft(){
   }finally{
     draftBusy = false;
     if(currentDraftId) renderDraft();
+  }
+}
+
+
+async function unbindBook(){
+  const book = currentBook();
+  if(!book || unbindBusy) return;
+  const message = '「' + book.title + '」を下書きに戻す？' +
+    '\n棚から消えて、編み機の下書きに戻るよ。' +
+    '\nコメントは残る。再製本したら、また同じ場所に付くよ。';
+  if(!window.confirm(message)) return;
+  if(!ensurePassword()) return;
+  unbindBusy = true;
+  renderReader();
+  let lastError = null;
+  try{
+    for(let attempt=0; attempt<3; attempt++){
+      try{
+        const booksData = await fetchRowContent(BOOKS_ROW_ID);
+        const draftsData = await fetchRowContent(DRAFTS_ROW_ID);
+        const bookList = booksData && Array.isArray(booksData.books) ? booksData.books : [];
+        const draftList = draftsData && Array.isArray(draftsData.drafts) ? draftsData.drafts : [];
+        const freshBook = bookList.find(b => b.id === book.id);
+        const existingDraft = draftList.find(d => d.id === book.id);
+        if(!freshBook){
+          if(!existingDraft) throw new Error('棚にも下書きにも見つからないよ');
+          /* 前回の試行で移動済み */
+          BOOKS = bookList;
+          booksFromSupabase = true;
+          drafts = draftList;
+        }else{
+          /* 先に下書きへ入れてから棚から外す（途中で失敗しても本が消えない） */
+          const nextDrafts = draftList.filter(d => d.id !== book.id);
+          nextDrafts.push(freshBook);
+          await patchRowContent(DRAFTS_ROW_ID, {drafts:nextDrafts});
+          const verifiedDrafts = await fetchRowContent(DRAFTS_ROW_ID);
+          if(!(verifiedDrafts.drafts || []).some(d => d.id === book.id)){
+            lastError = new Error('下書きへの移動が競合したみたい。もう一度試してね');
+            continue;
+          }
+          drafts = verifiedDrafts.drafts || [];
+          const freshBooksData = await fetchRowContent(BOOKS_ROW_ID);
+          const freshBookList = freshBooksData && Array.isArray(freshBooksData.books) ? freshBooksData.books : [];
+          const remaining = freshBookList.filter(b => b.id !== book.id);
+          await patchRowContent(BOOKS_ROW_ID, {books:remaining});
+          const verifiedBooks = await fetchRowContent(BOOKS_ROW_ID);
+          if((verifiedBooks.books || []).some(b => b.id === book.id)){
+            lastError = new Error('棚からの片付けが競合したみたい。もう一度試してね');
+            continue;
+          }
+          BOOKS = verifiedBooks.books || [];
+          booksFromSupabase = true;
+        }
+        showToast('下書きに戻したよ🧶');
+        if(location.hash) history.pushState(null, '', location.pathname + location.search);
+        openDraft(book.id);
+        return;
+      }catch(e){
+        lastError = e;
+        if(attempt === 2) throw e;
+      }
+    }
+    throw lastError || new Error('下書きに戻せなかったよ');
+  }catch(e){
+    showToast(e.message || '下書きに戻せなかったよ');
+  }finally{
+    unbindBusy = false;
+    if(currentBookId) renderReader();
   }
 }
 
@@ -1930,6 +2003,7 @@ $('#draftListBackButton').addEventListener('click', () => closeBook(true));
 $('#draftBackButton').addEventListener('click', openDraftList);
 $('#draftSaveButton').addEventListener('click', saveDraftDeletions);
 $('#draftBindButton').addEventListener('click', bindDraft);
+$('#unbindButton').addEventListener('click', unbindBook);
 $('#amikiHelpButton').addEventListener('click', ahShow);
 $('#amikiHelpClose').addEventListener('click', ahHide);
 $('#commentToggle').addEventListener('click', () => {
