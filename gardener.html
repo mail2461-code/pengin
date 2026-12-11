@@ -3980,6 +3980,32 @@ var DB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 var DB_PASSCODE = '2501';
 var DB_PASS_KEY = 'gardener-passcode';
 
+/* 画像: DB側は assets/*.webp のパスで持ち、表示時に埋め込みdata URIへ差し替える
+   （GitHub Pagesにはassetsファイルが無いため）。保存時はパスに戻す。 */
+var IMG_FILE_BY_ARTICLE = {
+  'lead':'assets/hero-garden.webp', 'radio':'assets/radio-duo.webp',
+  'book':'assets/coffee-penguin.webp', 'sapporo':'assets/sapporo-snow.webp',
+  'coffee':'assets/coffee-penguin.webp', 'most-yume':'assets/sapporo-snow.webp',
+  'w-israel':'assets/world-news.webp', 's-bennu':'assets/science-news.webp',
+  'g-liberty':'assets/gunpla-desk.webp', 'onsha-shop':'assets/onsha-shop.webp',
+  'f-lemur':'assets/funny-lemurs.webp'
+};
+var IMG_DATA_BY_FILE = {};
+var IMG_FILE_BY_DATA = {};
+Object.keys(IMG_FILE_BY_ARTICLE).forEach(function(id){
+  var a = ARTICLES[id];
+  if(a && a.img && a.img.indexOf('data:') === 0){
+    IMG_DATA_BY_FILE[IMG_FILE_BY_ARTICLE[id]] = a.img;
+    IMG_FILE_BY_DATA[a.img] = IMG_FILE_BY_ARTICLE[id];
+  }
+});
+function imgForDisplay(v){
+  return (v && IMG_DATA_BY_FILE[v]) ? IMG_DATA_BY_FILE[v] : v;
+}
+function imgForStore(v){
+  return (v && IMG_FILE_BY_DATA[v]) ? IMG_FILE_BY_DATA[v] : v;
+}
+
 function cloneJson(v){ return v == null ? v : JSON.parse(JSON.stringify(v)); }
 function canon(v){
   if(v === null || typeof v !== 'object') return JSON.stringify(v);
@@ -3989,8 +4015,12 @@ function canon(v){
   }).join(',') + '}';
 }
 function stateCore(){
+  var arts = cloneJson(ARTICLES);
+  Object.keys(arts).forEach(function(id){
+    if(arts[id] && arts[id].img) arts[id].img = imgForStore(arts[id].img);
+  });
   return cloneJson({
-    articles: ARTICLES, parents: PARENTS, place: PLACE,
+    articles: arts, parents: PARENTS, place: PLACE,
     strip: STRIP, most: MOST, threads: THREADS,
     haikuLines: HAIKU_LINES, forecast: FORECAST, related: RELATED,
     memo: document.getElementById('edMemo').value
@@ -4004,6 +4034,9 @@ function validState(st){
 }
 function applyState(st){
   ARTICLES = cloneJson(st.articles);
+  Object.keys(ARTICLES).forEach(function(id){
+    if(ARTICLES[id] && ARTICLES[id].img) ARTICLES[id].img = imgForDisplay(ARTICLES[id].img);
+  });
   PARENTS = cloneJson(st.parents);
   PLACE = cloneJson(st.place);
   if(Array.isArray(st.strip)) STRIP = cloneJson(st.strip);
@@ -4284,7 +4317,7 @@ loadArticleForm(editId);
 initDb();
 </script>
 <script>
-const BUILD = '2026-12-11-1954';
+const BUILD = '2026-12-11-1958';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
@@ -4292,7 +4325,7 @@ const BUILD = '2026-12-11-1954';
     const res = await fetch(location.pathname.split('/').pop(), {cache:'no-store'});
     if(!res.ok) return;
     const text = await res.text();
-    const m = text.match(/const BUILD = '2026-12-11-1954']+)'/);
+    const m = text.match(/const BUILD = '([^']+)'/);
     if(m && m[1] !== BUILD && sessionStorage.getItem('gardenerBuildReload') !== m[1]){
       sessionStorage.setItem('gardenerBuildReload', m[1]);
       location.reload();
