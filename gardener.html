@@ -78,7 +78,7 @@
 
   /* ---- 上段ストリップ ---- */
   .strip-wrap{position:relative;border-bottom:1px solid var(--line)}
-  .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .strip{display:flex;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .strip::-webkit-scrollbar{display:none}
   .strip-card{display:flex;align-items:center;gap:14px;text-align:left;padding:13px 20px;min-height:44px;
     flex:0 0 min(82vw,430px);scroll-snap-align:start}
@@ -139,7 +139,7 @@
 
   /* ---- ナビ：親タブ（柱） ---- */
   .mainnav{display:flex;align-items:stretch;margin-top:14px}
-  #mainNavBtns{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+  #mainNavBtns{display:flex;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;flex:1;min-width:0;padding-block:3px}
   #mainNavBtns::-webkit-scrollbar{display:none}
   .mainnav button{
     font-family:var(--serif);font-weight:800;color:#fff;font-size:clamp(17px,2.2vw,23px);
@@ -171,7 +171,7 @@
 
   /* ---- 子タブ ---- */
   .subnav{border:1px solid rgba(255,255,255,.45);border-bottom:none;
-    display:flex;overflow-x:auto;scrollbar-width:none;gap:2px 26px;padding:8px 16px;align-items:center;white-space:nowrap}
+    display:flex;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;gap:2px 26px;padding:8px 16px;align-items:center;white-space:nowrap}
   .subnav::-webkit-scrollbar{display:none}
   .subnav button{color:#fff;font-size:15.5px;min-height:38px;padding:4px 0}
   .subnav button:hover{text-decoration:underline;text-underline-offset:4px}
@@ -4320,7 +4320,7 @@ loadArticleForm(editId);
 initDb();
 </script>
 <script>
-const BUILD = '2026-12-11-2013';
+const BUILD = '2026-12-11-2017';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
