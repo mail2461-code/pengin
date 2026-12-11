@@ -114,7 +114,7 @@
 
   /* ---- 題字 ---- */
   .masthead{background:var(--navy);color:#fff}
-  .mast-top{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:16px;min-height:60px;padding-top:5px;padding-bottom:3px}
+  .mast-top{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:16px;min-height:86px;padding-top:8px;padding-bottom:6px}
   .mast-right{text-align:right;min-width:0}
   /* 版・言語切替：本家と同じく題字右上の極小「Int ∨」プルダウン。幅も高さも取らない */
   .lang-menu{position:absolute;top:3px;right:0;z-index:20;text-align:left}
@@ -133,37 +133,37 @@
   .lang-list button[aria-pressed="true"]::before{content:"✓"}
   .lang-list button:hover{background:#eef3fb}
   .mast-title{display:flex;align-items:baseline;justify-content:flex-end;gap:.16em;padding-right:42px;text-align:right;line-height:.95;font-family:var(--latin);font-weight:900;letter-spacing:-.01em;white-space:nowrap}
-  .mast-title .the{font-size:clamp(19px,2.6vw,30px);transform:translateY(-.48em)}
-  .mast-title .name{font-size:clamp(36px,5.4vw,58px);white-space:nowrap}
+  .mast-title .the{font-size:clamp(24px,3.4vw,38px);transform:translateY(-.48em)}
+  .mast-title .name{font-size:clamp(48px,7vw,76px);white-space:nowrap}
   .mast-title .pot{font-size:.42em;vertical-align:.22em;margin-left:.06em}
   @media(max-width:739px){
-    .mast-top{min-height:54px;padding-top:4px;padding-bottom:2px}
+    .mast-top{min-height:72px;padding-top:6px;padding-bottom:4px}
     .mast-title{padding-right:38px}
-    .mast-title .the{font-size:19px}
-    .mast-title .name{font-size:36px}
+    .mast-title .the{font-size:23px}
+    .mast-title .name{font-size:46px}
   }
 
   /* ---- ナビ：親タブ（柱） ---- */
   .mainnav{display:flex;align-items:stretch;margin-top:2px}
   #mainNavBtns{display:flex;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;flex:1;min-width:0;padding-block:3px}
   #mainNavBtns::-webkit-scrollbar{display:none}
-  .mainnav button{
-    font-family:var(--serif);font-weight:800;color:#fff;font-size:clamp(17px,2.2vw,23px);
-    flex:0 0 auto;min-width:112px;padding:10px 20px 12px 10px;min-height:48px;position:relative;text-align:left;white-space:nowrap;
+  #mainNavBtns button{
+    font-family:var(--serif);font-weight:800;color:#fff;font-size:clamp(14.5px,1.7vw,17px);
+    flex:0 0 auto;min-width:88px;padding:7px 14px 8px 8px;min-height:38px;position:relative;text-align:left;white-space:nowrap;
     transform:scaleY(1.08);transform-origin:left center;letter-spacing:.02em;
   }
   @media(max-width:739px){
-    .mainnav button{font-size:17.5px;min-width:94px;padding:9px 16px 11px 8px}
-    .mainnav button:first-child{padding-left:0}
+    #mainNavBtns button{font-size:15px;min-width:76px;padding:6px 12px 7px 7px}
+    #mainNavBtns button:first-child{padding-left:0}
   }
-  .mainnav button+button{border-left:1px solid rgba(255,255,255,.35)}
-  .mainnav button:first-child{padding-left:0}
-  .mainnav button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:transparent}
-  .mainnav button.active::after{background:var(--bar,#ff4e36)}
-  .mainnav button:hover{color:var(--yellow)}
-  .burger{margin-left:auto;flex:none;align-self:center;width:52px;height:52px;border-radius:50%;
-    background:var(--yellow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-  @media(max-width:739px){.burger{width:46px;height:46px}}
+  #mainNavBtns button+button{border-left:1px solid rgba(255,255,255,.35)}
+  #mainNavBtns button:first-child{padding-left:0}
+  #mainNavBtns button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:transparent}
+  #mainNavBtns button.active::after{background:var(--bar,#ff4e36)}
+  #mainNavBtns button:hover{color:var(--yellow)}
+  .burger{margin-left:auto;flex:0 0 auto;align-self:center;width:44px;height:44px;min-width:44px;min-height:44px;aspect-ratio:1;padding:0;transform:none;border-radius:50%;
+    background:var(--yellow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  @media(max-width:739px){.burger{width:40px;height:40px;min-width:40px;min-height:40px}}
   .burger span{display:block;width:22px;height:3px;background:var(--navy-deep);border-radius:2px}
   .menu-panel{display:none;background:var(--navy-deep);color:#fff;padding:8px 20px 20px}
   @media(min-width:740px){.menu-panel{padding-left:40px;padding-right:40px}}
@@ -177,13 +177,13 @@
 
   /* ---- 子タブ ---- */
   .subnav{border:1px solid rgba(255,255,255,.45);border-bottom:none;
-    display:flex;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;gap:2px 26px;padding:8px 16px;align-items:center;white-space:nowrap}
+    display:flex;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;gap:2px 22px;padding:5px 14px;align-items:center;white-space:nowrap}
   .subnav::-webkit-scrollbar{display:none}
-  .subnav button{color:#fff;font-size:15.5px;min-height:38px;padding:4px 0;text-align:left}
+  .subnav button{color:#fff;font-size:13.5px;min-height:32px;padding:3px 0;text-align:left}
   .subnav button:hover{text-decoration:underline;text-underline-offset:4px}
   .subnav button.active{font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
   .subnav .none{color:#8fa8c8;font-size:14px;padding:8px 0}
-  @media(max-width:739px){.subnav{gap:2px 18px;padding:8px 12px}}
+  @media(max-width:739px){.subnav{gap:2px 16px;padding:5px 12px}}
 
   /* ---- セクション共通 ---- */
   section{padding-top:24px;padding-bottom:10px}
@@ -4326,7 +4326,7 @@ loadArticleForm(editId);
 initDb();
 </script>
 <script>
-const BUILD = '2026-12-11-2026';
+const BUILD = '2026-12-11-2030';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
