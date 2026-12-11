@@ -133,7 +133,9 @@
   .lang-list button[aria-pressed="true"]::before{content:"✓"}
   .lang-list button:hover{background:#eef3fb}
   /* 題字は本家式の2段積み：The が Gardener の上右寄りに重なって載る */
-  .mast-title{padding-right:46px;text-align:right;line-height:.82;font-family:var(--latin);font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+  .mast-title{display:block;margin-left:auto;padding-right:46px;text-align:right;line-height:.82;font-family:var(--latin);font-weight:900;letter-spacing:-.02em;white-space:nowrap;color:#fff;cursor:pointer}
+  .mast-title:hover{color:var(--yellow)}
+  .mast-title:focus-visible{outline:2px solid var(--yellow);outline-offset:4px}
   .mast-title .the{display:block;font-size:clamp(27px,3.8vw,42px);line-height:.9;margin-right:1.05em;margin-bottom:-.34em;position:relative;z-index:1}
   .mast-title .name{display:block;font-size:clamp(52px,7.4vw,82px);line-height:.92;white-space:nowrap}
   .mast-title .pot{font-size:.4em;vertical-align:.24em;margin-left:.05em}
@@ -647,10 +649,10 @@
               <button id="langEn" aria-pressed="false">English edition</button>
             </div>
           </div>
-          <div class="mast-title" aria-label="The Gardener">
+          <button type="button" class="mast-title" id="mastTitle" aria-label="The Gardener — 一面に戻る / Back to the front page" title="一面に戻る / Front page">
             <span class="the">The</span>
-            <span class="name">Gardener<span class="pot">🪴</span></span>
-          </div>
+            <span class="name">Gardener<span class="pot" aria-hidden="true">🪴</span></span>
+          </button>
         </div>
       </div>
 
@@ -4010,6 +4012,22 @@ document.addEventListener('keydown', function(e){
 document.getElementById('langJa').addEventListener('click', function(){ closeLangList(); setLang('ja');});
 document.getElementById('langEn').addEventListener('click', function(){ closeLangList(); setLang('en');});
 
+/* 題字タップでホーム（ニュース＞一面）へ。Int ∨ は題字の外にあるので干渉しない。 */
+document.getElementById('mastTitle').addEventListener('click', function(){
+  closeLangList();
+  closeMenu();
+  closeArticle();
+  closeEditor();
+  if(childById('frontpage')){
+    goChild('frontpage', false);
+  } else if(parentById('news')){
+    goParent('news', false);
+  } else if(PARENTS.length){
+    goParent(PARENTS[0].id, false);
+  }
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+
 /* ================= 紙面データ（DB） =================
    紙面データ一式は Supabase の wiki_pages の1行（title「ガーデナー・データ」）に、
    状態JSON文字列として入っている。起動時にGETして紙面を描き、届かなければ
@@ -4702,7 +4720,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-11-2055';
+const BUILD = '2026-12-11-2122';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
