@@ -114,7 +114,7 @@
 
   /* ---- 題字 ---- */
   .masthead{background:var(--navy);color:#fff}
-  .mast-top{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:16px;min-height:86px;padding-top:8px;padding-bottom:6px}
+  .mast-top{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:16px;min-height:104px;padding-top:10px;padding-bottom:8px}
   .mast-right{text-align:right;min-width:0}
   /* 版・言語切替：本家と同じく題字右上の極小「Int ∨」プルダウン。幅も高さも取らない */
   .lang-menu{position:absolute;top:3px;right:0;z-index:20;text-align:left}
@@ -132,15 +132,16 @@
   .lang-list button[aria-pressed="true"]{font-weight:700}
   .lang-list button[aria-pressed="true"]::before{content:"✓"}
   .lang-list button:hover{background:#eef3fb}
-  .mast-title{display:flex;align-items:baseline;justify-content:flex-end;gap:.16em;padding-right:42px;text-align:right;line-height:.95;font-family:var(--latin);font-weight:900;letter-spacing:-.01em;white-space:nowrap}
-  .mast-title .the{font-size:clamp(24px,3.4vw,38px);transform:translateY(-.48em)}
-  .mast-title .name{font-size:clamp(48px,7vw,76px);white-space:nowrap}
-  .mast-title .pot{font-size:.42em;vertical-align:.22em;margin-left:.06em}
+  /* 題字は本家式の2段積み：The が Gardener の上右寄りに重なって載る */
+  .mast-title{padding-right:46px;text-align:right;line-height:.82;font-family:var(--latin);font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+  .mast-title .the{display:block;font-size:clamp(27px,3.8vw,42px);line-height:.9;margin-right:1.05em;margin-bottom:-.34em;position:relative;z-index:1}
+  .mast-title .name{display:block;font-size:clamp(52px,7.4vw,82px);line-height:.92;white-space:nowrap}
+  .mast-title .pot{font-size:.4em;vertical-align:.24em;margin-left:.05em}
   @media(max-width:739px){
-    .mast-top{min-height:72px;padding-top:6px;padding-bottom:4px}
-    .mast-title{padding-right:38px}
-    .mast-title .the{font-size:23px}
-    .mast-title .name{font-size:46px}
+    .mast-top{min-height:90px;padding-top:8px;padding-bottom:6px}
+    .mast-title{padding-right:40px}
+    .mast-title .the{font-size:26px}
+    .mast-title .name{font-size:50px}
   }
 
   /* ---- ナビ：親タブ（柱） ---- */
@@ -4326,7 +4327,7 @@ loadArticleForm(editId);
 initDb();
 </script>
 <script>
-const BUILD = '2026-12-11-2030';
+const BUILD = '2026-12-11-2033';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
