@@ -2451,23 +2451,45 @@ document.getElementById('stripArrow').addEventListener('click', function(){
   strip.scrollTo({ left: atEnd ? 0 : strip.scrollLeft + w, behavior:'smooth' });
 });
 
-/* ================= ナビ：親タブ＋子タブ ================= */
-function goParent(parentId, scroll){
-  activeParentId = parentId;
-  activeChildId = null;
-  renderAll();
-  if(scroll) scrollToPaper();
+/* ================= ナビ：親タブ＋子タブ =================
+   本家ガーディアンと同じく、タブをタップしても下へスクロールして
+   タブ列を隠さない。紙面だけ切り替えて、スクロール位置は保つ。
+   （題字タップで一面＋先頭へ、は別扱いで現行のまま） */
+function keepWindowScroll(fn){
+  var y = window.scrollY || window.pageYOffset || 0;
+  fn();
+  if((window.scrollY || 0) !== y){
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    root.style.scrollBehavior = prev;
+  }
 }
-function goChild(childId, scroll){
-  var p = parentOfChild(childId);
-  if(p) activeParentId = p.id;
-  activeChildId = childId;
-  renderAll();
-  if(scroll) scrollToPaper();
+function goParent(parentId){
+  keepWindowScroll(function(){
+    activeParentId = parentId;
+    activeChildId = null;
+    renderAll();
+  });
 }
-function scrollToPaper(){
-  var sec = document.getElementById('paperTop');
-  if(sec) sec.scrollIntoView({ behavior:'smooth', block:'start' });
+function goChild(childId){
+  keepWindowScroll(function(){
+    var p = parentOfChild(childId);
+    if(p) activeParentId = p.id;
+    activeChildId = childId;
+    renderAll();
+  });
+}
+/* メニューから選んだときだけ、閉じた分ずれないようタブ列が見える位置へ戻す */
+function scrollToNav(){
+  var nav = document.getElementById('mainNav');
+  if(!nav) return;
+  var root = document.documentElement;
+  var prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  window.scrollTo(0, Math.max(0, nav.getBoundingClientRect().top + (window.scrollY || 0) - 8));
+  root.style.scrollBehavior = prev;
 }
 function renderNav(){
   var nav = document.getElementById('mainNavBtns');
@@ -3939,14 +3961,18 @@ document.addEventListener('click', function(e){
 if(!e.target.closest) return;
 var parentBtn = e.target.closest('[data-parent]');
 if(parentBtn &&!editorSheet.contains(parentBtn)){
+var menuWasOpen = panel.classList.contains('on');
 closeMenu();
-goParent(parentBtn.getAttribute('data-parent'), true);
+goParent(parentBtn.getAttribute('data-parent'));
+if(menuWasOpen) scrollToNav();
 return;
 }
 var childBtn = e.target.closest('[data-child]');
 if(childBtn &&!editorSheet.contains(childBtn)){
+var menuWasOpen2 = panel.classList.contains('on');
 closeMenu();
-goChild(childBtn.getAttribute('data-child'), true);
+goChild(childBtn.getAttribute('data-child'));
+if(menuWasOpen2) scrollToNav();
 return;
 }
 var openBtn = e.target.closest('[data-open]');
@@ -4019,11 +4045,11 @@ document.getElementById('mastTitle').addEventListener('click', function(){
   closeArticle();
   closeEditor();
   if(childById('frontpage')){
-    goChild('frontpage', false);
+    goChild('frontpage');
   } else if(parentById('news')){
-    goParent('news', false);
+    goParent('news');
   } else if(PARENTS.length){
-    goParent(PARENTS[0].id, false);
+    goParent(PARENTS[0].id);
   }
   window.scrollTo({ top:0, behavior:'smooth' });
 });
@@ -4720,7 +4746,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-11-2122';
+const BUILD = '2026-12-11-2125';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
