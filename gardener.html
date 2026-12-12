@@ -4497,7 +4497,7 @@ function renderMastDate(){
   var dow = ['日','月','火','水','木','金','土'][new Date(d[0],d[1]-1,d[2]).getDay()];
   var no = Math.round((Date.UTC(d[0],d[1]-1,d[2]) - Date.UTC(2026,11,11)) / 86400000) + 1;
   var de=document.getElementById('mastDate'), ne=document.getElementById('mastNo');
-  if(de) de.textContent = d[0] + '年' + d[1] + '月' + d[2] + '日（' + dow + '）';
+  if(de) de.textContent = ds.replace(/-/g, '/');
   if(ne) ne.innerHTML = '<small>No.</small>' + no;
 }
 function renderEditionBar(){
