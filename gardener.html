@@ -1756,7 +1756,8 @@ Object.assign(ARTICLES, {
 /* ================= タブ構成：親（柱）› 子（欄） =================
    子タブは増やしすぎない。あとで消せる。 */
 var EDITIONS = {}; /* 日付 -> レイアウトだけ {parents,place,strip,most,forecast,threads} */
-var viewingEdition = null; /* 表示中の過去紙面の日付。null=今日 */
+var viewingEdition = null;
+var EDITION_HEADS = null; /* 過去紙面の見出し上書き {id:{title,stand}} */ /* 表示中の過去紙面の日付。null=今日 */
 var liveLayout = null; /* 過去紙面表示中に退避する今日のレイアウト */
 var PARENTS = [
   { id:'news', label:'ニュース', labelEn:'News', color:'#ff4e36', kickColor:'#c70000', type:'front',
@@ -2304,6 +2305,12 @@ function typeLabel(type){
 }
 function artOf(id){
   var a = ARTICLES[id];
+  if(viewingEdition && EDITION_HEADS && EDITION_HEADS[id] && lang !== 'en'){
+    var c = Object.assign({}, a);
+    if(EDITION_HEADS[id].title) c.title = EDITION_HEADS[id].title;
+    if(EDITION_HEADS[id].stand) c.stand = EDITION_HEADS[id].stand;
+    return c;
+  }
   if(lang === 'en' && a.en){
     return { kick:a.en.kick || a.kick, kickClass:a.kickClass,
       title:a.en.title || a.title, stand:a.en.stand || a.stand,
@@ -4479,7 +4486,9 @@ function jstToday(){
   return parts; /* YYYY-MM-DD */
 }
 function layoutSnapshot(){
-  return cloneJson({ parents:PARENTS, place:PLACE, strip:STRIP, most:MOST, forecast:FORECAST }); /* 時系列は重いので残さない */
+  var heads={};
+  Object.keys(PLACE).forEach(function(id){ if(ARTICLES[id]) heads[id]={title:ARTICLES[id].title, stand:ARTICLES[id].stand}; });
+  return cloneJson({ parents:PARENTS, place:PLACE, strip:STRIP, most:MOST, forecast:FORECAST, heads:heads }); /* 時系列は重いので残さない */
 }
 function applyLayout(lay){
   PARENTS = cloneJson(lay.parents); PLACE = cloneJson(lay.place);
@@ -4487,6 +4496,7 @@ function applyLayout(lay){
   if(Array.isArray(lay.most)) MOST = cloneJson(lay.most);
   if(Array.isArray(lay.threads)) THREADS = cloneJson(lay.threads);
   if(lay.forecast) FORECAST = cloneJson(lay.forecast);
+  EDITION_HEADS = lay.heads ? cloneJson(lay.heads) : null;
   if(!parentById(activeParentId)){ activeParentId = PARENTS[0].id; activeChildId = null; }
   if(activeChildId && !childById(activeChildId)) activeChildId = null;
   renderStatic(); renderAll();
@@ -4923,7 +4933,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-13-0330';
+const BUILD = '2026-12-13-0850';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
