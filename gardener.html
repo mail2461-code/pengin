@@ -118,6 +118,31 @@
   .mast-right{text-align:right;min-width:0}
   /* 版・言語切替：本家と同じく題字右上の極小「Int ∨」プルダウン。幅も高さも取らない */
   .lang-menu{position:absolute;top:3px;right:0;z-index:20;text-align:left}
+  .cal-menu{position:absolute;top:3px;left:0;z-index:20;text-align:left}
+  .mast-left{position:absolute;left:0;bottom:10px;text-align:left;color:#fff;pointer-events:none}
+  .mast-left .mdate{font-family:var(--serif);font-weight:700;font-size:clamp(13px,1.6vw,16px);letter-spacing:.08em;line-height:1.25}
+  .mast-left .mno{font-family:var(--latin);font-weight:900;font-size:clamp(20px,2.6vw,28px);letter-spacing:.04em;line-height:1.1;color:var(--yellow)}
+  .mast-left .mno small{font-size:.52em;font-weight:700;letter-spacing:.18em;margin-right:.35em;color:#fff}
+  @media(max-width:739px){.mast-left{bottom:8px}.mast-left .mdate{font-size:12px}.mast-left .mno{font-size:19px}}
+  .cal-btn{color:#fff;font-size:14px;line-height:1;padding:6px;min-height:28px;opacity:.85;background:none;border:none;cursor:pointer}
+  .cal-btn:hover,.cal-btn[aria-expanded="true"]{opacity:1}
+  .cal-panel{display:none;position:absolute;top:calc(100% + 2px);left:0;width:252px;
+    background:#fff;color:var(--navy-deep);border:1px solid var(--line);box-shadow:0 8px 28px rgba(4,31,74,.35);padding:10px 12px 12px}
+  .cal-panel.on{display:block}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .cal-head .ym{font-weight:700;font-size:15px}
+  .cal-head button{font-size:16px;padding:4px 10px;min-height:32px;background:none;border:none;cursor:pointer;color:var(--navy-deep)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .cal-grid .dow{font-size:11px;color:var(--grey);padding:2px 0}
+  .cal-grid button{font-size:13.5px;padding:7px 0;min-height:34px;background:none;border:none;border-radius:50%;color:#b9c2cf;cursor:default}
+  .cal-grid button.has{color:var(--navy-deep);font-weight:700;cursor:pointer;background:#eef3fb}
+  .cal-grid button.has:hover{background:var(--yellow)}
+  .cal-grid button.today{outline:1.5px solid var(--navy)}
+  .cal-grid button.viewing{background:var(--yellow);color:var(--navy-deep)}
+  .cal-note{font-size:12px;color:var(--grey);margin-top:8px;line-height:1.5}
+  .edition-bar{display:none;background:var(--yellow);color:var(--navy-deep);font-size:13.5px;padding:7px 14px;text-align:center}
+  .edition-bar.on{display:block}
+  .edition-bar button{font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:2px 4px;background:none;border:none;cursor:pointer;color:inherit;font-size:inherit}
   .lang-btn{color:#fff;font-size:13px;font-weight:400;line-height:1;
     padding:6px 2px 6px 6px;min-height:28px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
   .lang-btn .chev{font-size:10px;line-height:1;transform:translateY(1px)}
@@ -640,6 +665,14 @@
   <header class="masthead">
     <div class="pad">
       <div class="mast-top">
+        <div class="mast-left" aria-hidden="true">
+          <div class="mdate" id="mastDate"></div>
+          <div class="mno" id="mastNo"></div>
+        </div>
+        <div class="cal-menu">
+          <button class="cal-btn" id="calBtn" aria-haspopup="true" aria-expanded="false" aria-label="過去の紙面 / Past editions" title="過去の紙面">📅</button>
+          <div class="cal-panel" id="calPanel" role="group" aria-label="過去の紙面"></div>
+        </div>
         <div class="mast-right">
           <div class="lang-menu">
             <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false"
@@ -673,6 +706,7 @@
     </div>
   </header>
 
+  <div class="edition-bar" id="editionBar"></div>
   <!-- 紙面：親タブ／子タブと記事の紐付けから組み立てる -->
   <main id="paperSections"></main>
 
@@ -1714,6 +1748,9 @@ Object.assign(ARTICLES, {
 
 /* ================= タブ構成：親（柱）› 子（欄） =================
    子タブは増やしすぎない。あとで消せる。 */
+var EDITIONS = {}; /* 日付 -> レイアウトだけ {parents,place,strip,most,forecast,threads} */
+var viewingEdition = null; /* 表示中の過去紙面の日付。null=今日 */
+var liveLayout = null; /* 過去紙面表示中に退避する今日のレイアウト */
 var PARENTS = [
   { id:'news', label:'ニュース', labelEn:'News', color:'#ff4e36', kickColor:'#c70000', type:'front',
     children:[
@@ -4127,10 +4164,13 @@ function stateCore(){
   Object.keys(arts).forEach(function(id){
     if(arts[id] && arts[id].img) arts[id].img = imgForStore(arts[id].img);
   });
+  var lay = (viewingEdition && liveLayout) ? liveLayout :
+    { parents: PARENTS, place: PLACE, strip: STRIP, most: MOST, forecast: FORECAST };
   return cloneJson({
-    articles: arts, parents: PARENTS, place: PLACE,
-    strip: STRIP, most: MOST, threads: THREADS,
-    haikuLines: HAIKU_LINES, forecast: FORECAST, related: RELATED,
+    articles: arts, parents: lay.parents, place: lay.place,
+    strip: lay.strip, most: lay.most, threads: THREADS,
+    haikuLines: HAIKU_LINES, forecast: lay.forecast, related: RELATED,
+    editions: EDITIONS,
     memo: document.getElementById('edMemo').value
   });
 }
@@ -4153,6 +4193,8 @@ function applyState(st){
   if(st.haikuLines && typeof st.haikuLines === 'object') HAIKU_LINES = cloneJson(st.haikuLines);
   if(st.forecast) FORECAST = cloneJson(st.forecast);
   if(st.related) RELATED = cloneJson(st.related);
+  EDITIONS = (st.editions && typeof st.editions === 'object') ? cloneJson(st.editions) : {};
+  viewingEdition = null; liveLayout = null; renderEditionBar();
   document.getElementById('edMemo').value = st.memo || '';
   if(!ARTICLES[editId]) editId = Object.keys(ARTICLES)[0];
   if(!parentById(activeParentId)){ activeParentId = PARENTS[0].id; activeChildId = null; }
@@ -4231,7 +4273,7 @@ function dbGet(){
   });
 }
 function checkDbDirty(){
-  if(dbApplying) return;
+  if(dbApplying || viewingEdition) return;
   var cur = canon(stateCore());
   dbDirty = cur !== dbBaselineCanon;
   if(dbDirty && cur !== dbDeclinedCanon) scheduleDbSave();
@@ -4418,9 +4460,134 @@ function initDb(){
   return dbReadyPromise;
 }
 
+
+/* ================= 過去紙面カレンダー =================
+   記事は今の紙面と共用し、日ごとはレイアウト（配置）だけを残す。
+   押した日付のレイアウトに差し替えて表示し、今日に戻せる。 */
+function jstToday(){
+  var parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  return parts; /* YYYY-MM-DD */
+}
+function layoutSnapshot(){
+  return cloneJson({ parents:PARENTS, place:PLACE, strip:STRIP, most:MOST, forecast:FORECAST }); /* 時系列は重いので残さない */
+}
+function applyLayout(lay){
+  PARENTS = cloneJson(lay.parents); PLACE = cloneJson(lay.place);
+  if(Array.isArray(lay.strip)) STRIP = cloneJson(lay.strip);
+  if(Array.isArray(lay.most)) MOST = cloneJson(lay.most);
+  if(Array.isArray(lay.threads)) THREADS = cloneJson(lay.threads);
+  if(lay.forecast) FORECAST = cloneJson(lay.forecast);
+  if(!parentById(activeParentId)){ activeParentId = PARENTS[0].id; activeChildId = null; }
+  if(activeChildId && !childById(activeChildId)) activeChildId = null;
+  renderStatic(); renderAll();
+}
+function renderMastDate(){
+  var ds = viewingEdition || jstToday();
+  var d = ds.split('-').map(Number);
+  var dow = ['日','月','火','水','木','金','土'][new Date(d[0],d[1]-1,d[2]).getDay()];
+  var no = Math.round((Date.UTC(d[0],d[1]-1,d[2]) - Date.UTC(2026,11,11)) / 86400000) + 1;
+  var de=document.getElementById('mastDate'), ne=document.getElementById('mastNo');
+  if(de) de.textContent = d[0] + '年' + d[1] + '月' + d[2] + '日（' + dow + '）';
+  if(ne) ne.innerHTML = '<small>No.</small>' + no;
+}
+function renderEditionBar(){
+  renderMastDate();
+  var bar = document.getElementById('editionBar');
+  if(!bar) return;
+  if(!viewingEdition){ bar.className='edition-bar'; bar.innerHTML=''; return; }
+  bar.className='edition-bar on';
+  bar.innerHTML='';
+  var d = viewingEdition.split('-');
+  bar.appendChild(document.createTextNode(
+    (lang==='en' ? 'Viewing the ' : '') + d[0] + '年' + (+d[1]) + '月' + (+d[2]) + '日' +
+    (lang==='en' ? ' edition. ' : 'の紙面を見ているよ。')));
+  var b = document.createElement('button');
+  b.type='button'; b.textContent = lang==='en' ? 'Back to today' : '今日の紙面に戻る';
+  b.addEventListener('click', function(){ showEdition(null); });
+  bar.appendChild(b);
+}
+function showEdition(date){
+  if(date === viewingEdition) return;
+  if(date && !EDITIONS[date]) return;
+  if(!viewingEdition && date) liveLayout = layoutSnapshot();
+  viewingEdition = date;
+  if(date){ applyLayout(EDITIONS[date]); }
+  else if(liveLayout){ var lay = liveLayout; liveLayout = null; applyLayout(lay); }
+  renderEditionBar();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+var calCursor = null; /* {y,m} 表示中の月 */
+function renderCalendar(){
+  var panel = document.getElementById('calPanel');
+  var today = jstToday();
+  if(!calCursor){
+    var base = viewingEdition || today;
+    calCursor = { y:+base.slice(0,4), m:+base.slice(5,7) };
+  }
+  panel.innerHTML='';
+  var head = document.createElement('div'); head.className='cal-head';
+  var prev = document.createElement('button'); prev.type='button'; prev.textContent='‹'; prev.setAttribute('aria-label','前の月');
+  var ym = document.createElement('span'); ym.className='ym';
+  ym.textContent = calCursor.y + '年' + calCursor.m + '月';
+  var next = document.createElement('button'); next.type='button'; next.textContent='›'; next.setAttribute('aria-label','次の月');
+  prev.addEventListener('click', function(){ calCursor.m--; if(calCursor.m<1){calCursor.m=12;calCursor.y--;} renderCalendar(); });
+  next.addEventListener('click', function(){ calCursor.m++; if(calCursor.m>12){calCursor.m=1;calCursor.y++;} renderCalendar(); });
+  head.appendChild(prev); head.appendChild(ym); head.appendChild(next);
+  panel.appendChild(head);
+  var grid = document.createElement('div'); grid.className='cal-grid';
+  ['日','月','火','水','木','金','土'].forEach(function(w){
+    var e=document.createElement('span'); e.className='dow'; e.textContent=w; grid.appendChild(e);
+  });
+  var first = new Date(calCursor.y, calCursor.m-1, 1);
+  var days = new Date(calCursor.y, calCursor.m, 0).getDate();
+  for(var i=0;i<first.getDay();i++) grid.appendChild(document.createElement('span'));
+  for(var d=1; d<=days; d++){
+    (function(d){
+      var ds = calCursor.y + '-' + String(calCursor.m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+      var b=document.createElement('button'); b.type='button'; b.textContent=d;
+      var has = !!EDITIONS[ds] || ds===today;
+      if(has) b.className='has';
+      if(ds===today) b.className += ' today';
+      if(ds===viewingEdition) b.className += ' viewing';
+      if(has){
+        b.setAttribute('aria-label', ds + 'の紙面');
+        b.addEventListener('click', function(){
+          closeCalendar();
+          showEdition(ds===today ? null : ds);
+        });
+      } else { b.disabled=true; }
+      grid.appendChild(b);
+    })(d);
+  }
+  panel.appendChild(grid);
+  var note=document.createElement('p'); note.className='cal-note';
+  note.textContent = Object.keys(EDITIONS).length
+    ? '色のついた日が、残っている紙面だよ。'
+    : '過去の紙面は、明日の朝刊から残っていくよ。';
+  panel.appendChild(note);
+}
+function closeCalendar(){
+  document.getElementById('calPanel').classList.remove('on');
+  document.getElementById('calBtn').setAttribute('aria-expanded','false');
+}
+document.getElementById('calBtn').addEventListener('click', function(e){
+  e.stopPropagation();
+  var panel=document.getElementById('calPanel');
+  var open=panel.classList.contains('on');
+  if(open){ closeCalendar(); return; }
+  calCursor=null; renderCalendar();
+  panel.classList.add('on');
+  this.setAttribute('aria-expanded','true');
+});
+document.addEventListener('click', function(e){
+  var panel=document.getElementById('calPanel');
+  if(panel.classList.contains('on') && !panel.contains(e.target)) closeCalendar();
+});
+
 /* 初期描画：まず埋め込みの紙面を出し、DBが届いたら差し替える */
 renderStatic();
 renderAll();
+renderMastDate();
 loadArticleForm(editId);
 initDb();
 </script>
@@ -4746,7 +4913,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-11-2125';
+const BUILD = '2026-12-12-1114';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
