@@ -244,7 +244,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-10-1152';
+const BUILD = '2026-12-12-1758';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1596,6 +1596,41 @@ $('#gateGo').onclick = async () => {
     $('#gate').style.display = 'none';
     try{ await loadState(); render(); }catch(e){ showBanner(e.message, true); }
   }
+})();
+</script>
+
+<script>
+/* pull-to-refresh for home-screen web apps (2026-12-12) */
+(function(){
+  var startY=null, dist=0, ind=null;
+  function ensure(){
+    if(ind) return ind;
+    ind=document.createElement('div');
+    ind.textContent='↻';
+    ind.style.cssText='position:fixed;top:-44px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:rgba(20,30,50,.85);color:#fff;font-size:22px;line-height:36px;text-align:center;z-index:99999;pointer-events:none;transition:top .15s';
+    document.body.appendChild(ind); return ind;
+  }
+  document.addEventListener('touchstart',function(e){
+    if(window.scrollY>0){startY=null;return;}
+    var t=e.target;
+    if(t.closest && t.closest('input,textarea,select,[contenteditable="true"]')){startY=null;return;}
+    startY=e.touches[0].clientY; dist=0;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(startY===null) return;
+    dist=e.touches[0].clientY-startY;
+    if(dist>10 && window.scrollY<=0){
+      var el=ensure();
+      el.style.top=Math.min(dist*0.5,64)-36+'px';
+      el.style.transform='translateX(-50%) rotate('+(dist*2)+'deg)';
+      el.textContent=dist>80?'↻':'↓';
+    }
+  },{passive:true});
+  document.addEventListener('touchend',function(){
+    if(startY!==null && dist>80){ location.reload(); return; }
+    startY=null; dist=0;
+    if(ind) ind.style.top='-44px';
+  },{passive:true});
 })();
 </script>
 </body>
