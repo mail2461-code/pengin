@@ -244,7 +244,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-12-2137';
+const BUILD = '2026-12-13-0330';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1615,6 +1615,9 @@ $('#gateGo').onclick = async () => {
     if(window.scrollY>0){startY=null;return;}
     var t=e.target;
     if(t.closest && t.closest('input,textarea,select,[contenteditable="true"]')){startY=null;return;}
+    for(var n=t;n&&n!==document.body;n=n.parentElement){
+      if(n.scrollHeight>n.clientHeight+4 && n.scrollTop>0){startY=null;return;}
+    }
     startY=e.touches[0].clientY; dist=0;
   },{passive:true});
   document.addEventListener('touchmove',function(e){

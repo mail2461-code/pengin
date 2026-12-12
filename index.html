@@ -306,7 +306,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-12-1758';
+const BUILD = '2026-12-13-0330';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -1598,6 +1598,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if(window.scrollY>0){startY=null;return;}
     var t=e.target;
     if(t.closest && t.closest('input,textarea,select,[contenteditable="true"]')){startY=null;return;}
+    for(var n=t;n&&n!==document.body;n=n.parentElement){
+      if(n.scrollHeight>n.clientHeight+4 && n.scrollTop>0){startY=null;return;}
+    }
     startY=e.touches[0].clientY; dist=0;
   },{passive:true});
   document.addEventListener('touchmove',function(e){

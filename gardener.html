@@ -4923,7 +4923,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-12-1758';
+const BUILD = '2026-12-13-0330';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
@@ -4955,6 +4955,9 @@ const BUILD = '2026-12-12-1758';
     if(window.scrollY>0){startY=null;return;}
     var t=e.target;
     if(t.closest && t.closest('input,textarea,select,[contenteditable="true"]')){startY=null;return;}
+    for(var n=t;n&&n!==document.body;n=n.parentElement){
+      if(n.scrollHeight>n.clientHeight+4 && n.scrollTop>0){startY=null;return;}
+    }
     startY=e.touches[0].clientY; dist=0;
   },{passive:true});
   document.addEventListener('touchmove',function(e){
