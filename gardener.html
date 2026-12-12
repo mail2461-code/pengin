@@ -271,6 +271,9 @@
   .related{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-size:16.5px;line-height:1.7;text-align:left;width:100%}
   .related b{color:var(--red);font-weight:700}
   .related:hover{text-decoration:underline;text-underline-offset:4px}
+  .related.correction{display:block;background:#fff3cd;border:2px solid var(--red);padding:14px 16px;margin-top:22px;cursor:pointer}
+  .related.correction b{display:block;font-size:19px;margin-bottom:4px}
+  .related.correction .go{display:block;margin-top:8px;font-weight:700;color:var(--red);text-decoration:underline;text-underline-offset:4px}
 
   /* 枯れ予報グラフ */
   .forecast{margin:4px 0 26px;border-top:3px solid var(--ink);padding-top:12px}
@@ -2614,11 +2617,14 @@ function renderFront(inner, parent, ids){
     inner.appendChild(leadBtn);
   }
   if(RELATED && ids[0] === RELATED.articleId && ARTICLES[RELATED.articleId]){
-    var rel = cardBtn('related', RELATED.articleId);
+    var targetId = (RELATED.targetId && ARTICLES[RELATED.targetId]) ? RELATED.targetId : RELATED.articleId;
+    var rel = cardBtn('related' + (RELATED.correction ? ' correction' : ''), targetId);
     rel.appendChild(h('b', null,
       (RELATED.kick && (RELATED.kick[lang] || RELATED.kick.ja)) || t('relatedKick')));
     rel.appendChild(document.createTextNode(
       (RELATED.text && (RELATED.text[lang] || RELATED.text.ja)) || t('relatedText')));
+    if(RELATED.correction)
+      rel.appendChild(h('span', 'go', lang === 'en' ? 'Read the correction ›' : '訂正記事を読む ›'));
     inner.appendChild(rel);
   }
   var rest = ids.slice(1);
@@ -4913,7 +4919,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-12-1114';
+const BUILD = '2026-12-12-1410';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
