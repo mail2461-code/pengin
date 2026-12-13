@@ -244,7 +244,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-13-0330';
+const BUILD = '2026-12-13-1847';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1636,6 +1636,10 @@ $('#gateGo').onclick = async () => {
     if(ind) ind.style.top='-44px';
   },{passive:true});
 })();
+</script>
+<script>
+/* ペキサポ夜間休み 02:00-09:00 JST はボタンを消す */
+(function(){function f(){var h=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getHours();var off=(h>=2&&h<9);['helpFab','pekisapoFab','amikiHelpButton'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=off?'none':'';});}f();setInterval(f,60000);})();
 </script>
 </body>
 </html>
