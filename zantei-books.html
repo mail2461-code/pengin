@@ -179,10 +179,10 @@
   .book-cover.baton .cover-subtitle{position:absolute;left:0;right:0;bottom:0;padding:10px;background:rgba(255,246,232,.92);color:#26364a}
   .book-cover.mitsubachi .cover-motif{display:none}
   .book-cover.mitsubachi .cover-kicker{position:absolute;top:14px;left:0;right:0;text-align:center;letter-spacing:1.2em;text-indent:1.2em}
-  .book-cover.mitsubachi .cover-title{position:absolute;inset:22% 8% 18%;display:grid;place-items:center;font-size:44px!important;line-height:1.5;letter-spacing:.6em}
+  .book-cover.mitsubachi .cover-title{position:absolute;inset:22% 8% 18%;display:grid;place-items:center;font-size:clamp(14px,11cqw,30px)!important;line-height:1.6;letter-spacing:.5em;font-family:'Hiragino Mincho ProN','Yu Mincho',serif;font-weight:600}
   .book-cover.sakana .cover-motif{display:none}
   .book-cover.sakana .cover-kicker{position:absolute;bottom:18%;left:0;right:0;text-align:center}
-  .book-cover.sakana .cover-title{position:absolute;bottom:4%;left:0;right:0;letter-spacing:.18em}
+  .book-cover.sakana .cover-title{position:absolute;bottom:4%;left:0;right:0;letter-spacing:.14em;font-size:clamp(13px,10cqw,26px)!important;font-family:'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;font-weight:800}
   .book-cover.sakana .cover-subtitle{display:none}
   .sample-ribbon{
     position:absolute;top:min(20px,10cqw);right:calc(-1 * min(42px,23cqw));z-index:6;width:min(150px,82cqw);padding:min(6px,3.2cqw) 0;
@@ -666,7 +666,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-13-1010';
+const BUILD = '2026-12-13-1020';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
