@@ -278,6 +278,7 @@
       <button class="hbtn" id="btnHistory" type="button">📜 履歴</button>
       <button class="hbtn" id="btnSearch" type="button">🔍 検索</button>
       <button class="hbtn" id="btnBBox" type="button">🔘 ブラックボックス</button>
+      <button class="hbtn" id="btnLinks" type="button" title="工房へのリンク">🔗</button>
       <button class="hbtn reload" id="btnReload" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>更新</button>
     </div>
   </header>
@@ -306,7 +307,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-13-0534';
+const BUILD = '2026-12-13-2152';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -1599,6 +1600,11 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('keifuzu_bbox', blackBox ? '1' : '0');
     syncBBoxBtn();
     renderTree();
+  });
+  $('#btnLinks').addEventListener('click', () => {
+    openSheet('<h2>🔗 工房</h2>'
+      + '<div class="acts"><div class="row"><a class="abtn" href="https://muse.ai/s/gadenpotted-plant-6d116ff5-xzs6xw3xkexlxnxzxb/VwINZPfOXd9eoWLXMU4YQ4SUABfFurxB_RLXVRFWsMU" target="_blank" rel="noopener" style="text-decoration:none">🎨 ピトグラム研究所・工房</a></div>'
+      + '<div class="row"><a class="abtn" href="https://muse.ai/s/gu-dai-wen-zi-pikutoguramugong-fang-wr6xzoxmxl1xixaxg/-xSAVxNFOhr0lDDtRvWGjLg1gjl74weF8Vhl39jUJhU" target="_blank" rel="noopener" style="text-decoration:none">🏺 古代文字ピクトグラム工房</a></div></div>');
   });
   $('#btnReload').addEventListener('click', async () => {
     const rb = $('#btnReload'); rb.classList.add('spin');
