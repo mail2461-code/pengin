@@ -759,6 +759,7 @@
 <article class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet-in">
     <button class="close" id="sheetClose" aria-label="閉じる">✕</button>
+    <button id="copyUrl" style="float:right;margin-right:8px;">🔗 URLをコピー</button>
     <span class="kick red" id="sheetKick"></span>
     <h2 id="sheetTitle"></h2>
     <p class="stand" id="sheetStand"></p>
@@ -3781,6 +3782,7 @@ document.body.style.overflow = '';
 }
 }
 document.getElementById('sheetClose').addEventListener('click', closeArticle);
+document.getElementById('copyUrl').addEventListener('click',function(){ navigator.clipboard.writeText(location.href).then(function(){ var b=document.getElementById('copyUrl'); b.textContent='コピーしたよ'; setTimeout(function(){b.textContent='🔗 URLをコピー';},1500); }); });
 
 function show404(){
 openSheetId = null;
@@ -4996,7 +4998,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-15-2332';
+const BUILD = '2026-12-15-2335';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
