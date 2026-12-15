@@ -4538,10 +4538,10 @@ function initDb(){
     dbDirty = false;
     renderAll();
     if(!editorSheet.classList.contains('on')) loadArticleForm(editId);
-    dbStatus('紙面データ（DB）から読み込んだよ。編集長室の変更は自動で保存される。',
+    document.body.style.visibility='visible'; dbStatus('紙面データ（DB）から読み込んだよ。編集長室の変更は自動で保存される。',
              'Loaded from the paper data (DB). Editor’s-office changes save automatically.');
   }).catch(function(){
-    dbStatus('DBに届かなかったので、埋め込みの紙面を表示中。変更の保存は再試行できる。',
+    document.body.style.visibility='visible'; dbStatus('DBに届かなかったので、埋め込みの紙面を表示中。変更の保存は再試行できる。',
              'The DB could not be reached, so the embedded page is showing. Saving can be retried.');
   });
   return dbReadyPromise;
@@ -5003,7 +5003,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-16-0027';
+const BUILD = '2026-12-16-0029';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
