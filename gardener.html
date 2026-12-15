@@ -259,8 +259,7 @@
     body:not(.lang-en) .strip-card .head.haiku{font-size:16px;line-height:1.4}
   }
   .byline-sm{display:block;color:var(--grey);font-size:13px;font-weight:700;margin-top:10px}
-  .art-date{color:var(--grey);opacity:.65;font-size:.86em;font-weight:400;margin-left:.7em;white-space:nowrap}
-  .ago{display:block;color:var(--grey);font-size:12.5px;font-weight:700;margin-top:8px}
+    .ago{display:block;color:var(--grey);opacity:.75;font-size:12.5px;font-weight:400;margin-top:8px;letter-spacing:.02em}
   .sheet .src{border-top:1px solid var(--line);padding-top:14px;font-size:13.5px;color:var(--grey);line-height:1.7}
   .sheet .src a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
 
@@ -2601,11 +2600,9 @@ function headSpan(cls, a){ return headlineEl('span', cls, a.title); }
 function standSpan(a){ return h('span', 'stand', a.stand); }
 function agoSpan(a){ return a.ago ? h('span', 'ago', a.ago[lang]) : null; }
 function bylineSpan(cls, a){
+  /* 日付は一覧カードの下（ago）にだけ出す。署名の横には出さない（2026-12-15決定） */
   var parts = String(a.by || '').split(/／|\//);
-  var el = h('span', cls, parts[0].trim());
-  var date = parts.slice(1).join('／').trim();
-  if(date) el.appendChild(h('span', 'art-date', date));
-  return el;
+  return h('span', cls, parts[0].trim());
 }
 function cardBtn(cls, id){
   var b = h('button', cls);
@@ -2692,6 +2689,7 @@ function renderOpinion(inner, parent, ids){
     card.appendChild(headSpan('head', a));
     card.appendChild(bylineSpan('by', a));
     card.appendChild(standSpan(a));
+    var oag = agoSpan(a); if(oag) card.appendChild(oag);
     grid.appendChild(card);
   });
   inner.appendChild(grid);
@@ -4982,7 +4980,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-15-1545';
+const BUILD = '2026-12-15-1838';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
