@@ -345,6 +345,11 @@
   }
   .side-card.size-small .head{font-size:19px}
   .lead-text-only{max-width:860px}
+  /* 絵がない記事は絵の枠・空き欄を残さない（2026-12-15） */
+  .lead.lead-text-only{display:block}
+  .trio.solo .big-card.no-img{display:block;max-width:860px}
+  .duo .card.no-img>span{flex:1;min-width:0}
+  @media(max-width:599px){.strip-card.no-img{min-height:0}}
 
   /* ---- よく読まれている ---- */
   .most{border-top:3px solid var(--ink);margin-top:36px;padding-top:16px;padding-bottom:34px}
@@ -2463,7 +2468,7 @@ function renderChrome(){
   STRIP.forEach(function(item){
     if(!placeOf(item.id).tab || !ARTICLES[item.id]) return;
     var a = artOf(item.id);
-    var b = h('button', 'strip-card ' + item.cls);
+    var b = h('button', 'strip-card ' + item.cls + (a.img ? '' : ' no-img'));
     b.setAttribute('data-open', item.id);
     var txt = h('span', 'txt');
     txt.appendChild(h('span', 'kick', item.kick[lang]));
@@ -2650,7 +2655,7 @@ function renderFront(inner, parent, ids){
     var duo = h('div', 'duo');
     duoIds.forEach(function(id){
       var a = artOf(id);
-      var card = cardBtn('card', id);
+      var card = cardBtn('card' + (a.img ? '' : ' no-img'), id);
       if(a.img){
         var im = h('img'); im.src = a.img; im.alt = a.alt;
         card.appendChild(im);
@@ -2697,7 +2702,7 @@ function renderOpinion(inner, parent, ids){
 function renderPhoto(inner, parent, ids){
   var trio = h('div', 'trio' + (ids.length === 1 ? ' solo' : ''));
   var a = artOf(ids[0]);
-  var big = cardBtn('card big-card', ids[0]);
+  var big = cardBtn('card big-card' + (a.img ? '' : ' no-img'), ids[0]);
   if(a.img){
     var im = h('img'); im.src = a.img; im.alt = a.alt;
     big.appendChild(im);
@@ -2709,6 +2714,7 @@ function renderPhoto(inner, parent, ids){
   txt.appendChild(k);
   txt.appendChild(headSpan('head', a));
   txt.appendChild(standSpan(a));
+  var bag = agoSpan(a); if(bag) txt.appendChild(bag);
   big.appendChild(txt);
   trio.appendChild(big);
   if(ids.length > 1){
@@ -4980,7 +4986,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-15-1838';
+const BUILD = '2026-12-15-1928';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
