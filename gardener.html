@@ -3761,7 +3761,8 @@ srcEl.style.display = 'none';
 }
 }
 function openArticle(id){
-if(!ARTICLES[id]) return;
+if(!ARTICLES[id]){ show404(); return; }
+if(location.hash !== '#'+id) history.replaceState(null,'','#'+id);
 openSheetId = id;
 fillSheet(id);
 sheet.classList.add('on');
@@ -3772,6 +3773,7 @@ document.getElementById('sheetClose').focus();
 }
 function closeArticle(){
 openSheetId = null;
+if(location.hash) history.replaceState(null,'',location.pathname+location.search);
 sheet.classList.remove('on');
 if(!editorSheet.classList.contains('on')){
 back.classList.remove('on');
@@ -3780,6 +3782,14 @@ document.body.style.overflow = '';
 }
 document.getElementById('sheetClose').addEventListener('click', closeArticle);
 
+function show404(){
+openSheetId = null;
+var el=document.getElementById('sheetBody');
+if(el) el.innerHTML='<div style="text-align:center;padding:40px 20px;"><div style="font-size:64px;">🗞️</div><div style="font-size:20px;font-weight:700;margin:12px 0;">404</div><div>その記事は、もう紙面にないみたい。</div></div>';
+sheet.classList.add('on'); back.classList.add('on'); document.body.style.overflow='hidden';
+}
+window.addEventListener('hashchange',function(){ var id=location.hash.slice(1); if(id) openArticle(id); });
+setTimeout(function(){ var id=location.hash.slice(1); if(id) openArticle(id); },800);
 /* ================= 編集長室 ================= */
 function loadArticleForm(id){
 var a = ARTICLES[id];
@@ -4986,7 +4996,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-15-1928';
+const BUILD = '2026-12-15-2332';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
