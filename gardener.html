@@ -259,6 +259,7 @@
     body:not(.lang-en) .strip-card .head.haiku{font-size:16px;line-height:1.4}
   }
   .byline-sm{display:block;color:var(--grey);font-size:13px;font-weight:700;margin-top:10px}
+  .art-date{color:var(--grey);opacity:.65;font-size:.86em;font-weight:400;margin-left:.7em;white-space:nowrap}
   .ago{display:block;color:var(--grey);font-size:12.5px;font-weight:700;margin-top:8px}
   .sheet .src{border-top:1px solid var(--line);padding-top:14px;font-size:13.5px;color:var(--grey);line-height:1.7}
   .sheet .src a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
@@ -2599,6 +2600,13 @@ function kickSpan(a, parent){
 function headSpan(cls, a){ return headlineEl('span', cls, a.title); }
 function standSpan(a){ return h('span', 'stand', a.stand); }
 function agoSpan(a){ return a.ago ? h('span', 'ago', a.ago[lang]) : null; }
+function bylineSpan(cls, a){
+  var parts = String(a.by || '').split(/／|\//);
+  var el = h('span', cls, parts[0].trim());
+  var date = parts.slice(1).join('／').trim();
+  if(date) el.appendChild(h('span', 'art-date', date));
+  return el;
+}
 function cardBtn(cls, id){
   var b = h('button', cls);
   b.setAttribute('data-open', id);
@@ -2610,7 +2618,7 @@ function renderFront(inner, parent, ids){
   leadBtn.appendChild(kickSpan(first, parent));
   leadBtn.appendChild(headSpan('head', first));
   leadBtn.appendChild(standSpan(first));
-  leadBtn.appendChild(h('span', 'byline-sm', first.by.split('／')[0].split('/')[0].trim()));
+  leadBtn.appendChild(bylineSpan('byline-sm', first));
   var leadAgo = agoSpan(first); if(leadAgo) leadBtn.appendChild(leadAgo);
   if(first.img){
     var lead = h('div', 'lead');
@@ -2682,7 +2690,7 @@ function renderOpinion(inner, parent, ids){
     q.setAttribute('aria-hidden', 'true');
     card.appendChild(q);
     card.appendChild(headSpan('head', a));
-    card.appendChild(h('span', 'by', a.by.split('／')[0].split('/')[0].trim()));
+    card.appendChild(bylineSpan('by', a));
     card.appendChild(standSpan(a));
     grid.appendChild(card);
   });
@@ -3727,7 +3735,7 @@ kick.textContent = a.kick;
 kick.className = 'kick ' + ARTICLES[id].kickClass;
 setHeadline(document.getElementById('sheetTitle'), a.title);
 document.getElementById('sheetStand').textContent = a.stand;
-document.getElementById('sheetBy').textContent = a.by;
+var sheetBy = document.getElementById('sheetBy'); sheetBy.innerHTML = ''; sheetBy.appendChild(bylineSpan(null, a));
 var img = document.getElementById('sheetImg');
 if(a.img){ img.src = a.img; img.alt = a.alt; img.style.display = 'block';}
 else { img.removeAttribute('src'); img.style.display = 'none';}
@@ -3792,6 +3800,9 @@ document.getElementById('signinLabel').textContent = t('signedIn');
 }
 function openEditor(articleId){
 grantEditorTitle();
+/* 古い画面のまま編集してタブ構成を巻き戻さないよう、未保存の変更が
+   なければ開くたびにDBの最新を読み直す（定義はDB節、巻き上げで届く） */
+if(typeof refreshFromDb === 'function') refreshFromDb();
 if(articleId && ARTICLES[articleId]){
 editId = articleId;
 openPlaceId = articleId;
@@ -4381,6 +4392,7 @@ function saveToDb(){
       }
       dbStatus('紙面データ（DB）に保存中…', 'Saving to the paper data (DB)…');
       var attempt = function(left){
+        var parentsKeptRemote = false;
         var localCore = stateCore();
         return dbGet().then(function(remote){
           var remoteCore = validState(remote.state) ? coreOfState(remote.state) : null;
@@ -4388,6 +4400,15 @@ function saveToDb(){
              canon(remoteCore) !== canon(localCore)){
             /* 競合：再GETしたDB側と、手元の変更をマージしてから再試行 */
             var merged = merge3(dbBaselineCore, localCore, remoteCore);
+            /* タブ構成（parents）は配列なので通常マージだと手元が丸ごと勝つ。
+               両方が基準から変えていたら、古い画面の構成で新しい構成を
+               巻き戻さないようDB側を残す（記事や配置は通常どおり合流） */
+            if(canon(localCore.parents) !== canon(dbBaselineCore.parents) &&
+               canon(remoteCore.parents) !== canon(dbBaselineCore.parents) &&
+               canon(localCore.parents) !== canon(remoteCore.parents)){
+              merged.parents = cloneJson(remoteCore.parents);
+              parentsKeptRemote = true;
+            }
             if(canon(merged) !== canon(localCore)){
               dbApplying = true;
               applyState(Object.assign({ version:1 }, merged));
@@ -4430,8 +4451,10 @@ function saveToDb(){
               var time = new Date().toLocaleTimeString(
                 lang === 'en' ? 'en-GB' : 'ja-JP',
                 { hour:'2-digit', minute:'2-digit' });
-              dbStatus('紙面データ（DB）に保存したよ（' + time + '）。読者の紙面にも反映される。',
-                       'Saved to the paper data (DB) at ' + time + '. Readers will see it too.');
+              dbStatus('紙面データ（DB）に保存したよ（' + time + '）。読者の紙面にも反映される。' +
+                       (parentsKeptRemote ? 'タブ構成はDB側の新しい方を残したよ。' : ''),
+                       'Saved to the paper data (DB) at ' + time + '. Readers will see it too.' +
+                       (parentsKeptRemote ? ' The newer tab structure from the DB was kept.' : ''));
               finish();
               if(dbDirty) scheduleDbSave();
             });
@@ -4445,6 +4468,32 @@ function saveToDb(){
       });
     });
   }).catch(function(){ finish(); });
+}
+
+function refreshFromDb(){
+  if(dbDirty || dbSaving || viewingEdition) return;
+  dbGet().then(function(remote){
+    if(dbDirty || dbSaving || viewingEdition) return;
+    if(!validState(remote.state)) return;
+    if(canon(coreOfState(remote.state)) === dbBaselineCanon) return;
+    /* 入力途中の記事フォームは上書きしない */
+    var cur = ARTICLES[editId];
+    var formUntouched = !cur ||
+      (document.getElementById('edTitle').value === cur.title &&
+       document.getElementById('edStand').value === cur.stand &&
+       document.getElementById('edBody').value === cur.body.join('\n\n'));
+    dbApplying = true;
+    applyState(remote.state);
+    dbApplying = false;
+    dbBaselineCore = stateCore();
+    dbBaselineCanon = canon(dbBaselineCore);
+    dbKnownUpdatedAt = remote.updatedAt;
+    dbDirty = false;
+    renderAll();
+    if(formUntouched) loadArticleForm(editId);
+    dbStatus('紙面データ（DB）の最新を読み直したよ。',
+             'Reloaded the latest paper data (DB).');
+  }).catch(function(){});
 }
 
 function initDb(){
@@ -4933,7 +4982,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-13-1849';
+const BUILD = '2026-12-15-1545';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
