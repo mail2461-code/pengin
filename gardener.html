@@ -651,7 +651,7 @@
   }
 </style>
 </head>
-<body>
+<body style="visibility:hidden">
 <div class="wrap">
 
   <!-- 応援バナー -->
@@ -3794,6 +3794,7 @@ var el=document.getElementById('sheetBody');
 if(el) el.innerHTML='<div style="text-align:center;padding:40px 20px;"><div style="font-size:64px;">🗞️</div><div style="font-size:20px;font-weight:700;margin:12px 0;">404</div><div>その記事は、もう紙面にないみたい。</div></div>';
 sheet.classList.add('on'); back.classList.add('on'); document.body.style.overflow='hidden';
 }
+setTimeout(function(){document.body.style.visibility='visible';},1500);
 window.addEventListener('hashchange',function(){ var id=location.hash.slice(1); if(id) openArticle(id); });
 setTimeout(function(){ var id=location.hash.slice(1); if(id) openArticle(id); },800);
 /* ================= 編集長室 ================= */
@@ -5002,7 +5003,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-16-0014';
+const BUILD = '2026-12-16-0027';
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
