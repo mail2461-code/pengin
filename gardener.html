@@ -4196,7 +4196,15 @@ Object.keys(IMG_FILE_BY_ARTICLE).forEach(function(id){
 });
 var IMG_DB_CACHE = {};
 var IMG_DB_WAIT = {};
+var ASSET_TO_DB = {
+  'assets/hero-garden.webp':'lead', 'assets/radio-duo.webp':'radio',
+  'assets/coffee-penguin.webp':'coffee', 'assets/sapporo-snow.webp':'sapporo',
+  'assets/world-news.webp':'w-israel', 'assets/science-news.webp':'s-bennu',
+  'assets/gunpla-desk.webp':'g-liberty', 'assets/onsha-shop.webp':'onsha-shop',
+  'assets/funny-lemurs.webp':'f-lemur'
+};
 function imgForDisplay(v){
+  if(v && ASSET_TO_DB[v]) v = 'db:' + ASSET_TO_DB[v];
   if(v && v.indexOf('db:') === 0){
     var id = v.slice(3);
     if(IMG_DB_CACHE[id]) return IMG_DB_CACHE[id];
@@ -4215,6 +4223,7 @@ function imgForDisplay(v){
   return (v && IMG_DATA_BY_FILE[v]) ? IMG_DATA_BY_FILE[v] : v;
 }
 function setImgSrc(el, v){
+  if(v && ASSET_TO_DB[v]) v = 'db:' + ASSET_TO_DB[v];
   if(v && v.indexOf('db:') === 0){
     var id = v.slice(3);
     el.setAttribute('data-dbimg', id);
@@ -5031,7 +5040,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-16-1236';
+const BUILD = '2026-12-16-1240';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
