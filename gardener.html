@@ -2471,14 +2471,16 @@ function renderChrome(){
   STRIP.forEach(function(item){
     if(!placeOf(item.id).tab || !ARTICLES[item.id]) return;
     var a = artOf(item.id);
-    var b = h('button', 'strip-card ' + item.cls + (a.img ? '' : ' no-img'));
+    var stripFace = {'sc-culture':'strip-culture','sc-garden':'strip-garden','sc-life':'strip-life','sc-world':'strip-front','sc-science':'strip-science','sc-funny':'strip-funny','sc-onsha':'strip-onsha'}[item.cls];
+    var b = h('button', 'strip-card ' + item.cls + (stripFace || a.img ? '' : ' no-img'));
     b.setAttribute('data-open', item.id);
     var txt = h('span', 'txt');
     txt.appendChild(h('span', 'kick', item.kick[lang]));
     txt.appendChild(headlineEl('span', 'head', item.head[lang]));
     b.appendChild(txt);
-    if(a.img){
-      var im = h('img'); setImgSrc(im, a.img); im.alt = a.alt;
+    if(stripFace || a.img){
+      var im = h('img'); setImgSrc(im, stripFace ? 'db:' + stripFace : a.img); im.alt = a.alt;
+      im.style.objectPosition = '50% 18%';
       b.appendChild(im);
     }
     strip.appendChild(b);
@@ -5040,7 +5042,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-16-1240';
+const BUILD = '2026-12-16-1530';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
