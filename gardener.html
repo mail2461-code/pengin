@@ -2462,7 +2462,7 @@ function bylineSpan(cls, a, withDate){
   var parts = String(a.by || '').split(/／|\//);
   var name = parts[0].trim();
   if(withDate){
-    var d = (a.ago && (a.ago[LANG] || a.ago.ja)) || (parts[1] || '').trim();
+    var d = (a.ago && (a.ago[lang] || a.ago.ja)) || (parts[1] || '').trim();
     if(d && name.indexOf(d) < 0) name = name + '　／　' + d;
   }
   return h('span', cls, name);
@@ -3889,7 +3889,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-0745';
+const BUILD = '2026-12-17-0748';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
