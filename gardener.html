@@ -3340,9 +3340,8 @@ function validState(st){
 }
 function applyState(st){
   ARTICLES = cloneJson(st.articles);
-  Object.keys(ARTICLES).forEach(function(id){
-    if(ARTICLES[id] && ARTICLES[id].img) ARTICLES[id].img = imgForDisplay(ARTICLES[id].img);
-  });
+  /* 画像はここで全部取りに行かない。表示される記事だけ setImgSrc 経由で
+     取りに行く（開くたび全記事の画像を配信するとEgressが積み上がるため）。 */
   PARENTS = cloneJson(st.parents);
   PLACE = cloneJson(st.place);
   if(Array.isArray(st.strip)) STRIP = cloneJson(st.strip);
@@ -3885,7 +3884,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-16-1930';
+const BUILD = '2026-12-16-2040';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
