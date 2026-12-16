@@ -750,6 +750,7 @@
       <p data-i18n="footerText">第1号。あの新聞の佇まい——紺の題字、大きなセリフ見出し、色分けされたセクション——を借りて、ぺん銀の世界を混ぜた一面。中身はこれから、混ぜながら育てていく。</p>
       <p data-i18n="footerCredit">編集長：ぺん銀　／　副編集長・制作：ペキ🐧　／　紙面の最終決定権は編集長にある。</p>
       <div class="foot-links" id="footLinks"></div>
+      <p id="buildVer" style="font-size:11px;opacity:.55;margin-top:18px"></p>
     </div>
   </footer>
 </div>
@@ -5030,7 +5031,8 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-16-1234';
+const BUILD = '2026-12-16-1236';
+(function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
     if(!/^https?:$/.test(location.protocol)) return;
