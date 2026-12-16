@@ -388,6 +388,7 @@
   body.lang-en .sheet h2{line-height:1.12}
   .sheet .stand{color:#555;font-size:17px;line-height:1.8;border-bottom:1px solid var(--line);padding-bottom:18px;margin:0 0 20px}
   .sheet img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:20px}
+  .sheet img.contain{aspect-ratio:auto;max-height:70vh;object-fit:contain;background:#f4f1ea}
   .sheet .body p{font-family:var(--serif);font-size:17.5px;line-height:2.05;margin:0 0 1.2em}
   body.lang-en .sheet .body p{font-family:Georgia,"Shippori Mincho B1",serif;font-size:18px;line-height:1.75}
   .sheet .byline{color:var(--grey);font-size:13.5px;margin-bottom:18px}
@@ -3076,7 +3077,7 @@ setHeadline(document.getElementById('sheetTitle'), a.title);
 document.getElementById('sheetStand').textContent = a.stand;
 var sheetBy = document.getElementById('sheetBy'); sheetBy.innerHTML = ''; sheetBy.appendChild(bylineSpan(null, a, true));
 var img = document.getElementById('sheetImg');
-if(a.img){ setImgSrc(img, a.img); img.alt = a.alt; img.style.display = 'block';}
+if(a.img){ setImgSrc(img, a.img); img.alt = a.alt; img.style.display = 'block'; img.className = a.imgContain ? 'contain' : '';}
 else { img.removeAttribute('src'); img.style.display = 'none';}
 var body = document.getElementById('sheetBody');
 body.innerHTML = '';
@@ -3889,7 +3890,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-0748';
+const BUILD = '2026-12-17-0755';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
