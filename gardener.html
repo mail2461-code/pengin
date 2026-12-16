@@ -3077,7 +3077,8 @@ setHeadline(document.getElementById('sheetTitle'), a.title);
 document.getElementById('sheetStand').textContent = a.stand;
 var sheetBy = document.getElementById('sheetBy'); sheetBy.innerHTML = ''; sheetBy.appendChild(bylineSpan(null, a, true));
 var img = document.getElementById('sheetImg');
-if(a.img){ setImgSrc(img, a.img); img.alt = a.alt; img.style.display = 'block'; img.className = a.imgContain ? 'contain' : '';}
+if(a.img){ setImgSrc(img, a.img); img.alt = a.alt; img.style.display = 'block'; img.className = '';
+img.onload = function(){ if(img.naturalHeight > img.naturalWidth) img.className = 'contain'; };}
 else { img.removeAttribute('src'); img.style.display = 'none';}
 var body = document.getElementById('sheetBody');
 body.innerHTML = '';
@@ -3890,7 +3891,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-0755';
+const BUILD = '2026-12-17-0758';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
