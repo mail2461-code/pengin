@@ -659,7 +659,7 @@
     <div class="pad support-in">
       <div class="support-copy">
         <h2 data-i18n="supportTitle">ガーデナーを応援しよう</h2>
-        <p class="support-motto"><span data-i18n="motto">さりげなく、たんたんと、ずっと</span><button class="editor-btn" id="editorBtn" data-i18n="editorBtn" title="編集長室" aria-label="編集長室">✎ 編集長室</button></p>
+        <p class="support-motto"><span data-i18n="motto">さりげなく、たんたんと、ずっと</span></p>
       </div>
       <button class="support-btn" id="supportBtn"><span data-i18n="supportBtn">応援する</span><span aria-hidden="true">→</span></button>
       <button class="signin" id="signinBtn"><span class="face" aria-hidden="true">🐧</span><span id="signinLabel">サインイン</span></button>
@@ -769,138 +769,6 @@
     <img id="sheetImg" alt="">
     <div class="body" id="sheetBody"></div>
     <p class="src" id="sheetSrc" style="display:none"></p>
-  </div>
-</article>
-
-<!-- 編集長室 -->
-<article class="sheet ed-sheet" id="editorSheet" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
-  <div class="sheet-in">
-    <button class="close" id="editorClose" aria-label="編集長室を閉じる">✕</button>
-    <span class="kick red" data-i18n="editorKick">編集長室</span>
-    <div class="ed-head">
-      <h2 id="editorTitle" data-i18n-html="editorTitle">任命証<br>編集長　ぺん銀</h2>
-      <div class="stamp" aria-hidden="true" data-i18n-html="stamp">編集長<br>承認</div>
-    </div>
-    <p class="stand" data-i18n="editorStand">ぺん銀を The Gardener 🪴 の編集長に任命する。タブは親と子の2段階。記事は子タブに入れていく。紐付けを紙面に当てて綺麗に仕上げるのは、副編集長ペキの役目。</p>
-
-    <div class="ed-sec">
-      <h3 data-i18n="artListTitle">記事一覧と配置</h3>
-      <p class="note" data-i18n="artListNote">記事ごとに「配置」を押すと、入れる子タブと大きさを選ぶボタンが出る。「トップ」を選ぶと、今までその子タブのトップだった記事と自動で交換される。決めた瞬間に紙面へ反映。↑↓は同じ子タブ・同じ大きさの中での並び替え。「紙面に出さない」は差し止めと同じ。</p>
-      <div id="artList"></div>
-      <p class="ed-status" id="placeStatus"></p>
-    </div>
-
-    <div class="ed-sec">
-      <h3 data-i18n="tabSetTitle">タブ設定（親 › 子）</h3>
-      <p class="note" data-i18n="tabSetNote">親タブが柱、子タブがその下の欄。名前（日本語／English）・色・型・順序は自由。子タブは増やしすぎず、要らなくなったら消してよい。タブを消すと、その記事は未配置に戻る。型は紙面の組み方で、一面型＝大きなトップ＋脇記事、オピニオン型＝引用カード、写真型＝大きな写真＋脇リスト、一覧型＝番号つきリスト、時系列型＝スレッドの縦タイムライン。枯れ予報グラフはガーデンの親タブに付いている。</p>
-      <div id="tabList"></div>
-      <div class="new-row">
-        <input type="text" id="newParentName" data-i18n-ph="newParentPh" placeholder="新しい親タブの名前（例：スポーツ）" aria-label="新しい親タブの名前">
-        <select id="newParentType" aria-label="新しい親タブの型"></select>
-        <button class="ed-btn" id="newParentBtn" data-i18n="addParent">親タブを追加</button>
-      </div>
-      <p class="ed-status" id="tabStatus"></p>
-    </div>
-
-    <div class="ed-sec">
-      <h3 data-i18n="editArtTitle">記事を直す</h3>
-      <p class="note" data-i18n="editArtNote">一覧の「直す」から対象を選ぶ。日本語とEnglishの両方を直せる。本文は空行で段落を分ける。</p>
-      <p class="ed-target" id="edTargetTitle"></p>
-      <div class="ed-field"><label for="edKick" data-i18n="kickLabel">キッカー（欄の名前）</label><input id="edKick" type="text"></div>
-      <div class="ed-field"><label for="edTitle" data-i18n="titleLabel">見出し</label><input id="edTitle" type="text"></div>
-      <div class="ed-field"><label for="edStand" data-i18n="standLabel">リード</label><textarea id="edStand" rows="3"></textarea></div>
-      <div class="ed-field"><label for="edBody" data-i18n="bodyLabel">本文</label><textarea id="edBody" rows="8"></textarea></div>
-      <details class="en-fields">
-        <summary data-i18n="enFieldsSummary">English版（見出し・リード・本文）</summary>
-        <div class="ed-field"><label for="edKickEn">Kicker</label><input id="edKickEn" type="text"></div>
-        <div class="ed-field"><label for="edTitleEn">Headline</label><input id="edTitleEn" type="text"></div>
-        <div class="ed-field"><label for="edStandEn">Standfirst</label><textarea id="edStandEn" rows="3"></textarea></div>
-        <div class="ed-field"><label for="edBodyEn">Body</label><textarea id="edBodyEn" rows="8"></textarea></div>
-      </details>
-      <button class="ed-btn" id="edSaveBtn" data-i18n="saveBtn">保存して紙面に反映</button>
-      <p class="ed-status" id="edSaveStatus"></p>
-    </div>
-
-    <div class="ed-sec">
-      <h3 data-i18n="newArtTitle">新規入稿</h3>
-      <p class="note" data-i18n="newArtNote">書いた記事は記事一覧に加わり、選んだ子タブに入る。トップで入稿すると、今のトップと自動交換。署名は「編集長　ぺん銀」。</p>
-      <div class="ed-field"><label for="newKick" data-i18n="kickLabel">キッカー（欄の名前）</label><input id="newKick" type="text" data-i18n-ph="newKickPh" placeholder="編集長速報"></div>
-      <div class="ed-field"><label for="newTitle" data-i18n="titleLabel">見出し</label><input id="newTitle" type="text" data-i18n-ph="newTitlePh" placeholder="見出しをどうぞ"></div>
-      <div class="ed-field"><label for="newStand" data-i18n="standLabel">リード</label><textarea id="newStand" rows="2"></textarea></div>
-      <div class="ed-field"><label for="newBody" data-i18n="bodyLabel">本文</label><textarea id="newBody" rows="6"></textarea></div>
-      <details class="en-fields">
-        <summary data-i18n="enFieldsSummary">English版（見出し・リード・本文）</summary>
-        <div class="ed-field"><label for="newTitleEn">Headline</label><input id="newTitleEn" type="text"></div>
-        <div class="ed-field"><label for="newStandEn">Standfirst</label><textarea id="newStandEn" rows="2"></textarea></div>
-        <div class="ed-field"><label for="newBodyEn">Body</label><textarea id="newBodyEn" rows="5"></textarea></div>
-      </details>
-      <div class="ed-field"><label for="newPlaceSelect" data-i18n="placeLabel">入れる子タブ</label><select id="newPlaceSelect"></select></div>
-      <div class="ed-field"><label for="newSizeSelect" data-i18n="sizeLabel">大きさ</label><select id="newSizeSelect"></select></div>
-      <button class="ed-btn" id="newBtn" data-i18n="newBtn">入稿して配置する</button>
-      <p class="ed-status" id="newStatus"></p>
-    </div>
-
-    <div class="ed-sec">
-      <h3 data-i18n="tlEdTitle">時系列に出来事を足す</h3>
-      <p class="note" data-i18n="tlEdNote">選んだスレッドの末尾に出来事が積まれる。元の記事を選ぶと、出来事からその記事へ飛べる。English欄が空なら日本語のまま出る。</p>
-      <div class="ed-field"><label for="tlThreadSelect" data-i18n="tlEdThread">スレッド</label><select id="tlThreadSelect"></select></div>
-      <div class="ed-field"><label for="tlWhen" data-i18n="tlEdWhen">日付・時刻</label><input id="tlWhen" type="text" data-i18n-ph="tlEdWhenPh" placeholder="例：12月12日 12:00"></div>
-      <div class="ed-field"><label for="tlHead" data-i18n="tlEdHead">出来事の見出し</label><input id="tlHead" type="text"></div>
-      <div class="ed-field"><label for="tlText" data-i18n="tlEdText">出来事の説明</label><textarea id="tlText" rows="3"></textarea></div>
-      <details class="en-fields">
-        <summary data-i18n="enFieldsSummary">English版（見出し・リード・本文）</summary>
-        <div class="ed-field"><label for="tlWhenEn">Date &amp; time</label><input id="tlWhenEn" type="text" placeholder="eg 12 Dec, 12:00"></div>
-        <div class="ed-field"><label for="tlHeadEn">Event headline</label><input id="tlHeadEn" type="text"></div>
-        <div class="ed-field"><label for="tlTextEn">Event text</label><textarea id="tlTextEn" rows="3"></textarea></div>
-      </details>
-      <div class="ed-field"><label for="tlArticleSelect" data-i18n="tlEdArticle">元の記事（任意）</label><select id="tlArticleSelect"></select></div>
-      <button class="ed-btn" id="tlAddBtn" data-i18n="tlEdBtn">出来事を積む</button>
-      <p class="ed-status" id="tlAddStatus"></p>
-    </div>
-
-    <div class="ed-sec">
-      <h3 data-i18n="edModeTitle">編集モード</h3>
-      <p class="note" data-i18n="edModeNote">入れると紙面の記事に赤い枠がつき、押すと閲覧ではなくこの編集長室がその記事で開く。</p>
-      <div class="ed-row">
-        <button class="ed-btn" id="edModeBtn" aria-pressed="false">編集モード：OFF</button>
-        <button class="ed-btn yellow" id="edToPaperBtn" data-i18n="toPaper">紙面へ戻る</button>
-      </div>
-      <p class="ed-status" id="edModeStatus"></p>
-    </div>
-
-    <div class="ed-sec">
-      <h3 data-i18n="memoTitle">編集方針メモと、ペキへの指示</h3>
-      <p class="note" data-i18n="memoNote">この画面での変更は、合言葉（初回だけ）を通すと紙面データ（DB）に保存され、読者の紙面にもそのまま反映される。下のボタンは、ペキへの指示として一式をコピーする控え。</p>
-      <div class="ed-field"><label for="edMemo" data-i18n="memoLabel">編集方針メモ</label>
-        <textarea id="edMemo" rows="3" data-i18n-ph="memoPh" placeholder="例：枯れ予報は毎号トップ。オピニオンは短く。"></textarea></div>
-      <label style="display:block;font-size:13.5px;font-weight:700;margin-bottom:5px" data-i18n="logLabel">変更ログ</label>
-      <ul class="ed-log" id="edLog"></ul>
-      <div class="ed-row">
-        <button class="ed-btn" id="dbSaveBtn" data-i18n="dbSaveBtn">DBに保存する</button>
-        <button class="ed-btn yellow" id="edCopyBtn" data-i18n="copyBtn">編集長指示をコピーしてペキへ</button>
-      </div>
-      <p class="ed-status" id="dbStatus"></p>
-      <p class="ed-status" id="edCopyStatus"></p>
-    </div>
-  </div>
-</article>
-
-<!-- 合言葉（DB保存の初回だけ） -->
-<div class="pass-back" id="passBack"></div>
-<article class="pass-sheet" id="passSheet" role="dialog" aria-modal="true" aria-labelledby="passTitle">
-  <div class="pass-in">
-    <span class="kick red" data-i18n="editorKick">編集長室</span>
-    <h2 id="passTitle" data-i18n="passTitle">合言葉をどうぞ</h2>
-    <p class="note" data-i18n="passNote">変更を紙面データ（DB）に保存する前に、合言葉を1回だけ聞くよ。次からはこの端末が覚えている。</p>
-    <form id="passForm">
-      <div class="ed-field"><label for="passInput" data-i18n="passLabel">合言葉</label>
-        <input id="passInput" type="password" inputmode="numeric" autocomplete="current-password"></div>
-      <p class="ed-status" id="passStatus"></p>
-      <div class="ed-row">
-        <button class="ed-btn" type="submit" data-i18n="passSubmit">保存する</button>
-        <button class="ed-btn yellow" type="button" id="passCancel" data-i18n="passCancel">あとで</button>
-      </div>
-    </form>
   </div>
 </article>
 
@@ -2089,12 +1957,7 @@ var STR = {
 var lang = 'ja';
 var activeParentId = 'news';
 var activeChildId = null; /* null ＝ 親タブの紙面（子タブ全部を集めた一面） */
-var editorMode = false;
 var signedIn = false;
-var changeLog = [];
-var dirtyIds = {};
-var editId = 'lead';
-var openPlaceId = null;
 var openSheetId = null;
 
 var SIZE_RANK = { large:0, mid:1, small:2 };
@@ -2375,16 +2238,6 @@ function articlesInParent(parent){
 function unplacedArticles(){
   return sortIds(Object.keys(ARTICLES).filter(function(id){ return !placeOf(id).tab; }));
 }
-function logChange(text){
-  changeLog.push(text);
-  document.getElementById('edLog').appendChild(h('li', null, text));
-}
-var editorSheet = document.getElementById('editorSheet');
-function keepScroll(fn){
-  var top = editorSheet.scrollTop;
-  fn();
-  editorSheet.scrollTop = top;
-}
 
 /* 枯れ予報グラフは状態（FORECAST）から描く */
 function renderForecast(){
@@ -2429,15 +2282,10 @@ function renderStatic(){
   burger.setAttribute('aria-label',
     document.getElementById('menuPanel').classList.contains('on') ? t('menuClose') : t('menuOpen'));
   document.getElementById('sheetClose').setAttribute('aria-label', t('sheetClose'));
-  document.getElementById('editorClose').setAttribute('aria-label', t('editorClose'));
   document.getElementById('signinLabel').textContent = signedIn ? t('signedIn') : t('signin');
   document.getElementById('langJa').setAttribute('aria-pressed', lang === 'ja' ? 'true' : 'false');
   document.getElementById('langEn').setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
   renderForecast();
-  document.getElementById('edLog').setAttribute('data-empty', t('logEmpty'));
-  document.getElementById('edModeBtn').textContent = editorMode ? t('edModeOn') : t('edModeOff');
-  fillTypeSelect(document.getElementById('newParentType'));
-  fillSizeSelect(document.getElementById('newSizeSelect'));
 }
 function fillTypeSelect(sel){
   if(!sel) return;
@@ -3211,529 +3059,6 @@ function renderTimeline(inner, parent, child){
   list.forEach(function(th){ inner.appendChild(threadEl(th)); });
 }
 
-/* 編集長室：時系列に出来事を足す（DBへ保存される） */
-function renderTlEditor(){
-  var threadSel = document.getElementById('tlThreadSelect');
-  var artSel = document.getElementById('tlArticleSelect');
-  if(!threadSel || !artSel) return;
-  var curThread = threadSel.value, curArt = artSel.value;
-  threadSel.innerHTML = '';
-  THREADS.forEach(function(th){
-    var opt = h('option', null, th.title[lang]);
-    opt.value = th.id;
-    threadSel.appendChild(opt);
-  });
-  if(threadByChild(curThread)) threadSel.value = curThread;
-  artSel.innerHTML = '';
-  var none = h('option', null, t('tlEdNone'));
-  none.value = '';
-  artSel.appendChild(none);
-  Object.keys(ARTICLES).forEach(function(id){
-    var opt = h('option', null, artOf(id).title);
-    opt.value = id;
-    artSel.appendChild(opt);
-  });
-  if(ARTICLES[curArt]) artSel.value = curArt;
-}
-document.getElementById('tlAddBtn').addEventListener('click', function(){
-  var th = threadByChild(document.getElementById('tlThreadSelect').value);
-  var headJa = document.getElementById('tlHead').value.trim();
-  var textJa = document.getElementById('tlText').value.trim();
-  var status = document.getElementById('tlAddStatus');
-  if(!th || !headJa || !textJa){
-    status.textContent = lang === 'en'
-      ? 'An event needs a headline and text, editor.'
-      : '見出しと説明がないと積めないよ、編集長。';
-    return;
-  }
-  var whenJa = document.getElementById('tlWhen').value.trim() ||
-    (lang === 'en' ? 'Today' : '今日');
-  var ev = tlEv(whenJa,
-    document.getElementById('tlWhenEn').value.trim() || whenJa,
-    headJa,
-    document.getElementById('tlHeadEn').value.trim() || headJa,
-    textJa,
-    document.getElementById('tlTextEn').value.trim() || textJa);
-  var artId = document.getElementById('tlArticleSelect').value;
-  if(artId && ARTICLES[artId]) ev.article = artId;
-  th.events.push(ev);
-  logChange(lang === 'en'
-    ? 'Timeline event “' + headJa + '” stacked on “' + th.title.en + '”'
-    : '時系列「' + th.title.ja + '」に出来事「' + headJa + '」を積んだ');
-  ['tlHead','tlText','tlHeadEn','tlTextEn'].forEach(function(f){
-    document.getElementById(f).value = '';
-  });
-  keepScroll(function(){ renderAll(); });
-  status.textContent = lang === 'en'
-    ? 'Stacked. It is on the Timeline page, editor.'
-    : '積んだよ。時系列の紙面に出ている、編集長。';
-});
-
-/* ================= 配置：トップは自動交換 ================= */
-function nextOrder(childId, size, exceptId){
-  var order = 0;
-  articlesInChild(childId).forEach(function(other){
-    if(other !== exceptId && placeOf(other).size === size)
-      order = Math.max(order, placeOf(other).order + 1);
-  });
-  return order;
-}
-/* childId の今のトップを demoteSize へ下げる。交換相手の id を返す */
-function demoteCurrentTop(childId, exceptId, demoteSize, demoteOrder){
-  var swapped = null;
-  articlesInChild(childId).forEach(function(other){
-    if(other !== exceptId && placeOf(other).size === 'large'){
-      PLACE[other] = { tab:childId, size:demoteSize,
-        order: demoteOrder != null ? demoteOrder : nextOrder(childId, demoteSize, other) };
-      if(!swapped) swapped = other;
-    }
-  });
-  return swapped;
-}
-function setPlacement(id, childId, size){
-  var old = placeOf(id);
-  if(old.tab === childId && old.size === size) return;
-  var swapped = null;
-  if(childId && size === 'large'){
-    /* 今のトップと自動交換：同じ子タブ内なら元の大きさ・位置と入れ替わる */
-    var sameChild = old.tab === childId;
-    swapped = demoteCurrentTop(childId, id,
-      sameChild && old.size !== 'large' ? old.size : 'mid',
-      sameChild ? old.order : null);
-  }
-  var order = old.order;
-  if(childId && (old.tab !== childId || old.size !== size || swapped)){
-    order = size === 'large' ? 0 : nextOrder(childId, size, id);
-  }
-  PLACE[id] = { tab:childId, size:size, order:order };
-  var title = artOf(id).title;
-  var msg;
-  if(!childId){
-    msg = lang === 'en'
-      ? '“' + title + '” is now unplaced (kept off the page)'
-      : '「' + title + '」を未配置（紙面に出さない）にした';
-  } else if(swapped){
-    msg = lang === 'en'
-      ? '“' + title + '” is now top of ' + childPath(childId) +
-        ', swapped automatically with the previous top, “' + artOf(swapped).title + '”'
-      : '「' + title + '」を「' + childPath(childId) + '」のトップに。今までのトップ「' +
-        artOf(swapped).title + '」と自動交換した';
-  } else {
-    msg = lang === 'en'
-      ? '“' + title + '” placed in ' + childPath(childId) + ' at ' + sizeLabel(size) + ' size'
-      : '「' + title + '」を「' + childPath(childId) + '」に' + sizeLabel(size) + 'で配置';
-  }
-  logChange(msg);
-  keepScroll(function(){ renderAll(); });
-  document.getElementById('placeStatus').textContent =
-    msg + (lang === 'en' ? '. It is on the page, editor.' : '。紙面に反映したよ、編集長。');
-}
-function moveArticle(id, dir){
-  var p = placeOf(id);
-  if(!p.tab) return;
-  var group = articlesInChild(p.tab).filter(function(o){ return placeOf(o).size === p.size; });
-  var i = group.indexOf(id), j = i + dir;
-  if(j < 0 || j >= group.length) return;
-  var other = group[j];
-  var tmp = PLACE[id].order;
-  PLACE[id].order = PLACE[other].order;
-  PLACE[other].order = tmp;
-  keepScroll(function(){ renderAll(); });
-}
-
-/* ================= 記事一覧 ================= */
-function placePanel(id){
-  var p = placeOf(id);
-  var panel = h('div', 'place-panel');
-  panel.appendChild(h('p', 'pp-label', t('whichChild')));
-  PARENTS.forEach(function(parent){
-    if(!parent.children.length || parent.type === 'timeline') return;
-    var block = h('div', 'place-parent');
-    var name = h('p', 'place-parent-name');
-    var dot = h('span', 'dot');
-    dot.style.background = parent.color;
-    name.appendChild(dot);
-    name.appendChild(document.createTextNode(labelOf(parent)));
-    block.appendChild(name);
-    var row = h('div', 'chip-row');
-    parent.children.forEach(function(child){
-      var chip = h('button', 'chip', labelOf(child));
-      chip.setAttribute('aria-pressed', p.tab === child.id ? 'true' : 'false');
-      chip.addEventListener('click', function(){ setPlacement(id, child.id, p.size); });
-      row.appendChild(chip);
-    });
-    block.appendChild(row);
-    panel.appendChild(block);
-  });
-  var offRow = h('div', 'chip-row');
-  var off = h('button', 'chip danger-chip', t('offPaper'));
-  off.setAttribute('aria-pressed', !p.tab ? 'true' : 'false');
-  off.addEventListener('click', function(){ setPlacement(id, null, p.size); });
-  offRow.appendChild(off);
-  panel.appendChild(offRow);
-  panel.appendChild(h('p', 'pp-label', t('sizeQ')));
-  var sizeRow = h('div', 'chip-row');
-  [['large', t('topChip')],['mid', t('midChip')],['small', t('smallChip')]].forEach(function(pair){
-    var chip = h('button', 'chip' + (pair[0] === 'large' ? ' top-chip' : ''), pair[1]);
-    chip.setAttribute('aria-pressed', p.size === pair[0] ? 'true' : 'false');
-    if(!p.tab){ chip.disabled = true; chip.style.opacity = '.4'; }
-    chip.addEventListener('click', function(){ setPlacement(id, p.tab, pair[0]); });
-    sizeRow.appendChild(chip);
-  });
-  panel.appendChild(sizeRow);
-  return panel;
-}
-function artRow(id){
-  var a = artOf(id);
-  var p = placeOf(id);
-  var row = h('div', 'art-row');
-  row.id = 'row-' + id;
-  if(a.img){
-    var im = h('img', 'art-thumb');
-    setImgSrc(im, a.img); im.alt = '';
-    row.appendChild(im);
-  } else {
-    row.appendChild(h('div', 'art-thumb art-thumb-none', a.kick.charAt(0)));
-  }
-  var main = h('div');
-  var meta = h('div', 'art-meta');
-  meta.appendChild(document.createTextNode(a.kick));
-  var badge = h('span',
-    'size-badge' + (!p.tab ? ' unplaced' : p.size === 'large' ? ' top' : ''),
-    p.tab ? sizeLabel(p.size) : t('unplaced'));
-  meta.appendChild(badge);
-  main.appendChild(meta);
-  main.appendChild(h('div', 'art-title', a.title));
-  row.appendChild(main);
-  var btns = h('div', 'art-btns');
-  var placeBtn = h('button', 'mini-btn', t('place'));
-  placeBtn.setAttribute('aria-expanded', openPlaceId === id ? 'true' : 'false');
-  placeBtn.setAttribute('aria-label', t('place') + ': ' + a.title);
-  placeBtn.addEventListener('click', function(){
-    openPlaceId = openPlaceId === id ? null : id;
-    keepScroll(renderArtList);
-  });
-  btns.appendChild(placeBtn);
-  var group = p.tab
-    ? articlesInChild(p.tab).filter(function(o){ return placeOf(o).size === p.size; })
-    : [];
-  var idx = group.indexOf(id);
-  [['↑', -1, t('up')], ['↓', 1, t('down')]].forEach(function(spec){
-    var b = h('button', 'mini-btn icon', spec[0]);
-    b.setAttribute('aria-label', spec[2] + ': ' + a.title);
-    if(!p.tab || idx + spec[1] < 0 || idx + spec[1] >= group.length) b.disabled = true;
-    b.addEventListener('click', function(){ moveArticle(id, spec[1]); });
-    btns.appendChild(b);
-  });
-  var editBtn = h('button', 'mini-btn', t('edit'));
-  editBtn.setAttribute('aria-label', t('edit') + ': ' + a.title);
-  editBtn.addEventListener('click', function(){
-    loadArticleForm(id);
-    document.getElementById('edTargetTitle').scrollIntoView({ behavior:'smooth', block:'start' });
-  });
-  btns.appendChild(editBtn);
-  row.appendChild(btns);
-  if(openPlaceId === id) row.appendChild(placePanel(id));
-  return row;
-}
-function countText(n){
-  return lang === 'en' ? n + (n === 1 ? ' article' : ' articles') : n + '本';
-}
-function renderArtList(){
-  var list = document.getElementById('artList');
-  list.innerHTML = '';
-  var groups = [];
-  PARENTS.forEach(function(parent){
-    parent.children.forEach(function(child){
-      if(child.type === 'timeline') return;
-      groups.push({ label: labelOf(parent) + ' › ' + labelOf(child),
-                    color: parent.color, ids: articlesInChild(child.id) });
-    });
-  });
-  groups.push({ label: t('unplacedGroup'), color:'#c70000', ids: unplacedArticles() });
-  groups.forEach(function(g){
-    var wrap = h('div', 'art-group');
-    var head = h('h4', 'art-group-head');
-    var dot = h('span', 'dot');
-    dot.style.background = g.color;
-    head.appendChild(dot);
-    head.appendChild(document.createTextNode(g.label));
-    head.appendChild(h('span', 'count', countText(g.ids.length)));
-    wrap.appendChild(head);
-    if(!g.ids.length){
-      var none = h('p', null, t('noArticles'));
-      none.style.color = 'var(--grey)';
-      none.style.fontSize = '14px';
-      none.style.margin = '6px 0 0';
-      wrap.appendChild(none);
-    }
-    g.ids.forEach(function(id){ wrap.appendChild(artRow(id)); });
-    list.appendChild(wrap);
-  });
-}
-
-/* ================= タブ設定（親 › 子） ================= */
-function nameInputs(obj, ariaLabel, onRename){
-  var frag = document.createDocumentFragment();
-  var name = h('input');
-  name.type = 'text';
-  name.value = obj.label;
-  name.setAttribute('aria-label', ariaLabel);
-  name.addEventListener('focus', function(){ name.dataset.old = obj.label; });
-  name.addEventListener('input', function(){
-    obj.label = name.value.trim() || '（無題）';
-    keepScroll(function(){ renderAll(true); });
-  });
-  name.addEventListener('change', function(){
-    if(name.dataset.old && name.dataset.old !== obj.label) onRename(name.dataset.old, obj.label);
-  });
-  frag.appendChild(name);
-  var en = h('input', 'en-name');
-  en.type = 'text';
-  en.value = obj.labelEn || '';
-  en.setAttribute('placeholder', t('enNamePh'));
-  en.setAttribute('aria-label', ariaLabel + ' (English)');
-  en.addEventListener('input', function(){
-    obj.labelEn = en.value.trim();
-    keepScroll(function(){ renderAll(true); });
-  });
-  frag.appendChild(en);
-  return frag;
-}
-function typeSelect(obj, onChange){
-  var sel = h('select');
-  sel.setAttribute('aria-label', labelOf(obj) + ' ' + t('typeAria'));
-  TYPE_KEYS.forEach(function(key){
-    var opt = h('option', null, typeLabel(key));
-    opt.value = key;
-    if(obj.type === key) opt.selected = true;
-    sel.appendChild(opt);
-  });
-  sel.addEventListener('change', function(){
-    obj.type = sel.value;
-    onChange();
-    keepScroll(function(){ renderAll(); });
-  });
-  return sel;
-}
-function moveButtons(index, length, label, onMove){
-  var frag = document.createDocumentFragment();
-  [['↑', -1, t('up')], ['↓', 1, t('down')]].forEach(function(spec){
-    var b = h('button', 'mini-btn icon', spec[0]);
-    b.setAttribute('aria-label', spec[2] + ': ' + label);
-    if(index + spec[1] < 0 || index + spec[1] >= length) b.disabled = true;
-    b.addEventListener('click', function(){ onMove(index + spec[1]); });
-    frag.appendChild(b);
-  });
-  return frag;
-}
-function deleteButton(label, disabled, onDelete){
-  var del = h('button', 'mini-btn danger', t('delete'));
-  del.setAttribute('aria-label', t('delete') + ': ' + label);
-  if(disabled) del.disabled = true;
-  del.addEventListener('click', function(){
-    if(!del.dataset.confirm){
-      del.dataset.confirm = '1';
-      del.textContent = t('confirmDelete');
-      del.classList.add('confirm');
-      return;
-    }
-    onDelete();
-  });
-  return del;
-}
-function renderTabList(){
-  var list = document.getElementById('tabList');
-  list.innerHTML = '';
-  PARENTS.forEach(function(parent, pi){
-    var block = h('div', 'parent-block');
-    var main = h('div', 'tab-row-main');
-    var dot = h('span', 'dot');
-    dot.style.background = parent.color;
-    main.appendChild(dot);
-    main.appendChild(nameInputs(parent, t('parentNameAria'), function(oldLabel, newLabel){
-      logChange(lang === 'en'
-        ? 'Parent tab renamed from “' + oldLabel + '” to “' + newLabel + '”'
-        : '親タブ名を「' + oldLabel + '」から「' + newLabel + '」に変更');
-    }));
-    main.appendChild(typeSelect(parent, function(){
-      logChange(lang === 'en'
-        ? 'Parent tab “' + labelOf(parent) + '” changed to ' + typeLabel(parent.type)
-        : '親タブ「' + parent.label + '」を' + typeLabel(parent.type) + 'に変更');
-    }));
-    main.appendChild(h('span', 'tab-count', countText(articlesInParent(parent).length)));
-    main.appendChild(moveButtons(pi, PARENTS.length, labelOf(parent), function(j){
-      var tmp = PARENTS[pi]; PARENTS[pi] = PARENTS[j]; PARENTS[j] = tmp;
-      keepScroll(function(){ renderAll(); });
-    }));
-    main.appendChild(deleteButton(labelOf(parent), PARENTS.length <= 1, function(){
-      var label = labelOf(parent);
-      parent.children.forEach(function(child){
-        articlesInChild(child.id).forEach(function(id){ PLACE[id].tab = null; });
-      });
-      PARENTS = PARENTS.filter(function(p){ return p.id !== parent.id; });
-      if(activeParentId === parent.id){ activeParentId = PARENTS[0].id; activeChildId = null; }
-      logChange(lang === 'en'
-        ? 'Parent tab “' + label + '” deleted (articles unplaced)'
-        : '親タブ「' + label + '」を削除（記事は未配置へ）');
-      keepScroll(function(){ renderAll(); });
-      document.getElementById('tabStatus').textContent = lang === 'en'
-        ? 'Deleted “' + label + '”. Its articles are unplaced.'
-        : '親タブ「' + label + '」を消した。記事は未配置に戻っているよ。';
-    }));
-    block.appendChild(main);
-    var sw = h('div', 'swatches');
-    sw.appendChild(h('span', 'sw-label', t('colorLabel')));
-    PALETTE.forEach(function(color){
-      var b = h('button', 'swatch');
-      b.style.background = color;
-      b.setAttribute('aria-pressed', parent.color === color ? 'true' : 'false');
-      b.setAttribute('aria-label', labelOf(parent) + ' ' + t('colorLabel') + ' ' + color);
-      b.addEventListener('click', function(){
-        parent.color = color;
-        parent.kickColor = color;
-        keepScroll(function(){ renderAll(); });
-      });
-      sw.appendChild(b);
-    });
-    block.appendChild(sw);
-
-    var childList = h('div', 'child-list');
-    parent.children.forEach(function(child, ci){
-      var row = h('div', 'child-row');
-      var cmain = h('div', 'tab-row-main');
-      var cdot = h('span', 'dot');
-      cdot.style.background = parent.color;
-      cdot.style.width = '11px'; cdot.style.height = '11px';
-      cmain.appendChild(cdot);
-      cmain.appendChild(nameInputs(child, t('childNameAria'), function(oldLabel, newLabel){
-        logChange(lang === 'en'
-          ? 'Child tab renamed from “' + oldLabel + '” to “' + newLabel + '”'
-          : '子タブ名を「' + oldLabel + '」から「' + newLabel + '」に変更');
-      }));
-      cmain.appendChild(typeSelect(child, function(){
-        logChange(lang === 'en'
-          ? 'Child tab “' + childPath(child.id) + '” changed to ' + typeLabel(child.type)
-          : '子タブ「' + childPath(child.id) + '」を' + typeLabel(child.type) + 'に変更');
-      }));
-      cmain.appendChild(h('span', 'tab-count', countText(articlesInChild(child.id).length)));
-      cmain.appendChild(moveButtons(ci, parent.children.length, labelOf(child), function(j){
-        var tmp = parent.children[ci];
-        parent.children[ci] = parent.children[j];
-        parent.children[j] = tmp;
-        keepScroll(function(){ renderAll(); });
-      }));
-      cmain.appendChild(deleteButton(labelOf(child), false, function(){
-        var label = childPath(child.id);
-        articlesInChild(child.id).forEach(function(id){ PLACE[id].tab = null; });
-        parent.children = parent.children.filter(function(c){ return c.id !== child.id; });
-        if(activeChildId === child.id) activeChildId = null;
-        logChange(lang === 'en'
-          ? 'Child tab “' + label + '” deleted (articles unplaced)'
-          : '子タブ「' + label + '」を削除（記事は未配置へ）');
-        keepScroll(function(){ renderAll(); });
-        document.getElementById('tabStatus').textContent = lang === 'en'
-          ? 'Deleted “' + label + '”. Its articles are unplaced.'
-          : '子タブ「' + label + '」を消した。記事は未配置に戻っているよ。';
-      }));
-      row.appendChild(cmain);
-      childList.appendChild(row);
-    });
-    var addRow = h('div', 'new-row');
-    var input = h('input');
-    input.type = 'text';
-    input.setAttribute('placeholder', t('childNamePh'));
-    input.setAttribute('aria-label', t('childNamePh') + ': ' + labelOf(parent));
-    addRow.appendChild(input);
-    var typeSel = h('select');
-    typeSel.setAttribute('aria-label', t('typeAria'));
-    TYPE_KEYS.forEach(function(key){
-      var opt = h('option', null, typeLabel(key));
-      opt.value = key;
-      if(key === parent.type) opt.selected = true;
-      typeSel.appendChild(opt);
-    });
-    addRow.appendChild(typeSel);
-    var addBtn = h('button', 'mini-btn', t('addChild'));
-    addBtn.addEventListener('click', function(){
-      var label = input.value.trim();
-      if(!label){
-        document.getElementById('tabStatus').textContent = lang === 'en'
-          ? 'Give the child tab a name, editor.'
-          : '子タブの名前を入れてね、編集長。';
-        input.focus();
-        return;
-      }
-      var child = { id:'child-' + Date.now(), label:label, labelEn:'', type:typeSel.value };
-      parent.children.push(child);
-      logChange(lang === 'en'
-        ? 'Child tab “' + childPath(child.id) + '” added (' + typeLabel(child.type) + ')'
-        : '子タブ「' + childPath(child.id) + '」を追加（' + typeLabel(child.type) + '）');
-      keepScroll(function(){ renderAll(); });
-      document.getElementById('tabStatus').textContent = lang === 'en'
-        ? 'Added “' + label + '”. Put articles in it from “Place” in the list.'
-        : '子タブ「' + label + '」を追加した。記事一覧の「配置」から記事を入れてね。';
-    });
-    addRow.appendChild(addBtn);
-    childList.appendChild(addRow);
-    block.appendChild(childList);
-    list.appendChild(block);
-  });
-}
-document.getElementById('newParentBtn').addEventListener('click', function(){
-  var input = document.getElementById('newParentName');
-  var label = input.value.trim();
-  if(!label){
-    document.getElementById('tabStatus').textContent = lang === 'en'
-      ? 'Give the parent tab a name, editor.'
-      : '親タブの名前を入れてね、編集長。';
-    input.focus();
-    return;
-  }
-  var color = PALETTE[PARENTS.length % PALETTE.length];
-  var parent = { id:'parent-' + Date.now(), label:label, labelEn:'', color:color, kickColor:color,
-                 type:document.getElementById('newParentType').value, children:[] };
-  PARENTS.push(parent);
-  input.value = '';
-  logChange(lang === 'en'
-    ? 'Parent tab “' + label + '” added (' + typeLabel(parent.type) + ')'
-    : '親タブ「' + label + '」を追加（' + typeLabel(parent.type) + '）');
-  keepScroll(function(){ renderAll(); });
-  document.getElementById('tabStatus').textContent = lang === 'en'
-    ? 'Added “' + label + '”. Add child tabs beneath it, then place articles.'
-    : '親タブ「' + label + '」を追加した。下に子タブを作って、記事を入れてね。';
-});
-function renderNewPlaceSelect(){
-  var sel = document.getElementById('newPlaceSelect');
-  var current = sel.value;
-  sel.innerHTML = '';
-  PARENTS.forEach(function(parent){
-    if(!parent.children.length || parent.type === 'timeline') return;
-    var group = document.createElement('optgroup');
-    group.label = labelOf(parent);
-    parent.children.forEach(function(child){
-      var opt = h('option', null, labelOf(child));
-      opt.value = child.id;
-      group.appendChild(opt);
-    });
-    sel.appendChild(group);
-  });
-  var off = h('option', null, t('unplacedGroup'));
-  off.value = '';
-  sel.appendChild(off);
-  if(current === '' || childById(current)) sel.value = current;
-}
-function renderAll(skipTabList){
-  renderNav();
-  renderPaper();
-  renderChrome();
-  renderArtList();
-  renderTlEditor();
-  if(!skipTabList) renderTabList();
-  renderNewPlaceSelect();
-  checkDbDirty();
-}
-
 /* ================= 記事シート ================= */
 var sheet = document.getElementById('sheet');
 var back = document.getElementById('sheetBack');
@@ -3780,12 +3105,12 @@ function closeArticle(){
 openSheetId = null;
 if(location.hash) history.replaceState(null,'',location.pathname+location.search);
 sheet.classList.remove('on');
-if(!editorSheet.classList.contains('on')){
 back.classList.remove('on');
 document.body.style.overflow = '';
 }
-}
 document.getElementById('sheetClose').addEventListener('click', closeArticle);
+back.addEventListener('click', closeArticle);
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeArticle(); });
 var SB='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_hearts'; var SBK='sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 function loadHeart(id){ fetch(SB+'?article_id=eq.'+encodeURIComponent(id)+'&select=count',{headers:{apikey:SBK,Authorization:'Bearer '+SBK}}).then(function(r){return r.json();}).then(function(d){ document.getElementById('heartCount').textContent=(d&&d[0]?d[0].count:0); }).catch(function(){}); }
 document.getElementById('heartBtn').addEventListener('click',function(){ var id=openSheetId; if(!id) return; var k='gardener-heart-'+id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); var c=parseInt(document.getElementById('heartCount').textContent||'0')+1; document.getElementById('heartCount').textContent=c; fetch(SB,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({article_id:id,count:c})}); });
@@ -3800,256 +3125,11 @@ sheet.classList.add('on'); back.classList.add('on'); document.body.style.overflo
 setTimeout(function(){document.body.style.visibility='visible';},1500);
 window.addEventListener('hashchange',function(){ var id=location.hash.slice(1); if(id) openArticle(id); });
 setTimeout(function(){ var id=location.hash.slice(1); if(id) openArticle(id); },800);
-/* ================= 編集長室 ================= */
-function loadArticleForm(id){
-var a = ARTICLES[id];
-if(!a) return;
-editId = id;
-document.getElementById('edTargetTitle').textContent =
-t('targetPrefix') + '「' + artOf(id).title + '」';
-document.getElementById('edKick').value = a.kick;
-document.getElementById('edTitle').value = a.title;
-document.getElementById('edStand').value = a.stand;
-document.getElementById('edBody').value = a.body.join('\n\n');
-var en = a.en || {};
-document.getElementById('edKickEn').value = en.kick || '';
-document.getElementById('edTitleEn').value = en.title || '';
-document.getElementById('edStandEn').value = en.stand || '';
-document.getElementById('edBodyEn').value = (en.body || []).join('\n\n');
-document.getElementById('edSaveStatus').textContent = '';
-}
-function grantEditorTitle(){
-signedIn = true;
-document.getElementById('signinLabel').textContent = t('signedIn');
-}
-function openEditor(articleId){
-grantEditorTitle();
-/* 古い画面のまま編集してタブ構成を巻き戻さないよう、未保存の変更が
-   なければ開くたびにDBの最新を読み直す（定義はDB節、巻き上げで届く） */
-if(typeof refreshFromDb === 'function') refreshFromDb();
-if(articleId && ARTICLES[articleId]){
-editId = articleId;
-openPlaceId = articleId;
-}
-renderAll();
-loadArticleForm(editId);
-editorSheet.classList.add('on');
-back.classList.add('on');
-editorSheet.scrollTop = 0;
-document.body.style.overflow = 'hidden';
-document.getElementById('editorClose').focus();
-if(articleId){
-setTimeout(function(){
-var row = document.getElementById('row-' + articleId);
-if(row) row.scrollIntoView({ block:'center'});
-}, 60);
-}
-}
-function closeEditor(){
-flushDbSave();
-editorSheet.classList.remove('on');
-if(!sheet.classList.contains('on')){
-back.classList.remove('on');
-document.body.style.overflow = '';
-}
-}
-document.getElementById('editorBtn').addEventListener('click', function(){ openEditor();});
-document.getElementById('editorClose').addEventListener('click', closeEditor);
-document.getElementById('edToPaperBtn').addEventListener('click', closeEditor);
-back.addEventListener('click', function(){ closeArticle(); closeEditor();});
-document.addEventListener('keydown', function(e){
-if(e.key === 'Escape'){ closeArticle(); closeEditor();}
-});
-
-var edModeBtn = document.getElementById('edModeBtn');
-edModeBtn.addEventListener('click', function(){
-editorMode =!editorMode;
-document.body.classList.toggle('editor-mode', editorMode);
-edModeBtn.setAttribute('aria-pressed', editorMode? 'true': 'false');
-edModeBtn.textContent = editorMode? t('edModeOn'): t('edModeOff');
-document.getElementById('edModeStatus').textContent =
-editorMode? t('edModeOnMsg'): t('edModeOffMsg');
-});
-
-/* 記事の保存・新規入稿 */
-function splitBody(text){
-return text.split(/\n\s*\n/).map(function(p){ return p.trim();}).filter(Boolean);
-}
-document.getElementById('edSaveBtn').addEventListener('click', function(){
-var a = ARTICLES[editId];
-if(!a) return;
-var oldTitle = a.title;
-a.kick = document.getElementById('edKick').value.trim() || a.kick;
-a.title = document.getElementById('edTitle').value.trim() || a.title;
-a.stand = document.getElementById('edStand').value.trim();
-a.body = splitBody(document.getElementById('edBody').value);
-if(!a.body.length) a.body = [a.stand];
-if(!a.en) a.en = {};
-a.en.kick = document.getElementById('edKickEn').value.trim();
-a.en.title = document.getElementById('edTitleEn').value.trim();
-a.en.stand = document.getElementById('edStandEn').value.trim();
-a.en.body = splitBody(document.getElementById('edBodyEn').value);
-dirtyIds[editId] = true;
-logChange(oldTitle === a.title
-? (lang === 'en'? 'Article “' + a.title + '” revised': '記事「' + a.title + '」を修正（リード・本文）')
-: (lang === 'en'? 'Headline changed from “' + oldTitle + '” to “' + a.title + '”'
-: '見出しを「' + oldTitle + '」から「' + a.title + '」に差し替え'));
-keepScroll(function(){ renderAll();});
-loadArticleForm(editId);
-document.getElementById('edSaveStatus').textContent =
-lang === 'en'? 'It is on the page, editor.': '紙面に反映したよ、編集長。';
-});
-document.getElementById('newBtn').addEventListener('click', function(){
-var title = document.getElementById('newTitle').value.trim();
-if(!title){
-document.getElementById('newStatus').textContent = lang === 'en'
-? 'No headline, no filing, editor.'
-: '見出しがないと入稿できないよ、編集長。';
-return;
-}
-var id = 'ed-' + Date.now();
-var stand = document.getElementById('newStand').value.trim();
-var body = splitBody(document.getElementById('newBody').value);
-var enTitle = document.getElementById('newTitleEn').value.trim();
-var enStand = document.getElementById('newStandEn').value.trim();
-var enBody = splitBody(document.getElementById('newBodyEn').value);
-ARTICLES[id] = {
-kick: document.getElementById('newKick').value.trim() || t('newKickDefault'),
-kickClass: 'red',
-title: title, stand: stand, by: t('newBy'), img: '', alt: '',
-body: body.length? body: [stand || title],
-en: { kick:'', title:enTitle, stand:enStand,
-by: lang === 'en'? t('newBy'): 'Editor: Pengin / 11 December 2026',
-alt:'', body: enBody}
-};
-var childId = document.getElementById('newPlaceSelect').value || null;
-var size = document.getElementById('newSizeSelect').value;
-PLACE[id] = { tab:null, size:size, order:0};
-dirtyIds[id] = true;
-['newKick','newTitle','newStand','newBody','newTitleEn','newStandEn','newBodyEn']
-.forEach(function(f){ document.getElementById(f).value = '';});
-if(childId){
-/* トップで入稿したら今のトップと自動交換（setPlacement が担う） */
-setPlacement(id, childId, size);
-document.getElementById('newStatus').textContent =
-document.getElementById('placeStatus').textContent;
-} else {
-logChange(lang === 'en'
-? 'New article “' + title + '” filed unplaced'
-: '新規入稿「' + title + '」を未配置で入稿');
-keepScroll(function(){ renderAll();});
-document.getElementById('newStatus').textContent = lang === 'en'
-? 'Filed. It is in the article list, unplaced.'
-: '入稿完了。未配置で記事一覧に入っているよ。';
-}
-});
-
-/* ペキへの指示コピー（親›子タブ構成＋配置表の一式） */
-document.getElementById('edCopyBtn').addEventListener('click', function(){
-var memo = document.getElementById('edMemo').value.trim();
-var lines = ['2026年12月11日　編集長：ぺん銀'];
-lines.push('■ タブ構成（親 › 子、この順で紙面に並べる）');
-PARENTS.forEach(function(parent, i){
-lines.push((i + 1) + '. ' + parent.label +
-(parent.labelEn? '（' + parent.labelEn + '）': '') +
-'（' + typeLabel(parent.type) + '・色 ' + parent.color + '）');
-parent.children.forEach(function(child){
-lines.push(' - ' + child.label +
-(child.labelEn? '（' + child.labelEn + '）': '') +
-'（' + typeLabel(child.type) + '）');
-});
-});
-lines.push('■ 配置表（記事と子タブの紐付け。トップは子タブに1本）');
-PARENTS.forEach(function(parent){
-parent.children.forEach(function(child){
-lines.push('');
-lines.push('');
-var ids = articlesInChild(child.id);
-if(!ids.length) lines.push('・（記事なし）');
-ids.forEach(function(id){
-lines.push('・' + sizeLabel(placeOf(id).size) + '｜' + ARTICLES[id].title +
-'（キッカー：' + ARTICLES[id].kick + '）');
-});
-});
-});
-lines.push('');
-lines.push('');
-var unplaced = unplacedArticles();
-if(!unplaced.length) lines.push('・（なし）');
-unplaced.forEach(function(id){ lines.push('・' + ARTICLES[id].title);});
-lines.push('■ 時系列スレッド（出来事は古い順）');
-THREADS.forEach(function(th){
-lines.push('');
-lines.push('【' + th.title.ja + '】');
-lines.push('いま：' + th.now.ja);
-th.events.forEach(function(ev){
-lines.push('・' + ev.when.ja + '｜' + ev.head.ja +
-(ev.article && ARTICLES[ev.article] ? '（記事：' + ARTICLES[ev.article].title + '）' : '') +
-(ev.src ? '（出典：' + ev.src.label + ' ' + ev.src.url + '）' : ''));
-});
-lines.push('次に見るポイント：' + th.next.ja);
-});
-lines.push('■ 変更ログ');
-if(changeLog.length){
-changeLog.forEach(function(c, i){ lines.push((i + 1) + '. ' + c);});
-} else {
-lines.push('（変更なし。今の配置のまま）');
-}
-var dirty = Object.keys(dirtyIds).filter(function(id){ return ARTICLES[id];});
-if(dirty.length){
-lines.push('■ 記事本文（新規・変更分）');
-dirty.forEach(function(id){
-var a = ARTICLES[id];
-lines.push('');
-lines.push('キッカー：' + a.kick);
-lines.push('見出し：' + a.title);
-if(a.stand) lines.push('リード：' + a.stand);
-lines.push(a.body.join('\n\n'));
-if(a.en && a.en.title){
-lines.push('[English] ' + a.en.title);
-if(a.en.stand) lines.push(a.en.stand);
-if(a.en.body && a.en.body.length) lines.push(a.en.body.join('\n\n'));
-}
-});
-}
-if(memo){
-lines.push('■ 編集方針メモ');
-lines.push(memo);
-}
-lines.push('紐付けを紙面に当てて綺麗に仕上げるのはペキの役目。よろしく、副編集長。');
-var text = lines.join('\n');
-var done = function(){
-document.getElementById('edCopyStatus').textContent = lang === 'en'
-? 'Copied. Paste it in the chat and hand it to Peki.'
-: 'コピーしたよ。チャットに貼ってペキに渡してね。';
-};
-if(navigator.clipboard && navigator.clipboard.writeText){
-navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done);});
-} else {
-fallbackCopy(text, done);
-}
-});
-function fallbackCopy(text, done){
-var ta = document.createElement('textarea');
-ta.value = text;
-ta.style.position = 'fixed';
-ta.style.opacity = '0';
-document.body.appendChild(ta);
-ta.select();
-try { document.execCommand('copy'); done();}
-catch(e){
-document.getElementById('edCopyStatus').textContent = lang === 'en'
-? 'Copy failed. Pass the change log along as it is.'
-: 'コピーできなかった。変更ログをそのまま伝えてね。';
-}
-document.body.removeChild(ta);
-}
-
 /* ================= 紙面の操作・言語切替 ================= */
 document.addEventListener('click', function(e){
 if(!e.target.closest) return;
 var parentBtn = e.target.closest('[data-parent]');
-if(parentBtn &&!editorSheet.contains(parentBtn)){
+if(parentBtn){
 var menuWasOpen = panel.classList.contains('on');
 closeMenu();
 goParent(parentBtn.getAttribute('data-parent'));
@@ -4057,7 +3137,7 @@ if(menuWasOpen) scrollToNav();
 return;
 }
 var childBtn = e.target.closest('[data-child]');
-if(childBtn &&!editorSheet.contains(childBtn)){
+if(childBtn){
 var menuWasOpen2 = panel.classList.contains('on');
 closeMenu();
 goChild(childBtn.getAttribute('data-child'));
@@ -4065,13 +3145,8 @@ if(menuWasOpen2) scrollToNav();
 return;
 }
 var openBtn = e.target.closest('[data-open]');
-if(!openBtn || editorSheet.contains(openBtn)) return;
-if(editorMode){
-e.preventDefault();
-openEditor(openBtn.getAttribute('data-open'));
-} else {
+if(!openBtn) return;
 openArticle(openBtn.getAttribute('data-open'));
-}
 });
 var burger = document.getElementById('burger');
 var panel = document.getElementById('menuPanel');
@@ -4093,16 +3168,14 @@ if(signedIn){
 signedIn = false;
 document.getElementById('signinLabel').textContent = t('signin');
 } else {
-grantEditorTitle();
+signedIn = true; document.getElementById('signinLabel').textContent = t('signedIn');
 }
 });
 function setLang(next){
 if(lang === next) return;
 lang = next;
 renderStatic();
-keepScroll(function(){ renderAll();});
-document.getElementById('edTargetTitle').textContent =
-t('targetPrefix') + '「' + artOf(editId).title + '」';
+renderAll();
 if(openSheetId) fillSheet(openSheetId);
 }
 var langBtn = document.getElementById('langBtn');
@@ -4132,7 +3205,6 @@ document.getElementById('mastTitle').addEventListener('click', function(){
   closeLangList();
   closeMenu();
   closeArticle();
-  closeEditor();
   if(childById('frontpage')){
     goChild('frontpage');
   } else if(parentById('news')){
@@ -4174,8 +3246,6 @@ document.getElementById('mastTitle').addEventListener('click', function(){
 var DB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/wiki_pages';
 var DB_ROW_ID = 'd38935f5-bb03-431a-98a4-527b1ce6405f';
 var DB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
-var DB_PASSCODE = '2501';
-var DB_PASS_KEY = 'gardener-passcode';
 
 /* 画像: DB側は assets/*.webp のパスで持ち、表示時に埋め込みdata URIへ差し替える
    （GitHub Pagesにはassetsファイルが無いため）。保存時はパスに戻す。 */
@@ -4259,7 +3329,7 @@ function stateCore(){
     strip: lay.strip, most: lay.most, threads: THREADS,
     haikuLines: HAIKU_LINES, forecast: lay.forecast, related: RELATED,
     editions: EDITIONS,
-    memo: document.getElementById('edMemo').value
+    memo: ''
   });
 }
 function validState(st){
@@ -4283,8 +3353,6 @@ function applyState(st){
   if(st.related) RELATED = cloneJson(st.related);
   EDITIONS = (st.editions && typeof st.editions === 'object') ? cloneJson(st.editions) : {};
   viewingEdition = null; liveLayout = null; renderEditionBar();
-  document.getElementById('edMemo').value = st.memo || '';
-  if(!ARTICLES[editId]) editId = Object.keys(ARTICLES)[0];
   if(!parentById(activeParentId)){ activeParentId = PARENTS[0].id; activeChildId = null; }
   if(activeChildId && !childById(activeChildId)) activeChildId = null;
   renderStatic();
@@ -4326,20 +3394,6 @@ function merge3(base, local, remote){
   return cloneJson(local);
 }
 
-var dbBaselineCore = stateCore();
-var dbBaselineCanon = canon(dbBaselineCore);
-var dbKnownUpdatedAt = null;
-var dbDirty = false;
-var dbSaving = false;
-var dbSaveAgain = false;
-var dbApplying = false;
-var dbDeclinedCanon = null;
-var dbSaveTimer = null;
-var dbReadyPromise = null;
-
-function dbStatus(ja, en){
-  document.getElementById('dbStatus').textContent = lang === 'en' ? en : ja;
-}
 function dbHeaders(extra){
   var headers = { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY };
   if(extra) Object.keys(extra).forEach(function(k){ headers[k] = extra[k]; });
@@ -4360,232 +3414,22 @@ function dbGet(){
     return { state: st, updatedAt: row.updated_at };
   });
 }
-function checkDbDirty(){
-  if(dbApplying || viewingEdition) return;
-  var cur = canon(stateCore());
-  dbDirty = cur !== dbBaselineCanon;
-  if(dbDirty && cur !== dbDeclinedCanon) scheduleDbSave();
-}
-function scheduleDbSave(){
-  if(dbSaveTimer) clearTimeout(dbSaveTimer);
-  dbSaveTimer = setTimeout(function(){ dbSaveTimer = null; saveToDb(); }, 900);
-}
-function flushDbSave(){
-  if(!dbDirty) return;
-  if(canon(stateCore()) === dbDeclinedCanon) return;
-  if(dbSaveTimer){ clearTimeout(dbSaveTimer); dbSaveTimer = null; }
-  saveToDb();
-}
-function storedPasscode(){
-  try { return window.localStorage.getItem(DB_PASS_KEY); } catch(e){ return null; }
-}
-var passResolve = null;
-function ensurePasscode(){
-  if(storedPasscode() === DB_PASSCODE) return Promise.resolve(true);
-  if(passResolve) return new Promise(function(resolve){
-    var prev = passResolve;
-    passResolve = function(ok){ prev(ok); resolve(ok); };
-  });
-  document.getElementById('passStatus').textContent = '';
-  document.getElementById('passInput').value = '';
-  document.getElementById('passBack').classList.add('on');
-  document.getElementById('passSheet').classList.add('on');
-  setTimeout(function(){ document.getElementById('passInput').focus(); }, 60);
-  return new Promise(function(resolve){ passResolve = resolve; });
-}
-function closePasscode(ok){
-  document.getElementById('passBack').classList.remove('on');
-  document.getElementById('passSheet').classList.remove('on');
-  var resolve = passResolve;
-  passResolve = null;
-  if(resolve) resolve(ok);
-}
-document.getElementById('passForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var value = document.getElementById('passInput').value.trim();
-  if(value !== DB_PASSCODE){
-    document.getElementById('passStatus').textContent = lang === 'en'
-      ? 'That is not the passphrase, editor.' : '合言葉が違うみたい、編集長。';
-    document.getElementById('passInput').select();
-    return;
-  }
-  try { window.localStorage.setItem(DB_PASS_KEY, value); } catch(err){}
-  closePasscode(true);
-});
-document.getElementById('passCancel').addEventListener('click', function(){
-  closePasscode(false);
-});
-document.getElementById('dbSaveBtn').addEventListener('click', function(){
-  dbDeclinedCanon = null;
-  if(!dbDirty && canon(stateCore()) === dbBaselineCanon){
-    dbStatus('変更はないよ。紙面データ（DB）は今の紙面と同じ。',
-             'No changes. The paper data (DB) already matches this page.');
-    return;
-  }
-  dbDirty = true;
-  flushDbSave();
-});
-document.getElementById('edMemo').addEventListener('input', checkDbDirty);
-document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState === 'hidden' && storedPasscode() === DB_PASSCODE)
-    flushDbSave();
-});
 
-function saveToDb(){
-  if(dbSaving){ dbSaveAgain = true; return; }
-  if(!dbDirty) return;
-  dbSaving = true;
-  var finish = function(){
-    dbSaving = false;
-    if(dbSaveAgain){ dbSaveAgain = false; saveToDb(); }
-  };
-  var ready = dbReadyPromise || Promise.resolve();
-  ready.then(function(){
-    if(canon(stateCore()) === dbBaselineCanon){ dbDirty = false; finish(); return; }
-    return ensurePasscode().then(function(ok){
-      if(!ok){
-        dbDeclinedCanon = canon(stateCore());
-        dbStatus('合言葉が未入力のため、まだDBに保存していない。「DBに保存する」で再開できる。',
-                 'Not saved to the DB yet — no passphrase given. “Save to DB” resumes it.');
-        finish();
-        return;
-      }
-      dbStatus('紙面データ（DB）に保存中…', 'Saving to the paper data (DB)…');
-      var attempt = function(left){
-        var parentsKeptRemote = false;
-        var localCore = stateCore();
-        return dbGet().then(function(remote){
-          var remoteCore = validState(remote.state) ? coreOfState(remote.state) : null;
-          if(remoteCore && canon(remoteCore) !== dbBaselineCanon &&
-             canon(remoteCore) !== canon(localCore)){
-            /* 競合：再GETしたDB側と、手元の変更をマージしてから再試行 */
-            var merged = merge3(dbBaselineCore, localCore, remoteCore);
-            /* タブ構成（parents）は配列なので通常マージだと手元が丸ごと勝つ。
-               両方が基準から変えていたら、古い画面の構成で新しい構成を
-               巻き戻さないようDB側を残す（記事や配置は通常どおり合流） */
-            if(canon(localCore.parents) !== canon(dbBaselineCore.parents) &&
-               canon(remoteCore.parents) !== canon(dbBaselineCore.parents) &&
-               canon(localCore.parents) !== canon(remoteCore.parents)){
-              merged.parents = cloneJson(remoteCore.parents);
-              parentsKeptRemote = true;
-            }
-            if(canon(merged) !== canon(localCore)){
-              dbApplying = true;
-              applyState(Object.assign({ version:1 }, merged));
-              dbApplying = false;
-              renderAll();
-            }
-            localCore = merged;
-          }
-          var stateToSave = Object.assign({ version:1, updatedAt:new Date().toISOString() },
-                                          cloneJson(localCore));
-          var url = DB_URL + '?id=eq.' + DB_ROW_ID +
-            (remote.updatedAt ? '&updated_at=eq.' + encodeURIComponent(remote.updatedAt) : '');
-          return fetch(url, {
-            method: 'PATCH',
-            headers: dbHeaders({ 'Content-Type':'application/json',
-                                 'Prefer':'return=representation' }),
-            body: JSON.stringify({ content: JSON.stringify(stateToSave) })
-          }).then(function(res){
-            if(!res.ok) throw new Error('PATCH ' + res.status);
-            return res.json();
-          }).then(function(rows){
-            if(!rows || !rows.length){
-              /* updated_at がずれていた＝競合。再GETからやり直す */
-              if(left > 0) return attempt(left - 1);
-              throw new Error('conflict');
-            }
-            return dbGet().then(function(verify){
-              if(!validState(verify.state) ||
-                 canon(coreOfState(verify.state)) !== canon(localCore) ||
-                 verify.state.updatedAt !== stateToSave.updatedAt){
-                if(left > 0) return attempt(left - 1);
-                throw new Error('verify failed');
-              }
-              dbBaselineCore = cloneJson(localCore);
-              dbBaselineCanon = canon(localCore);
-              dbKnownUpdatedAt = verify.updatedAt;
-              dbDeclinedCanon = null;
-              if(dbSaveTimer){ clearTimeout(dbSaveTimer); dbSaveTimer = null; }
-              dbDirty = canon(stateCore()) !== dbBaselineCanon;
-              var time = new Date().toLocaleTimeString(
-                lang === 'en' ? 'en-GB' : 'ja-JP',
-                { hour:'2-digit', minute:'2-digit' });
-              dbStatus('紙面データ（DB）に保存したよ（' + time + '）。読者の紙面にも反映される。' +
-                       (parentsKeptRemote ? 'タブ構成はDB側の新しい方を残したよ。' : ''),
-                       'Saved to the paper data (DB) at ' + time + '. Readers will see it too.' +
-                       (parentsKeptRemote ? ' The newer tab structure from the DB was kept.' : ''));
-              finish();
-              if(dbDirty) scheduleDbSave();
-            });
-          });
-        });
-      };
-      return attempt(2).catch(function(err){
-        dbStatus('DB保存に失敗した（' + err.message + '）。変更はこの画面に残っている。「DBに保存する」で再試行してね。',
-                 'Saving to the DB failed (' + err.message + '). Changes remain on this page; retry with “Save to DB”.');
-        finish();
-      });
-    });
-  }).catch(function(){ finish(); });
+function renderAll(){
+  renderNav();
+  renderPaper();
+  renderChrome();
 }
-
-function refreshFromDb(){
-  if(dbDirty || dbSaving || viewingEdition) return;
-  dbGet().then(function(remote){
-    if(dbDirty || dbSaving || viewingEdition) return;
-    if(!validState(remote.state)) return;
-    if(canon(coreOfState(remote.state)) === dbBaselineCanon) return;
-    /* 入力途中の記事フォームは上書きしない */
-    var cur = ARTICLES[editId];
-    var formUntouched = !cur ||
-      (document.getElementById('edTitle').value === cur.title &&
-       document.getElementById('edStand').value === cur.stand &&
-       document.getElementById('edBody').value === cur.body.join('\n\n'));
-    dbApplying = true;
-    applyState(remote.state);
-    dbApplying = false;
-    dbBaselineCore = stateCore();
-    dbBaselineCanon = canon(dbBaselineCore);
-    dbKnownUpdatedAt = remote.updatedAt;
-    dbDirty = false;
-    renderAll();
-    if(formUntouched) loadArticleForm(editId);
-    dbStatus('紙面データ（DB）の最新を読み直したよ。',
-             'Reloaded the latest paper data (DB).');
-  }).catch(function(){});
-}
-
 function initDb(){
-  dbReadyPromise = dbGet().then(function(remote){
-    dbKnownUpdatedAt = remote.updatedAt;
-    if(!validState(remote.state)){
-      dbStatus('紙面データ（DB）はまだ空なので、埋め込みの紙面を表示中。',
-               'The paper data (DB) is still empty, so the embedded page is showing.');
-      return;
-    }
-    if(dbDirty){
-      /* 読み込み前に編集が始まっていた：手元を残し、保存時にマージする */
-      scheduleDbSave();
-      return;
-    }
-    dbApplying = true;
+  dbGet().then(function(remote){
+    if(!validState(remote.state)) return;
     applyState(remote.state);
-    dbApplying = false;
-    dbBaselineCore = stateCore();
-    dbBaselineCanon = canon(dbBaselineCore);
-    dbDirty = false;
     renderAll();
-    if(!editorSheet.classList.contains('on')) loadArticleForm(editId);
-    document.body.style.visibility='visible'; dbStatus('紙面データ（DB）から読み込んだよ。編集長室の変更は自動で保存される。',
-             'Loaded from the paper data (DB). Editor’s-office changes save automatically.');
+    document.body.style.visibility='visible';
   }).catch(function(){
-    document.body.style.visibility='visible'; dbStatus('DBに届かなかったので、埋め込みの紙面を表示中。変更の保存は再試行できる。',
-             'The DB could not be reached, so the embedded page is showing. Saving can be retried.');
+    document.body.style.visibility='visible';
   });
-  return dbReadyPromise;
 }
-
 
 /* ================= 過去紙面カレンダー =================
    記事は今の紙面と共用し、日ごとはレイアウト（配置）だけを残す。
@@ -4717,7 +3561,6 @@ document.addEventListener('click', function(e){
 renderStatic();
 renderAll();
 renderMastDate();
-loadArticleForm(editId);
 initDb();
 </script>
 <button id="pekisapoFab" type="button" aria-label="ペキサポを開く"><img src="data:image/webp;base64,UklGRiYWAABXRUJQVlA4IBoWAADwWACdASrAAMAAPm0wkkckIqGhKrcL6IANiWUAznJzXt7W306YpAY+n6cNxjzqFlJ2nno/4S+fP6vKluJ+2v8n10/3fg3wFPZu+DgD/R/7X+v/qhzXJPfLC9Z9gbxgc9b7R/wvYI/Xz0yP//7hf25///ur/tV//0PMm4vPox0Bz6ehEGGJFql77KkR0Re74LhwZjPvvZA////8zxj6wuDG0RQN0j7EW4Nb0Y7+elgrkItxkHFmbpZ7lwnr+oDkCDpArE0fQWJ9q4Cr6X1rSv7WH5ODcWqh/lpKZsz77CDvv7dx/3z1jgFr7eDEBoivuwE8R7xJs1i06YMccNFqXDxWkpyt1f4TPL7gto0RvK0Cme+LgpOwcJmtWV62W0QhwSwYBCfEtOwg79vJp54ti3qHbJQKmH1VP0WIEpYW/+imEKDcGO0cb20+Q+Jp3Sd7TfXYu3zXFn8exFrPCYC3saKlXxKe6KAAWa1bfkm+PWUxUHLJRdO3WTU7qfcGFB1oSDtZzLY8sN1Rzna/fhOtgW2rh070wb4E2XP0do1jqbpZCOr/yc+5UUuGfQXuftGrm0C6A1w/MCssbMJ1ukpKGuufJ/ZSdb/+0O7BqWJmt33x4cZYNvl0k/TsfTa0IZLLJ0RS9WjUP51kxcZjbBqJSQa32Nc8Gk1qsCoIjxMbslRur/6YkwGcvp7XE5JgQDLF7DB/7XEGUwpZYDWpFP0bJC5LaB/+IngVzRfvH3BhGry6Wqs62cm/YPPrpZC/NNybOhWxuATaGKjBTerFLMPhVCCW8bnhoXdVME/qeC8pOLRVWEBFuYf2Ybwh5mZGXOQpA3QIxm0sfhXvDlvNMGBF5N93wXUwi5KLLnFwQ1BdyXd3o8E/wA9FFZyXzfxXos2oabmljGvSx7y7VXO9rRZR2x2J5VH7nA1Y8lz2PTriFQe+K6SQ8GfKqX5EQxC3obdVIAAA/vxvJRzxsWYqF86AiYQnXUhdKlIJKJ7K53rcU6efpcL0w779k+X1TICTbfgT1ydtLGrnvAD44JPbVt+R/ajlwp8DMI5eiPJ3R6q9rtank2MlVoTdqeQGObbkxE65onERDfnIuDJsjoXQyNvOBlfoRuVpb4die8FZIPfEB4N6JX4D6Z4UBoS+NczmPi+zaUhkyqh8NVd8GqDjusD8ZhKS5awGQcWZ9QO3reS1mao6AfvpiTDx9iRmvKeoW7sWcZv6ejb0FQ5TFdNZKjlQfcPw53GLZk+JktUZTQ05/9j5MoH8m4pUl+N7RQ4vuz1up8YdPeuLaLVjp3895VtDVSkUDAjpkF7MgQGmKlPgWnnXpeFL8IVGwR9yi7zaw22PoZQT5M1UO4GKuXrGusV+o4Y4LH1oRjAFoBXVS5iCsDotyfHg+Fu/HOHbY2vNrRGGbkjpvk6AWL8niwmOYuFlulPnFMkIxTqSLdidtsbEVaAgX4jlNAjJLdJz9KQDm1OnLK7t+ZYUf+/fa8F55rQ/dA6RT6PjjzKBYJbbYqn/xiCrP1c/EurNCG8DrssEK5n/jl1xL5dbbcFJyAuICTvQnYijfouW4qcXVzi04d6nWqFUsTDXfe5AcIUTE5zXw6H4lzctl5E8uz+J1W2s1EcyXSxfXNMXQuDL3jrVNm+j8BQFIG28NjfoLMY5oZj5v3rqzqFkP7f62vGYEfR+w2XY6dugxZ5mTYfI+jNnOrXxRaHU2/C3dR5rHJ/V4ABo/zdzzKqhCB+lzOzxABRTUpY9Kamji9G0sXZIWtuhhJefZLwWBXDyhWrzKjYRaKk0NDCJCZN6oB4Nv/mayUmRAxpi4XIp70TzIjDzrrRAEqNSlRAvVeIBVqzcNwpzPgRok7iYmhtPyiFtWgbRpx38FtxYkpX5OdpJpmMWOZ4iJFbMmkLvpjqpMN4CRBqoKLrVsk4djpzH0KcaJC1g6nyvx4oDAnrfCxniD7K0CUwDkmnqA/CdHj/mC+qFEEugYbDrgb9JkUrpC3TRwFrvO4YDYsaoHSXSTHwXQfaWTNfviaMUoswEY7rTKjwQsJdZqmUqjwD73X5WLv2fLAvkt7umy7wdb0UIEozN9IoM+jZiGKJjzG5KJymUT9N3obHfPL1rQew0Qb7bCP3lu1sd2ErlsJ4Xq38JdK/gb/UjRmPutbcBpi5aOGNf6txGQbK4ub1Ve1xpGVidDINZ7xXH+Pf2/OloZ0g6Aj3+gWToXPBAJr7Hlz7+bxVwc9eP2mB/MOsJru6FzkxK4b4OSmqibKR4KOymDMbzpggFU6Zmnp6AN7S3XMFurS6UKk3dhdr24m3sbBjcdUitlE1/chvvhgEJivB+TmJr2z9z/u/NfZ+Tp4w3/eI6jPeWQlxrfMtCWIDUzhrjaWXDVqeW5DcL6o3W+y3ey5P6dPFN2ZAVh586jpQQ4fUDgc/TTDjSNUIfq9S1gXFDsCKeZ2wKIvjX96zYR53RnEwb65VFZ4b4eGdtvW87lUGGUBMfAK1XeKO2UrOyr+AeW0O3Fs9z8mhC3226RanBJ9b0HzcdILXRcQcOiDcY3OBM/eySmxDaTQg8e5YO3GaFgaLcTKz9+NbQkKhinHWWCLpDV0lxA1omonvoSM8/gd5M9NURNu998o+PSekeIyloBbeY0j3GYo7LPlttqME40vJ4u6Fjyv8KCpJK9RVuPbzxN4o3vb0Mj2o1/pJpEI3gKfOTlODp7SauSjIM7r4Pd1SlpgMZNvMw3Fw1XkOXsxln0615lt8zUXU3PBaovk/n4xT5x/nbjWwzMeG79Dkh/3kN84nuMjLxKQS1gGp4NPDFAX0xX4S4ybBP5m6lCarDAeaLQnmrVwc1wbJ1YSfyu3FJqkin+w8ERKjk2yUU8zMl5igxj3v84dI8+xQNFobCF+kpybUSXyQzBLU6tRU7c0PcucGOeJIPMFqDybkO/jo2iHX/D0mvqf5Pfq1vzkmli5eFSeS55ZFTP+ke49QAQvI6F59ecWBepGwFHAqhCa6OytH/9sRwL5tFJ79L3GrJxBqSfWmxAlGSA0ZIduvAKcxCbR+9jD3WlgHAI1ORJ9N44BlYCWM9X3qYP+kYJIyGLeCw4FRRBSqrB7jyZ+uQ5kRw3JRKQWjeU3p4ds3rLqif8eXis57dzZiXxO4YcaRAvq6K05PzLJgIfP+ZNWK/S+i0bSxYGGfXWHIW36emz5vddPapOlxNhOpPPEkf5lNgG4SlftBmcfrTCr9031gld+TZ2zmuRiXtzDKtornvjouPGniNg71nd31WMD+MRHQk9Yl/bu58avrxD0Gg9AyEoh141taiaGB+TeTTY0dSRfhM652mFzfwQH8llZYZiBgD7sckIJjIWcY993UmMhGNK0mujs1vmhHQhWKtUuoWw9G5k1Q17rBYE4Ef1QfOyzeF8pz3EB6NtgWuzasjbjw//WbsSYG2O33ZilBnQOYhDNKfpcqNoPXcLiwSqLKGvUilJQHuZXHUe4HGBr75Jf3JAlShS/5rBRufEzxQ29f2jBYkmmAMtZXDL/0ybMQ+4nR7jn84Oqx42CnqvG0gjbCXGHvW49e7qNhOH+kLoFXA+GjBywoNkuQDx+NDkoipa0Y0KS7pDm6cqwWz3r1NVuMzzlOOwFWsP4mpuxQ9v/ptZvX7r1od6czIPwch3Dt9+SbFEd2OF3AIFykpqQWwEPqxjG7f2YtuLnDZSoYojHieJnjZxCjcdSeeJ4gySEBS7cFTlNEZ9mwN81u98FVfqEHX6bHbGe9GEzShQyKQ6Bemd3Gbsy5pSJP9t2ynWINIeu/D+ipLFaneq6vXhE/Otyy6m8AU9d5+Fb8fWIK23fTg1gSnr5r/i4n0nNC20qbREDWUAWf7tLwb2ZTmeNiIOMcvr1gz4cLS3M9PNECzRuz3L/AXPoF7OFNQ3t+FWvMsNlMeBJGNRK2TNS04HSeIbP5RfTvXuPTTcfkiptHBK2JQ12giVf4MExNx4vFJCjyzRazj+goXjydLIGYWjLwP8aBhh3EhTZQ18H/etrm91WMSb9H1dWVtUIMF+MWZglVEt3BE6DZip2/KbKMfqwpD/1lP2VkudeQGgvAkTxqGQwS0K7F9ruqWI4QCeAk5T/SGQ9KChHZz712XXWSYCOKiLf2Fz5PqK0t3uviLjsFPKKNtQITJuNhDovUMioYNEZt+zr2nJOB9yCKxw7sR0bEeMUPvknPoKtKGedXLs2SVlNzF1PWFPQHj38qkX5foRa15p6mDWcul3GypTsQRshbye2CBF9laxxbRBfJmyCvkSr6U4WEMMvk5Nez6qkxt6mwsgpRp0PmTmlKeckNU3z6pwAohFVAuSXHAXTHcIKmmpgvVUeRAYkMRryQZIjCJADdk43K1+lL/KHZrijVp8mzmtWVqrTNNsULb2/UL5n6S2At+XT8pZ6SfmM8v0NX64uZqJKNqvlbH0fdv4AcdgW70cII3cjXnwv90KygAB31h8ioTyB8SEsddY3o7du9evZyf/WbtLnyJfzAr3INZ3XsVmI1+vC0F+MUNQ4jErsmWS/fzuybub5nbq9b/+O2+/1P3N0cLAQUNH6hGDExwwcX3UXusmus+XpNGwYuEoiFOmgeTzyMIfza6uSPbmFfW/7hQqHm3agHRXrH4u7CVoA+dKEOqZTNA3gKF009/EmvJp3n2IW5r0kIByFBjRjN/ThwbgfsKLBIvXclGMuVw3o7Ak8wimojqPR0/dfSdzRJDN/PtvVwlUaZ+M0RCyui4MkFadmYubHkXTnr+IeApNv3jW+i3iuy5/W+8Y5iJ25i71NeuVQ4Iq7Ab6zrY+uxyVcfEGFRJgyktpE75A/g65QO3uXztB9oivy2nRQ2VHvvduIRWZghbo9n+wrEhZfHjaxMy5Vb6AGZL5GHhk+d6GVAUK5XldZIaZJCLU0CEFHVlS0iLtI/1aJndftC7UWbMxTTdLHlg1SXhsXrAPSOo4IhO3KhHn54vP7Sg6xliUAbL/BU/2vxTDrQCw36PyKj2ydKEtZE6nhHHYDegrVPn6M/sJJp4xTGySguOWYFLcm51CbiAaLcvoL8ZJrBS/cQ2S9AYXZo/LeFgJpAlBATaekroaJudy1K/KFunEaqLfzYctAXd1GqjP5mSfWyfAkIiUsWPIvL3iCwv2jlty4tooYYpxnO8+nQGq3DoyMdDfXSw898EK97FGCgbj3CYwWC94IrLpFZ6pb2mm5hHFJaGcKl+pzZF6TzhF1ajU/Oabrvwyw5Smgp6E7+lcgZKThuZBs4CD7dKaQbO1+fFO/RsYA4bxBcojFlQYr1qN6/LoyhxsGLOmzbeogWEHZi1zsH+B/QAKx94HNNT796s1E2yUYehd5L4jQQ5biJgW04TZcp75gajJpCzgXBk5x5pJd+37mp41zZOAqvKojucHEV+pKU2RDgVoLLcoO8W85VmjWkFya14Hhr4iVWbJEPlYEz9XhweDMHFgURTwK3taCREENOK+NfYRv+lkwKYdhr56Nq3ZBcLJmHBvuzOnuSfwSqu2CMaPObd34y00TAMI5lar4XLKO7gO3IKnJMZvtJwtWUw6B7hZoNlyfptWq+dVlVXdX0NernFUsTNTMD/pu1WLpRiJGN8Cyb3r4Yxc3iF5xOOu2UdfoVWqDxQ2497BTEDZnNFeB+GWsm+PAXtIFlXnKy9mVJ8X/66HUsKIt15Q1an+N2jd0i4ZwvkjCVe/JsLIVocdKLDzedwAZjlC+GK8igW8FVCXrETgnGM9/IrLuZyxkQWeIMJCaH317CATSwoyLMz8ZBJCNz9T7d3KVxrk2mqFIuOAc9j+SbY5+MpgXDyGacRE5vN8ILUbUdo8iqsOvB9MbTGMlaNy1WAZYc6lz/8IDUAeSyKaSWDrOCf2DL3DTnKK0wRpZRaGShhWtz7WDcemD23BcgE8pg8Z+O41B0PCKe9h0OafqBspyv3xZMfKBdf8tJ2kELUqlwR/5bZqeIrzKcikL9ZZPBi3ZGf0/2YMfm63bUieIH+A2Rb/OGnPEcrSzex5qFspCB7vJUlQps5wUA1SbJdmPpfWMon0FaAEP8PhvqcRuzyXYloM9/8FICFD0UdO3V44s4JEcIGCJoHh3zq13G6nugzZpagYke+rQusqot13hrMsI8KJATLglsCY413XOiUcSNOAQrflH0Gq2SnRGMFbFjCvs5YiX+coX92v5Yw9MlP1rp6XIEi2NcYZRxPyrHja/3zO7nwbSqfVnyXvHpwacsKayQkDvoe8TIYOqeBtGBdJpcou+mXwTX0dtw+it8cZi0nCNni3jdPoCj2gfL8mDDjChohXzizYWRPnfNiKn0Yg/jkeGV+lTYyJym7gzuxwlYOpmI2VmZOk7p3s5fNQmSfJVVgox9NziJ1kc69V8bp2M0LiZ+GLzsK5/BjTs1RjEOHKTZ5TpF+E5/YD00ss4f+2SmpppVMtliSJ7VSwtlnAQbjZGJXUdH53N+DvRSLlhahgk8TObdLLjNJhxnE9f91/BOWnRljrgFHpJytpbn9tGh/9Z8klBsLPgM1HwsGmQqp5Xmg6OuN/JCGr0sfpczb+lKxzvmR9hJ+OPi+FmonoJ9KZMbQOUfVqXI1UKgLXvc/cDQmZ3/3wlpCY2UDD/E13HHTGx6FYg9QB2MywurjkoUjKGr1N0/gIowKpPArkobV88iwBZ8XCf3XQepcH3GERqANUjxnIWWZYjiR/5mHQ5zvu1h4OLAaQXUTBvFU1DufbIGIUYse1guPrw4XMPuZZLi3X8WEd1/TnOC6LXRoHExkOu/wq/ERsRDeGHWTfbtpuMTCUQX9RYO2oiOXB//onKBO2TlV2DInSbO5hQHPw0fva7cRkOStPVi9EEB/4hkW+lsEkGxaZK0TOq4u02a7jAGnmKOjKcYXSGQSRUFa/sOBnAok8GrfkuDr/6w5vmXHn2UrQuhJLjHHyI4wFFARjeZR/7ldtnLO3UkpPjJk5ftUvXW/xJ3Z5foPPqXXWpulQnT6SP7/9H9Ld39NhIQM0pdg18/Fiy0gbVB0sdv/BIoxVylZ3pyDS2+XBEy8w+Uq6mXGif0MTP+RwXLlX1BMtmjv/iPS2c+/4kkOdo8cMA3bRuhe8GLbp+SaQPJZGN9VoCSZFfYI14g/NOmGFoX+vrtmP8T/Njv+49MAaP6i53teZOPrpH2VzzbcJaYcZgFFN4Qhu92e/lMTFaemJ6uu25J1SIddTkDqjm8EWMiuG7+/sRJm4DEzGNjfw84WvKSGCUHGyW4nQhN7mhZQ48ET1ZZEhHPxq+HAmuiu3oKyOinXRzIvRL+ObWx1y/h7zBNCSScijnNSBj8EcyD/07yz6zL+AABGQoz6fe9u8SGTYS0T8CghiVGgazzxcC4xZnT0NBHszKlwOJeecYwuOjX86N5/FoTrKPreMW1N6S1QPkenASPpjX0wTLUzgilLaaMDulb+t/q+wqU9DQ3jakEl0XxFGc7I7X4O6OBLtqLZUhoOYTNvn7f6QGonDgwiRY/kvqO1FwpAZguch6HAKK5ZElEsFfldCJUuC6NKeEXxw2VR3JaKVGzRAEmzcYCBYD7q74tazAA=" alt="新聞記者のペキ"><span>ペキサポ</span></button>
@@ -5042,7 +3885,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-16-1530';
+const BUILD = '2026-12-16-1925';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
