@@ -2457,10 +2457,15 @@ function kickSpan(a, parent){
 function headSpan(cls, a){ return headlineEl('span', cls, a.title); }
 function standSpan(a){ return h('span', 'stand', a.stand); }
 function agoSpan(a){ return a.ago ? h('span', 'ago', a.ago[lang]) : null; }
-function bylineSpan(cls, a){
-  /* 日付は一覧カードの下（ago）にだけ出す。署名の横には出さない（2026-12-15決定） */
+function bylineSpan(cls, a, withDate){
+  /* 一覧では署名だけ。記事を開いたときは担当者の横に日付も（2026-12-17決定） */
   var parts = String(a.by || '').split(/／|\//);
-  return h('span', cls, parts[0].trim());
+  var name = parts[0].trim();
+  if(withDate){
+    var d = (a.ago && (a.ago[LANG] || a.ago.ja)) || (parts[1] || '').trim();
+    if(d && name.indexOf(d) < 0) name = name + '　／　' + d;
+  }
+  return h('span', cls, name);
 }
 function cardBtn(cls, id){
   var b = h('button', cls);
@@ -3069,7 +3074,7 @@ kick.textContent = a.kick;
 kick.className = 'kick ' + ARTICLES[id].kickClass;
 setHeadline(document.getElementById('sheetTitle'), a.title);
 document.getElementById('sheetStand').textContent = a.stand;
-var sheetBy = document.getElementById('sheetBy'); sheetBy.innerHTML = ''; sheetBy.appendChild(bylineSpan(null, a));
+var sheetBy = document.getElementById('sheetBy'); sheetBy.innerHTML = ''; sheetBy.appendChild(bylineSpan(null, a, true));
 var img = document.getElementById('sheetImg');
 if(a.img){ setImgSrc(img, a.img); img.alt = a.alt; img.style.display = 'block';}
 else { img.removeAttribute('src'); img.style.display = 'none';}
@@ -3884,7 +3889,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-16-2040';
+const BUILD = '2026-12-17-0745';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
