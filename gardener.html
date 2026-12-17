@@ -2223,7 +2223,25 @@ function sortIds(ids){
   });
 }
 function articlesInChild(childId){
+  if(childId === 'frontpage'){
+    /* 新着の窓：置き場所ではなく日付で集める。記事の家は元のタブのまま */
+    var today = todayJa();
+    var ids = Object.keys(ARTICLES).filter(function(id){
+      var a = ARTICLES[id];
+      return a.ago && (a.ago.ja === today || a.ago === today);
+    });
+    ids.sort(function(a,b){
+      if(a === 'lead') return -1;
+      if(b === 'lead') return 1;
+      return 0;
+    });
+    return ids;
+  }
   return sortIds(Object.keys(ARTICLES).filter(function(id){ return placeOf(id).tab === childId; }));
+}
+function todayJa(){
+  var d = new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Tokyo'}));
+  return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
 }
 function articlesInParent(parent){
   var childIndex = {};
@@ -3891,7 +3909,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-0758';
+const BUILD = '2026-12-17-1805';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
