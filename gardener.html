@@ -2345,7 +2345,7 @@ function fillSizeSelect(sel){
 /* ================= ストリップ・よく読まれている ================= */
 function renderChrome(){
   var stripWrap = document.getElementById('stripWrap');
-  stripWrap.style.display = (activeParentId === 'news' || activeParentId === 'latest') ? '' : 'none';
+  stripWrap.style.display = activeParentId === 'latest' ? '' : 'none';
   var strip = document.getElementById('strip');
   strip.innerHTML = '';
   STRIP.forEach(function(item){
@@ -3948,7 +3948,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1940';
+const BUILD = '2026-12-17-1945';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
