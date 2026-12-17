@@ -1637,7 +1637,7 @@ var viewingEdition = null;
 var EDITION_HEADS = null; /* 過去紙面の見出し上書き {id:{title,stand}} */ /* 表示中の過去紙面の日付。null=今日 */
 var liveLayout = null; /* 過去紙面表示中に退避する今日のレイアウト */
 var PARENTS = [
-  { id:'latest', label:'新着', labelEn:'Latest', color:'#c70000', kickColor:'#c70000', type:'front', children:[] },
+  { id:'latest', label:'◤新着◢', labelEn:'◤Latest◢', color:'#c70000', kickColor:'#c70000', type:'front', children:[] },
   { id:'news', label:'ニュース', labelEn:'News', color:'#ff4e36', kickColor:'#c70000', type:'front',
     children:[
       { id:'world-sec', label:'世界情勢', labelEn:'World', type:'front' },
@@ -3951,7 +3951,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1950';
+const BUILD = '2026-12-17-2055';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
