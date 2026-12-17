@@ -2224,11 +2224,22 @@ function sortIds(ids){
 }
 function articlesInChild(childId){
   if(childId === 'frontpage'){
-    /* 新着の窓：置き場所ではなく日付で集める。記事の家は元のタブのまま */
+    /* 新着の窓：置き場所ではなく日付で集める。記事の家は元のタブのまま。
+       朝刊前や休刊日は空にせず、直近の紙面（今日以前で一番新しい日付）を出す */
     var today = todayJa();
+    function dateNum(s){
+      var m = String(s || '').match(/(\d+)年(\d+)月(\d+)日/);
+      return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : 0;
+    }
+    var todayNum = dateNum(today), latest = 0;
+    Object.keys(ARTICLES).forEach(function(id){
+      var a = ARTICLES[id];
+      var n = dateNum(a.ago && (a.ago.ja || a.ago));
+      if(n && n <= todayNum && n > latest) latest = n;
+    });
     var ids = Object.keys(ARTICLES).filter(function(id){
       var a = ARTICLES[id];
-      return a.ago && (a.ago.ja === today || a.ago === today);
+      return dateNum(a.ago && (a.ago.ja || a.ago)) === latest;
     });
     ids.sort(function(a,b){
       if(a === 'lead') return -1;
@@ -3914,7 +3925,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1816';
+const BUILD = '2026-12-17-1819';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
