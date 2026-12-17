@@ -351,6 +351,25 @@
   .duo .card.no-img>span{flex:1;min-width:0}
   @media(max-width:599px){.strip-card.no-img{min-height:0}}
 
+
+  /* ---- 大中小の流れ（2026-12-17 型をやめて大きさだけ） ---- */
+  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:28px 24px}
+  .flow .fcard{text-align:left;width:100%;border-bottom:1px solid var(--line);padding-bottom:18px;background:none;border-top:none;border-left:none;border-right:none;cursor:pointer;font:inherit;color:inherit}
+  .flow .fcard.size-large{grid-column:1/-1}
+  .flow .fcard.size-mid{grid-column:span 3}
+  .flow .fcard.size-small{grid-column:span 2}
+  @media(max-width:699px){.flow .fcard.size-mid,.flow .fcard.size-small{grid-column:1/-1}}
+  .flow .fcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:12px}
+  .flow .fcard.size-large img{aspect-ratio:16/10}
+  .flow .fcard.size-small img{aspect-ratio:16/9}
+  .flow .fcard .head{font-family:var(--serif);font-weight:800;display:block}
+  .flow .fcard.size-large .head{font-size:clamp(30px,5vw,52px);line-height:1.25;margin:6px 0 12px}
+  .flow .fcard.size-mid .head{font-size:26px;line-height:1.4;margin:4px 0 8px}
+  .flow .fcard.size-small .head{font-size:19px;line-height:1.45;margin:4px 0 6px}
+  .flow .fcard:hover .head{text-decoration:underline;text-underline-offset:4px}
+  .flow .fcard .stand{color:#555;line-height:1.75;display:block}
+  .flow .fcard.size-small .stand{font-size:13.5px}
+
   /* ---- よく読まれている ---- */
   .most{border-top:2px solid var(--ink);margin-top:22px;padding-top:10px;padding-bottom:20px}
   .most h2{font-family:var(--serif);font-weight:800;font-size:22px;margin:2px 0 10px;line-height:1.2;transform:scaleY(1.08);transform-origin:left center}
@@ -2216,8 +2235,16 @@ function childPath(childId){
   return (p ? labelOf(p) + ' › ' : '') + labelOf(c);
 }
 function placeOf(id){ return PLACE[id] || { tab:null, size:'mid', order:0 }; }
+function dateNumOf(id){
+  var a = ARTICLES[id];
+  var m = String((a && a.ago && (a.ago.ja || a.ago)) || '').match(/(\d+)年(\d+)月(\d+)日/);
+  return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : 0;
+}
 function sortIds(ids){
+  /* 新しいものが上（2026-12-17）。同日は大きさ、次に order */
   return ids.sort(function(a,b){
+    var da = dateNumOf(a), db = dateNumOf(b);
+    if(da !== db) return db - da;
     var pa = placeOf(a), pb = placeOf(b);
     if(SIZE_RANK[pa.size] !== SIZE_RANK[pb.size]) return SIZE_RANK[pa.size] - SIZE_RANK[pb.size];
     return pa.order - pb.order;
@@ -2260,12 +2287,7 @@ function articlesInParent(parent){
   var childIndex = {};
   parent.children.forEach(function(c,i){ childIndex[c.id] = i; });
   var ids = Object.keys(ARTICLES).filter(function(id){ return childIndex[placeOf(id).tab] != null; });
-  return ids.sort(function(a,b){
-    var pa = placeOf(a), pb = placeOf(b);
-    if(SIZE_RANK[pa.size] !== SIZE_RANK[pb.size]) return SIZE_RANK[pa.size] - SIZE_RANK[pb.size];
-    if(childIndex[pa.tab] !== childIndex[pb.tab]) return childIndex[pa.tab] - childIndex[pb.tab];
-    return pa.order - pb.order;
-  });
+  return sortIds(ids);
 }
 function unplacedArticles(){
   return sortIds(Object.keys(ARTICLES).filter(function(id){ return !placeOf(id).tab; }));
@@ -2601,6 +2623,42 @@ function compactList(parent, ids){
   });
   return wrap;
 }
+
+/* 大中小の流れ：型をやめて、大きさだけが並びを作る（2026-12-17）。
+   先頭は大、残りは place の size。同じ大きさが3つ続いたら次を一段ずらして雑多さを出す。 */
+function renderFlow(inner, parent, ids){
+  var flow = h('div', 'flow');
+  var pattern = ['mid','mid','small','small','small','mid','small','mid','mid','small','small','mid','small'];
+  ids.forEach(function(id, i){
+    var a = artOf(id);
+    var size = i === 0 ? 'large' : (placeOf(id).size || pattern[(i-1) % pattern.length]);
+    if(i > 0 && size === 'large') size = 'mid';
+    var card = cardBtn('fcard size-' + size + (a.img ? '' : ' no-img'), id);
+    if(a.img){
+      var im = h('img'); setImgSrc(im, a.img); im.alt = a.alt;
+      card.appendChild(im);
+    }
+    var txt = h('span');
+    txt.appendChild(kickSpan(a, parent, id));
+    txt.appendChild(headSpan('head', a));
+    txt.appendChild(standSpan(a));
+    var ag = agoSpan(a); if(ag) txt.appendChild(ag);
+    card.appendChild(txt);
+    flow.appendChild(card);
+  });
+  inner.appendChild(flow);
+  if(RELATED && ids[0] === RELATED.articleId && ARTICLES[RELATED.articleId]){
+    var targetId = (RELATED.targetId && ARTICLES[RELATED.targetId]) ? RELATED.targetId : RELATED.articleId;
+    var rel = cardBtn('related' + (RELATED.correction ? ' correction' : ''), targetId);
+    rel.appendChild(h('b', null,
+      (RELATED.kick && (RELATED.kick[lang] || RELATED.kick.ja)) || t('relatedKick')));
+    rel.appendChild(document.createTextNode(
+      (RELATED.text && (RELATED.text[lang] || RELATED.text.ja)) || t('relatedText')));
+    if(RELATED.correction)
+      rel.appendChild(h('span', 'go', lang === 'en' ? 'Read the correction ›' : '訂正記事を読む ›'));
+    inner.appendChild(rel);
+  }
+}
 function renderOpinion(inner, parent, ids){
   var grid = h('div', 'op-grid');
   ids.forEach(function(id){
@@ -2706,14 +2764,11 @@ function renderPaper(){
     renderTimeline(inner, parent, child);
   } else if(!ids.length){
     inner.appendChild(h('p', 'empty-note', t('emptyTab')));
-  } else if(type === 'front'){
-    renderFront(inner, parent, ids);
   } else if(type === 'opinion'){
     renderOpinion(inner, parent, ids);
-  } else if(type === 'photo'){
-    renderPhoto(inner, parent, ids);
   } else {
-    renderList(inner, parent, ids);
+    /* 大中小の流れ（2026-12-17）。front/photo/list の区別はやめた */
+    renderFlow(inner, parent, ids);
   }
   main.appendChild(sec);
 }
@@ -3951,7 +4006,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-2055';
+const BUILD = '2026-12-17-2130';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
