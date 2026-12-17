@@ -1637,9 +1637,9 @@ var viewingEdition = null;
 var EDITION_HEADS = null; /* 過去紙面の見出し上書き {id:{title,stand}} */ /* 表示中の過去紙面の日付。null=今日 */
 var liveLayout = null; /* 過去紙面表示中に退避する今日のレイアウト */
 var PARENTS = [
+  { id:'latest', label:'新着', labelEn:'Latest', color:'#c70000', kickColor:'#c70000', type:'front', children:[] },
   { id:'news', label:'ニュース', labelEn:'News', color:'#ff4e36', kickColor:'#c70000', type:'front',
     children:[
-      { id:'frontpage', label:'一面', labelEn:'Front page', type:'front' },
       { id:'world-sec', label:'世界情勢', labelEn:'World', type:'front' },
       { id:'science-sec', label:'科学', labelEn:'Science', type:'front' },
       { id:'radio-sec', label:'ラジオ', labelEn:'Radio', type:'photo' }
@@ -1958,6 +1958,7 @@ var STR = {
 var lang = 'ja';
 var activeParentId = 'latest';
 var activeChildId = null; /* 開いたら新着の窓から */
+var userMovedTab = false;
 var signedIn = false;
 var openSheetId = null;
 
@@ -2426,14 +2427,14 @@ function keepWindowScroll(fn){
     root.style.scrollBehavior = prev;
   }
 }
-function goParent(parentId){
+function goParent(parentId){ userMovedTab = true;
   keepWindowScroll(function(){
     activeParentId = parentId;
     activeChildId = null;
     renderAll();
   });
 }
-function goChild(childId){
+function goChild(childId){ userMovedTab = true;
   keepWindowScroll(function(){
     var p = parentOfChild(childId);
     if(p) activeParentId = p.id;
@@ -3414,7 +3415,8 @@ function applyState(st){
   if(st.related) RELATED = cloneJson(st.related);
   EDITIONS = (st.editions && typeof st.editions === 'object') ? cloneJson(st.editions) : {};
   viewingEdition = null; liveLayout = null; renderEditionBar();
-  if(!parentById(activeParentId)){ activeParentId = PARENTS[0].id; activeChildId = null; }
+  if(parentById('latest') && !userMovedTab){ activeParentId = 'latest'; activeChildId = null; }
+  else if(!parentById(activeParentId)){ activeParentId = PARENTS[0].id; activeChildId = null; }
   if(activeChildId && !childById(activeChildId)) activeChildId = null;
   renderStatic();
 }
@@ -3946,7 +3948,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1930';
+const BUILD = '2026-12-17-1935';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
