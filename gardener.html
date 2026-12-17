@@ -2468,9 +2468,14 @@ function renderNav(){
 }
 
 /* ================= 紙面の描画 ================= */
-function kickSpan(a, parent){
+function kickSpan(a, parent, id){
   var k = h('span', 'kick', a.kick);
-  k.style.color = parent.kickColor;
+  var col = parent.kickColor;
+  if(id){
+    var home = parentOfChild(placeOf(id).tab);
+    if(home) col = home.kickColor;
+  }
+  k.style.color = col;
   return k;
 }
 function headSpan(cls, a){ return headlineEl('span', cls, a.title); }
@@ -2494,7 +2499,7 @@ function cardBtn(cls, id){
 function renderFront(inner, parent, ids){
   var first = artOf(ids[0]);
   var leadBtn = cardBtn('card', ids[0]);
-  leadBtn.appendChild(kickSpan(first, parent));
+  leadBtn.appendChild(kickSpan(first, parent, ids[0]));
   leadBtn.appendChild(headSpan('head', first));
   leadBtn.appendChild(standSpan(first));
   leadBtn.appendChild(bylineSpan('byline-sm', first));
@@ -2538,7 +2543,7 @@ function renderFront(inner, parent, ids){
         card.appendChild(im);
       }
       var txt = h('span');
-      txt.appendChild(kickSpan(a, parent));
+      txt.appendChild(kickSpan(a, parent, id));
       txt.appendChild(headSpan('head', a));
       txt.appendChild(standSpan(a));
       var ag = agoSpan(a); if(ag) txt.appendChild(ag);
@@ -2554,7 +2559,7 @@ function compactList(parent, ids){
   ids.forEach(function(id){
     var a = artOf(id);
     var card = cardBtn('compact-card', id);
-    card.appendChild(kickSpan(a, parent));
+    card.appendChild(kickSpan(a, parent, id));
     card.appendChild(headlineEl('span', 'head', a.title));
     wrap.appendChild(card);
   });
@@ -3909,7 +3914,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1812';
+const BUILD = '2026-12-17-1816';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
