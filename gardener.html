@@ -1957,7 +1957,7 @@ var STR = {
 /* ================= 状態と道具 ================= */
 var lang = 'ja';
 var activeParentId = 'news';
-var activeChildId = null; /* null ＝ 親タブの紙面（子タブ全部を集めた一面） */
+var activeChildId = 'frontpage'; /* 開いたら新着の窓から */
 var signedIn = false;
 var openSheetId = null;
 
@@ -3909,7 +3909,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1805';
+const BUILD = '2026-12-17-1812';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
