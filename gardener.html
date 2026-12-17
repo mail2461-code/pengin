@@ -2377,7 +2377,7 @@ function renderHeartRanking(){
     most.innerHTML = '';
     var SBH='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_hearts';
     var SBK2='sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
-    fetch(SBH+'?select=article_id,count&order=count.desc&limit=30',{headers:{apikey:SBK2,Authorization:'Bearer '+SBK2}})
+    fetch(SBH+'?select=article_id,count&order=count.desc&limit=200',{headers:{apikey:SBK2,Authorization:'Bearer '+SBK2}})
       .then(function(r){return r.json();})
       .then(function(d){ heartRows = Array.isArray(d)?d:[]; renderHeartRanking(); })
       .catch(function(){ heartRows = []; });
@@ -2385,10 +2385,13 @@ function renderHeartRanking(){
   }
   most.innerHTML = '';
   var rows = heartRows.filter(function(r){ return ARTICLES[r.article_id] && r.count > 0; });
+  function agoNum(id){
+    var m = String(((ARTICLES[id].ago||{}).ja)||'').match(/(\d+)年(\d+)月(\d+)日/);
+    return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : 0;
+  }
   rows.sort(function(a,b){
     if(b.count !== a.count) return b.count - a.count;
-    var da = (ARTICLES[a.article_id].ago||{}).ja||'', db = (ARTICLES[b.article_id].ago||{}).ja||'';
-    return db.localeCompare(da, 'ja');
+    return agoNum(b.article_id) - agoNum(a.article_id);
   });
   rows.slice(0,5).forEach(function(r, i){
     var a = ARTICLES[r.article_id];
@@ -3948,7 +3951,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1945';
+const BUILD = '2026-12-17-1950';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
