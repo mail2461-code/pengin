@@ -2640,9 +2640,9 @@ function renderFlow(inner, parent, ids){
   };
   var PATTERNS = {
     1: ['mid','mid','mid','mid','mid','mid'],
-    2: ['mid','mid','small','small','small','small'],
-    3: ['mid','mid','tall','tall','tall','small','small','small','mid','mid','small','small','small'],
-    4: ['mid','tall','tall','small','small','mid','tall','small','small','small'],
+    2: ['mid','mid','small','small','tall','small','mid','small'],
+    3: ['mid','tall','small','mid','small','tall','tall','small','mid','small','small','tall','mid'],
+    4: ['mid','tall','small','tall','mid','small','small','tall','mid','small'],
     5: ['tall','mid','small','tall','small','mid','small','tall','mid','small'],
     7: ['tall','small','mid','small','tall','mid','small','tall','small','mid']
   };
@@ -4131,7 +4131,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-2208';
+const BUILD = '2026-12-17-2212';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
