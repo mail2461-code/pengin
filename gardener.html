@@ -2594,29 +2594,6 @@ function renderFront(inner, parent, ids){
       rel.appendChild(h('span', 'go', lang === 'en' ? 'Read the correction ›' : '訂正記事を読む ›'));
     inner.appendChild(rel);
   }
-  var rest = ids.slice(1);
-  var duoIds = rest.filter(function(id){ return placeOf(id).size !== 'small'; });
-  var smallIds = rest.filter(function(id){ return placeOf(id).size === 'small'; });
-  if(duoIds.length){
-    var duo = h('div', 'duo');
-    duoIds.forEach(function(id){
-      var a = artOf(id);
-      var card = cardBtn('card' + (a.img ? '' : ' no-img'), id);
-      if(a.img){
-        var im = h('img'); setImgSrc(im, a.img); im.alt = a.alt;
-        card.appendChild(im);
-      }
-      var txt = h('span');
-      txt.appendChild(kickSpan(a, parent, id));
-      txt.appendChild(headSpan('head', a));
-      txt.appendChild(standSpan(a));
-      var ag = agoSpan(a); if(ag) txt.appendChild(ag);
-      card.appendChild(txt);
-      duo.appendChild(card);
-    });
-    inner.appendChild(duo);
-  }
-  if(smallIds.length) inner.appendChild(compactList(parent, smallIds));
 }
 function compactList(parent, ids){
   var wrap = h('div', 'compact-list');
@@ -4064,7 +4041,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-2238';
+const BUILD = '2026-12-17-2246';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
