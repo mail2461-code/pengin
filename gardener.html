@@ -358,7 +358,10 @@
   .flow .fcard.size-large{grid-column:1/-1}
   .flow .fcard.size-mid{grid-column:span 3}
   .flow .fcard.size-small{grid-column:span 2}
-  @media(max-width:699px){.flow .fcard.size-mid,.flow .fcard.size-small{grid-column:1/-1}}
+  .flow .fcard.size-tall{grid-column:span 2;background:#fbfbfb;padding:14px}
+  .flow .fcard.size-tall .head{font-size:24px;line-height:1.4;margin:4px 0 10px}
+  .flow .fcard.size-tall .stand{font-size:15px;line-height:1.85}
+  @media(max-width:699px){.flow .fcard.size-mid,.flow .fcard.size-small,.flow .fcard.size-tall{grid-column:1/-1}}
   .flow .fcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:12px}
   .flow .fcard.size-large img{aspect-ratio:16/10}
   .flow .fcard.size-small img{aspect-ratio:16/9}
@@ -2628,7 +2631,20 @@ function compactList(parent, ids){
    先頭は大、残りは place の size。同じ大きさが3つ続いたら次を一段ずらして雑多さを出す。 */
 function renderFlow(inner, parent, ids){
   var flow = h('div', 'flow');
-  var pattern = ['mid','mid','small','small','small','mid','small','mid','mid','small','small','mid','small'];
+  /* 雑多度（2026-12-17）：1=全部同じ、10=毎回形が変わる。タブごとに初期値、ぺん銀がオサレ度を見てその都度調整する */
+  var ZATTA = {
+    latest: 5, news: 4, culture: 3, lifestyle: 3, garden: 2,
+    onsha: 4, letters: 2, corrections: 2
+  };
+  var PATTERNS = {
+    1: ['mid','mid','mid','mid','mid','mid'],
+    2: ['mid','mid','small','small','small','small'],
+    3: ['mid','mid','tall','tall','tall','small','small','small','mid','mid','small','small','small'],
+    4: ['mid','tall','tall','small','small','mid','tall','small','small','small'],
+    5: ['tall','mid','small','tall','small','mid','small','tall','mid','small'],
+    7: ['tall','small','mid','small','tall','mid','small','tall','small','mid']
+  };
+  var pattern = PATTERNS[ZATTA[parent.id] || 3] || PATTERNS[3];
   ids.forEach(function(id, i){
     var a = artOf(id);
     var size = i === 0 ? 'large' : (placeOf(id).size || pattern[(i-1) % pattern.length]);
@@ -4006,7 +4022,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-2130';
+const BUILD = '2026-12-17-2148';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
