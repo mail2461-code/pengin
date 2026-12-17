@@ -2656,7 +2656,7 @@ function renderFlow(inner, parent, ids){
     if(!bandByDate[date]){ bandByDate[date] = []; bands.push(date); }
     bandByDate[date].push(id);
   });
-  var showBands = bands.length > 1;
+  var showBands = false; /* 帯は一旦外す（2026-12-17：読みやすいけど雑多度が急激に減った） */
   var firstOverall = true;
   bands.forEach(function(date){
     var wrap = inner;
@@ -4046,7 +4046,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-2152';
+const BUILD = '2026-12-17-2156';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
