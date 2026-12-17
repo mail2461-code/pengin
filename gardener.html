@@ -1956,8 +1956,8 @@ var STR = {
 
 /* ================= 状態と道具 ================= */
 var lang = 'ja';
-var activeParentId = 'news';
-var activeChildId = 'frontpage'; /* 開いたら新着の窓から */
+var activeParentId = 'latest';
+var activeChildId = null; /* 開いたら新着の窓から */
 var signedIn = false;
 var openSheetId = null;
 
@@ -2255,6 +2255,7 @@ function todayJa(){
   return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
 }
 function articlesInParent(parent){
+  if(parent.id === 'latest') return articlesInChild('frontpage');
   var childIndex = {};
   parent.children.forEach(function(c,i){ childIndex[c.id] = i; });
   var ids = Object.keys(ARTICLES).filter(function(id){ return childIndex[placeOf(id).tab] != null; });
@@ -3246,8 +3247,8 @@ document.getElementById('mastTitle').addEventListener('click', function(){
   closeLangList();
   closeMenu();
   closeArticle();
-  if(childById('frontpage')){
-    goChild('frontpage');
+  if(parentById('latest')){
+    goParent('latest');
   } else if(parentById('news')){
     goParent('news');
   } else if(PARENTS.length){
@@ -3925,7 +3926,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1819';
+const BUILD = '2026-12-17-1925';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
