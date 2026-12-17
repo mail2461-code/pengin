@@ -353,7 +353,7 @@
 
 
   /* ---- 大中小の流れ（2026-12-17 型をやめて大きさだけ） ---- */
-  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:0;grid-auto-flow:dense;align-items:stretch;border-top:2px solid var(--ink);margin-left:-1px}
+  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:0;grid-auto-flow:dense;align-items:stretch;border-top:2px solid var(--ink);margin-left:-19px;padding-left:18px}
   .flow .fcard{text-align:left;width:100%;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px;background:none;border-top:none;border-right:none;cursor:pointer;font:inherit;color:inherit}
   .flow .fcard.size-large{grid-column:1/-1}
   .flow .fcard.size-mid{grid-column:span 3}
@@ -4019,7 +4019,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-2306';
+const BUILD = '2026-12-17-2312';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
