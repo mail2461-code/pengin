@@ -352,14 +352,14 @@
   @media(max-width:599px){.strip-card.no-img{min-height:0}}
 
   /* ---- よく読まれている ---- */
-  .most{border-top:3px solid var(--ink);margin-top:36px;padding-top:16px;padding-bottom:34px}
-  .most h2{font-family:var(--serif);font-weight:800;font-size:29px;margin:2px 0 10px;line-height:1.2;transform:scaleY(1.08);transform-origin:left center}
+  .most{border-top:2px solid var(--ink);margin-top:22px;padding-top:10px;padding-bottom:20px}
+  .most h2{font-family:var(--serif);font-weight:800;font-size:22px;margin:2px 0 10px;line-height:1.2;transform:scaleY(1.08);transform-origin:left center}
   .most ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr}
   @media(min-width:700px){.most ol{grid-template-columns:1fr 1fr;column-gap:44px}}
   .most li{border-top:1px solid var(--line)}
-  .most button{display:flex;gap:16px;align-items:baseline;text-align:left;width:100%;padding:14px 0;min-height:44px}
-  .most .num{font-family:var(--latin);font-weight:900;font-size:34px;color:var(--red);line-height:1;flex:none;width:34px}
-  .most .t{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.45;display:block}
+  .most button{display:flex;gap:12px;align-items:baseline;text-align:left;width:100%;padding:9px 0;min-height:44px}
+  .most .num{font-family:var(--latin);font-weight:900;font-size:24px;color:var(--red);line-height:1;flex:none;width:34px}
+  .most .t{font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.45;display:block}
   .most button:hover .t{text-decoration:underline;text-underline-offset:4px}
   .most .s{display:block;color:var(--grey);font-size:13.5px;margin-top:3px}
 
@@ -725,7 +725,7 @@
 
   <div class="pad">
     <div class="most">
-      <h2 data-i18n="mostTitle">よく読まれている</h2>
+      <h2 data-i18n="mostTitle">🤍ランキング</h2>
       <ol id="mostList"></ol>
     </div>
   </div>
@@ -1826,7 +1826,7 @@ var STR = {
     motto:'さりげなく、たんたんと、ずっと',
     mainNavAria:'主なセクション（親タブ）', subNavAria:'子タブ',
     menuOpen:'メニューを開く', menuClose:'メニューを閉じる', noChild:'子タブはまだない',
-    mostTitle:'よく読まれている',
+    mostTitle:'🤍ランキング',
     forecastTitle:'今週の枯れ予報',
     forecastText:'日ごとの枯れ予定語数（13時39分時点の読み上げ）。触れば山は動く。16日の97語が最大の山。',
     forecastAria:'枯れ予報の棒グラフ。13日3語、14日8語、15日31語、16日97語、17日34語、18日89語',
@@ -1893,7 +1893,7 @@ var STR = {
     motto:'Casually, steadily, always',
     mainNavAria:'Main sections (parent tabs)', subNavAria:'Child tabs',
     menuOpen:'Open menu', menuClose:'Close menu', noChild:'No child tabs yet',
-    mostTitle:'Most viewed',
+    mostTitle:'🤍 Ranking',
     forecastTitle:'This week’s withering forecast',
     forecastText:'Words due to wither each day (reading taken at 1.39pm). Touch one and the mountain moves. The 97 words on the 16th are the biggest peak.',
     forecastAria:'Bar chart of the withering forecast: 3 words on the 13th, 8 on the 14th, 31 on the 15th, 97 on the 16th, 34 on the 17th, 89 on the 18th',
@@ -2364,25 +2364,45 @@ function renderChrome(){
     }
     strip.appendChild(b);
   });
+  renderHeartRanking();
+}
+
+/* 🤍ランキング: gardener_hearts の数順、上位5本。同数は日付の新しい順。 */
+var heartRows = null;
+function renderHeartRanking(){
   var most = document.getElementById('mostList');
+  if(!most) return;
+  if(!heartRows){
+    most.innerHTML = '';
+    var SBH='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_hearts';
+    var SBK2='sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
+    fetch(SBH+'?select=article_id,count&order=count.desc&limit=30',{headers:{apikey:SBK2,Authorization:'Bearer '+SBK2}})
+      .then(function(r){return r.json();})
+      .then(function(d){ heartRows = Array.isArray(d)?d:[]; renderHeartRanking(); })
+      .catch(function(){ heartRows = []; });
+    return;
+  }
   most.innerHTML = '';
-  var n = 0;
-  MOST.forEach(function(item){
-    if(!placeOf(item.id).tab || !ARTICLES[item.id]) return;
-    n++;
+  var rows = heartRows.filter(function(r){ return ARTICLES[r.article_id] && r.count > 0; });
+  rows.sort(function(a,b){
+    if(b.count !== a.count) return b.count - a.count;
+    var da = (ARTICLES[a.article_id].ago||{}).ja||'', db = (ARTICLES[b.article_id].ago||{}).ja||'';
+    return db.localeCompare(da, 'ja');
+  });
+  rows.slice(0,5).forEach(function(r, i){
+    var a = ARTICLES[r.article_id];
     var li = h('li');
     var b = h('button');
-    b.setAttribute('data-open', item.id);
-    b.appendChild(h('span', 'num', String(n)));
+    b.setAttribute('data-open', r.article_id);
+    b.appendChild(h('span', 'num', String(i+1)));
     var txt = h('span');
-    txt.appendChild(headlineEl('span', 't', item.t[lang]));
-    txt.appendChild(h('span', 's', item.s[lang]));
+    txt.appendChild(headlineEl('span', 't', (lang==='en' && a.titleEn) ? a.titleEn : a.title));
+    txt.appendChild(h('span', 's', '🤍 ' + r.count));
     b.appendChild(txt);
     li.appendChild(b);
     most.appendChild(li);
   });
 }
-
 document.getElementById('stripArrow').addEventListener('click', function(){
   var strip = document.getElementById('strip');
   var card = strip.querySelector('.strip-card');
@@ -3926,7 +3946,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-1925';
+const BUILD = '2026-12-17-1930';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
