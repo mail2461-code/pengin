@@ -354,7 +354,7 @@
 
   /* ---- 大中小の流れ（2026-12-17 型をやめて大きさだけ） ---- */
   .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:0;grid-auto-flow:dense;align-items:stretch;border-top:2px solid var(--ink)}
-  .flow .fcard{text-align:left;width:100%;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px;background:none;border-top:none;border-left:none;cursor:pointer;font:inherit;color:inherit}
+  .flow .fcard{text-align:left;width:100%;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px;background:none;border-top:none;border-right:none;cursor:pointer;font:inherit;color:inherit}
   .flow .fcard.size-large{grid-column:1/-1}
   .flow .fcard.size-mid{grid-column:span 3}
   .flow .fcard.size-small{grid-column:span 2}
@@ -2644,7 +2644,6 @@ function renderFlow(inner, parent, ids){
     card.appendChild(txt);
     flow.appendChild(card);
   });
-  inner.appendChild(flow);
   if(RELATED && ids[0] === RELATED.articleId && ARTICLES[RELATED.articleId]){
     var targetId = (RELATED.targetId && ARTICLES[RELATED.targetId]) ? RELATED.targetId : RELATED.articleId;
     var rel = cardBtn('related' + (RELATED.correction ? ' correction' : ''), targetId);
@@ -2656,6 +2655,8 @@ function renderFlow(inner, parent, ids){
       rel.appendChild(h('span', 'go', lang === 'en' ? 'Read the correction ›' : '訂正記事を読む ›'));
     inner.appendChild(rel);
   }
+
+  inner.appendChild(flow);
 }
 function compactList(parent, ids){
   var wrap = h('div', 'compact-list');
@@ -4018,7 +4019,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-17-2252';
+const BUILD = '2026-12-17-2300';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
