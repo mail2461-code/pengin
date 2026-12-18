@@ -40,7 +40,7 @@
   </div>
   <p id="caption">🐧はじゆうに散歩してるよ。地面や建物をタップすると、そこへ走って行く。
   独楽アスレチックに乗ると、ペキが家からダーっと走ってきて、向かい側に乗って一緒にクルクル回る。
-  公園の芝生では小さい独楽も回ってる。</p>
+</p>
 </main>
 <script>
 "use strict";
@@ -514,13 +514,12 @@ var ISO_PENGUIN_SPRITES = {
    🍆部屋の屋外アイソメ描画の切り出し（単体試作）
    元: eggplant-bu-wu-tukurizhi-sishi-zuo/client/src/iso/engine.ts
        ＋ iso/charSprites.ts（ペキ／ぺん銀のドット絵）
-   屋外シーンの描画・歩行・独楽アスレチック・回る独楽・ペキの
+   屋外シーンの描画・歩行・独楽アスレチック・ペキの
    ダッシュは元のコードのまま。屋内（部屋・洗面所・裏庭バルコニー）
    の描画と、記録・ポップアップ等の仕組みは含めていない。
-   切り出し時の調整は3つだけ:
+   切り出し時の調整は2つだけ:
    - シーンは屋外固定。🐧は自動で散歩し、ときどき独楽アスレチックに
      乗る（乗るとペキが家からダッシュしてきて向かい側に乗る）
-   - 屋内ラグの上で回っていた小さい独楽を公園の芝生に置いた
    - 独楽の立ち位置では長めに止まって遊ぶ
    ============================================================ */
 function createOutdoorEngine(canvas, opts) {
@@ -1376,7 +1375,6 @@ function createOutdoorEngine(canvas, opts) {
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, OW, OH);
       /* 独楽アスレチックの回転（台と看板は静止画側） */
-      drawKoma(ctx, now); /* 小さい独楽も一緒に（公園の芝生） */
       updatePekiOut(now);
       drawKomaAthletic(now);
       /* 外を走るペキは、🐧との前後関係（gy の大小）で描く順を変える */
@@ -2041,43 +2039,7 @@ function createOutdoorEngine(canvas, opts) {
       ctx.restore();
     }
 
-    /* ---------- 独楽・グロー・ハイライト ---------- */
-    var komaAngle = 0, komaLast = 0;
-    var komaSpeed = (opts && typeof opts.komaSpeed === 'number') ? opts.komaSpeed : 2;
-    function drawKoma(c, now) {
-      if (komaLast) {
-        var kdt = Math.min(80, now - komaLast);
-        if (!reducedMotion) komaAngle += kdt / 1000 * komaSpeed * Math.PI * 2;
-      }
-      komaLast = now;
-      var p = oiso(8.2, 11.8); /* 公園の芝生の上（屋内ではラグの上だった） */
-      var x = p[0], y = p[1];
-      ellipse(c, x, y + 3, 13, 4.2, 'rgba(20,8,2,0.25)');
-      /* 本体：幅広の胴から下の尖りへ */
-      c.save();
-      c.beginPath();
-      c.moveTo(x - 12, y - 11);
-      c.quadraticCurveTo(x - 11, y - 2, x, y + 4);
-      c.quadraticCurveTo(x + 11, y - 2, x + 12, y - 11);
-      c.closePath();
-      c.fillStyle = '#8a5a30';
-      c.fill();
-      c.clip();
-      /* 回転で流れる帯 */
-      var bandCols = ['#c0392b', '#f4eedd', '#33526b'];
-      var phase = (komaAngle / (Math.PI * 2)) % 1;
-      for (var bk = -1; bk < 3; bk++) {
-        var bx = x - 14 + ((phase + bk / 3 + 1) % 1) * 28;
-        c.fillStyle = bandCols[((bk % 3) + 3) % 3];
-        c.fillRect(bx, y - 13, 5, 19);
-      }
-      c.restore();
-      /* 上の縁と軸 */
-      ellipse(c, x, y - 11, 12, 4, '#a06a38');
-      ellipse(c, x, y - 11.5, 8, 2.6, '#bd8a4e');
-      rect(c, x - 1.4, y - 18, 2.8, 7, '#5d3a1c');
-      ellipse(c, x, y - 18.5, 3.2, 2.2, '#c0392b');
-    }
+    /* ---------- グロー・ハイライト ---------- */
     function glow(c, x, y, r, alpha) {
       if (alpha <= 0.004) return;
       var g = c.createRadialGradient(x, y, 2, x, y, r);
@@ -2170,7 +2132,6 @@ function createOutdoorEngine(canvas, opts) {
       setMode: function (m) { mode = m; P = PALETTES[mode]; renderOutStatic(); },
       getMode: function () { return mode; },
       setKomaAthSpeed: function (v) { komaAthSpeed = Math.max(0, Math.min(6, v)); },
-      setKomaSpeed: function (v) { komaSpeed = Math.max(0, Math.min(6, v)); },
       getKomaAthRotations: function () { return komaAth.angle / (Math.PI * 2); },
       getWalker: function () {
         return { gx: walker.gx, gy: walker.gy, dir: walker.dir,
