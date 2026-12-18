@@ -354,7 +354,7 @@
 
   /* ---- 大中小の流れ（2026-12-17 型をやめて大きさだけ） ---- */
   .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:0 24px;grid-auto-flow:dense;align-items:stretch}
-  .flow .fcard{text-align:left;width:100%;padding:18px 0 22px;background:none;border:none;cursor:pointer;font:inherit;color:inherit;position:relative;vertical-align:top}
+  .flow .fcard{text-align:left;width:100%;padding:18px 0 22px;background:none;border:none;cursor:pointer;font:inherit;color:inherit;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
   /* 罫線（2026-12-18）：横線はカードの上、縦線は間の真ん中。左右の端には線が来ない */
   .flow .fcard::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--line)}
   .flow .fcard.vline::after{content:"";position:absolute;top:18px;bottom:22px;left:-12px;width:1px;background:var(--line)}
@@ -4031,7 +4031,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-18-1835';
+const BUILD = '2026-12-18-1840';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
