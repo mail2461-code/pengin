@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
+<!-- アイソメマップの看板文字（書庫・独楽など）用。🍆部屋と同じ書体 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <title>The Gardener🪴 裏庭（試作）</title>
 <style>
   :root{
@@ -34,45 +38,22 @@
   .masthead .ura{color:var(--garden)}
   .proto-note{font-size:12px;color:var(--grey);text-align:right;margin-top:2px}
 
-  /* ---- 裏庭の情景 ---- */
-  .scene{margin-top:18px;border:1px solid var(--line)}
-  .scene svg{display:block;width:100%;height:auto}
+  /* ---- 裏庭の情景（🍆部屋の屋外アイソメ） ---- */
+  .scene{margin-top:18px;background:linear-gradient(160deg,#4a3016,#33200e 55%,#422a12);
+    padding:10px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .scene canvas{display:block;width:100%;height:auto;background:#0a0806;
+    image-rendering:pixelated;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  .scene-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .scene-btn{font-size:14px;font-weight:700;color:#2b2118;background:#f2ecd9;
+    border-radius:999px;padding:9px 16px;min-height:40px}
+  .scene-btn:active{transform:translateY(1px)}
   .scene-hint{display:flex;align-items:center;justify-content:space-between;gap:14px;
     padding-top:12px;padding-bottom:4px;flex-wrap:wrap}
   .scene-hint p{margin:0;font-size:14.5px;color:#444;line-height:1.7}
   .open-btn{background:var(--navy);color:#fff;font-weight:700;font-size:15px;
     border-radius:999px;padding:10px 22px;min-height:44px;flex:none}
   .open-btn:hover{background:var(--navy-deep)}
-
-  /* 情景アニメーション（仕事してない感じ） */
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  @keyframes hop{0%,55%,100%{transform:translateY(0)}65%{transform:translateY(-22px)}
-    75%{transform:translateY(0)}82%{transform:translateY(-9px)}90%{transform:translateY(0)}}
-  @keyframes sway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
-  @keyframes drift{0%{transform:translateX(0)}100%{transform:translateX(46px)}}
-  @keyframes ballroll{0%,100%{transform:translateX(0) rotate(0deg)}
-    50%{transform:translateX(72px) rotate(300deg)}}
-  @keyframes bubbleIn{from{opacity:0}to{opacity:1}}
-  .penguin{animation:hop 3.4s ease-in-out infinite}
-  .peki{animation:hop 3.4s ease-in-out 1.15s infinite}
-  .peki-body{animation:bob 2.2s ease-in-out infinite}
-  .tree-top{transform-origin:536px 151px;animation:sway 7s ease-in-out infinite}
-  .cloud-a{animation:drift 26s ease-in-out infinite alternate}
-  .cloud-b{animation:drift 34s ease-in-out infinite alternate-reverse}
-  .ball{transform-origin:398px 394px;animation:ballroll 3.4s ease-in-out infinite}
-  .bubble{opacity:0;transition:opacity .45s ease}
-  .bubble.on{opacity:1}
-  .bubble text{font-family:var(--sans);font-size:16.5px;font-weight:700;fill:var(--navy-deep)}
-  #shed{cursor:pointer}
-  #shed:hover .shed-sign{fill:var(--yellow)}
-  #shed:focus{outline:none}
-  #shed:focus .shed-sign{fill:var(--yellow)}
-  #secret-door{cursor:pointer}
-  #secret-door:hover .secret-door-leaf,#secret-door:focus .secret-door-leaf{fill:#8a6a4a}
-  #secret-door:focus{outline:none}
-  @media (prefers-reduced-motion:reduce){
-    .penguin,.peki,.peki-body,.tree-top,.cloud-a,.cloud-b,.ball{animation:none}
-  }
 
   /* ---- 書庫パネル ---- */
   .library{display:none;margin-top:22px;border-top:3px solid var(--navy);padding-top:18px;padding-bottom:34px}
@@ -164,104 +145,14 @@
   </header>
 
   <div class="pad">
-    <div class="scene" aria-label="裏庭で🐧とペキが遊んでいる情景">
-      <svg viewBox="0 0 960 600" role="img" aria-label="裏庭の絵。菱形の芝生の島に小さい書庫があり、ペンギンとペキが遊んでいる">
-<rect x="0" y="0" width="960" height="600" fill="#edf3ee"/>
-<circle cx="862" cy="62" r="34" fill="#ffeeb0"/>
-<g class="cloud-a" fill="#ffffff" opacity="0.9"><ellipse cx="210" cy="66" rx="58" ry="19"/><ellipse cx="248" cy="54" rx="40" ry="17"/></g>
-<g class="cloud-b" fill="#ffffff" opacity="0.75"><ellipse cx="560" cy="46" rx="46" ry="15"/><ellipse cx="592" cy="36" rx="30" ry="13"/></g>
-<polygon points="80,350 480,550 480,580 80,380" fill="#b08a5e" />
-<polygon points="480,550 880,350 880,380 480,580" fill="#96754e" />
-<polygon points="480,150 880,350 480,550 80,350" fill="#d8e8c9" />
-<polygon points="480,150 530,175 480,200 430,175" fill="#cfe3bc" />
-<polygon points="380,200 430,225 380,250 330,225" fill="#cfe3bc" />
-<polygon points="280,250 330,275 280,300 230,275" fill="#cfe3bc" />
-<polygon points="180,300 230,325 180,350 130,325" fill="#cfe3bc" />
-<polygon points="480,200 530,225 480,250 430,225" fill="#cfe3bc" />
-<polygon points="380,250 430,275 380,300 330,275" fill="#cfe3bc" />
-<polygon points="280,300 330,325 280,350 230,325" fill="#cfe3bc" />
-<polygon points="180,350 230,375 180,400 130,375" fill="#cfe3bc" />
-<polygon points="580,200 630,225 580,250 530,225" fill="#cfe3bc" />
-<polygon points="480,250 530,275 480,300 430,275" fill="#cfe3bc" />
-<polygon points="380,300 430,325 380,350 330,325" fill="#cfe3bc" />
-<polygon points="280,350 330,375 280,400 230,375" fill="#cfe3bc" />
-<polygon points="580,250 630,275 580,300 530,275" fill="#cfe3bc" />
-<polygon points="480,300 530,325 480,350 430,325" fill="#cfe3bc" />
-<polygon points="380,350 430,375 380,400 330,375" fill="#cfe3bc" />
-<polygon points="280,400 330,425 280,450 230,425" fill="#cfe3bc" />
-<polygon points="680,250 730,275 680,300 630,275" fill="#cfe3bc" />
-<polygon points="580,300 630,325 580,350 530,325" fill="#cfe3bc" />
-<polygon points="480,350 530,375 480,400 430,375" fill="#cfe3bc" />
-<polygon points="380,400 430,425 380,450 330,425" fill="#cfe3bc" />
-<polygon points="680,300 730,325 680,350 630,325" fill="#cfe3bc" />
-<polygon points="580,350 630,375 580,400 530,375" fill="#cfe3bc" />
-<polygon points="480,400 530,425 480,450 430,425" fill="#cfe3bc" />
-<polygon points="380,450 430,475 380,500 330,475" fill="#cfe3bc" />
-<polygon points="780,300 830,325 780,350 730,325" fill="#cfe3bc" />
-<polygon points="680,350 730,375 680,400 630,375" fill="#cfe3bc" />
-<polygon points="580,400 630,425 580,450 530,425" fill="#cfe3bc" />
-<polygon points="480,450 530,475 480,500 430,475" fill="#cfe3bc" />
-<polygon points="780,350 830,375 780,400 730,375" fill="#cfe3bc" />
-<polygon points="680,400 730,425 680,450 630,425" fill="#cfe3bc" />
-<polygon points="580,450 630,475 580,500 530,475" fill="#cfe3bc" />
-<polygon points="480,500 530,525 480,550 430,525" fill="#cfe3bc" />
-<polygon points="344,408 380,426 344,444 308,426" fill="#e6e0d0" stroke="#d5cdb6" stroke-width="2"/>
-<polygon points="408,392 444,410 408,428 372,410" fill="#e6e0d0" stroke="#d5cdb6" stroke-width="2"/>
-<polygon points="472,376 508,394 472,412 436,394" fill="#e6e0d0" stroke="#d5cdb6" stroke-width="2"/>
-<polygon points="532,358 568,376 532,394 496,376" fill="#e6e0d0" stroke="#d5cdb6" stroke-width="2"/>
-<polygon points="584,344 620,362 584,380 548,362" fill="#e6e0d0" stroke="#d5cdb6" stroke-width="2"/>
-<polygon points="398,159 426,173 426,207 398,193" fill="#8fbc80" /><polygon points="470,151 426,173 426,207 470,185" fill="#7fae72" /><polygon points="442,137 470,151 426,173 398,159" fill="#a9c79c" />
-<polygon points="356,180 384,194 384,228 356,214" fill="#8fbc80" /><polygon points="428,172 384,194 384,228 428,206" fill="#7fae72" /><polygon points="400,158 428,172 384,194 356,180" fill="#a9c79c" />
-<polygon points="314,201 342,215 342,249 314,235" fill="#8fbc80" /><polygon points="386,193 342,215 342,249 386,227" fill="#7fae72" /><polygon points="358,179 386,193 342,215 314,201" fill="#a9c79c" />
-<polygon points="272,222 300,236 300,270 272,256" fill="#8fbc80" /><polygon points="344,214 300,236 300,270 344,248" fill="#7fae72" /><polygon points="316,200 344,214 300,236 272,222" fill="#a9c79c" />
-<polygon points="230,243 258,257 258,291 230,277" fill="#8fbc80" /><polygon points="302,235 258,257 258,291 302,269" fill="#7fae72" /><polygon points="274,221 302,235 258,257 230,243" fill="#a9c79c" />
-<polygon points="188,264 216,278 216,312 188,298" fill="#8fbc80" /><polygon points="260,256 216,278 216,312 260,290" fill="#7fae72" /><polygon points="232,242 260,256 216,278 188,264" fill="#a9c79c" />
-<polygon points="146,285 174,299 174,333 146,319" fill="#8fbc80" /><polygon points="218,277 174,299 174,333 218,311" fill="#7fae72" /><polygon points="190,263 218,277 174,299 146,285" fill="#a9c79c" />
-<circle cx="448" cy="146" r="24" fill="#9dc48e"/>
-<circle cx="410" cy="165" r="24" fill="#9dc48e"/>
-<circle cx="372" cy="184" r="24" fill="#9dc48e"/>
-<circle cx="334" cy="203" r="24" fill="#9dc48e"/>
-<circle cx="296" cy="222" r="24" fill="#9dc48e"/>
-<circle cx="258" cy="241" r="24" fill="#9dc48e"/>
-<circle cx="220" cy="260" r="24" fill="#9dc48e"/>
-<circle cx="182" cy="279" r="24" fill="#9dc48e"/>
-<a id="secret-door" href="https://mail2461-code.github.io/pengin/keifuzu.html" aria-label="秘密の入り口">
-<rect x="287" y="170" width="104" height="104" fill="transparent"/>
-<path class="secret-door-leaf" d="M349 247 L349 189 Q327 184 305 211 L305 269 Z" fill="#7d5f40" stroke="#5f4630" stroke-width="2.5"/>
-<line x1="335" y1="254" x2="335" y2="188" stroke="#5f4630" stroke-width="2"/><line x1="320" y1="261" x2="320" y2="195" stroke="#5f4630" stroke-width="2"/>
-<circle cx="312" cy="239" r="3" fill="#d8b25c"/>
-<circle cx="349" cy="189" r="15" fill="#9dc48e"/>
-<circle cx="305" cy="213" r="14" fill="#9dc48e"/>
-<circle cx="327" cy="186" r="13" fill="#a9c79c"/>
-<ellipse cx="347" cy="268" rx="22" ry="11" fill="#e6e0d0"/>
-</a>
-<ellipse cx="536" cy="226" rx="43" ry="21" fill="#b9d2ae"/><path d="M529 226 L533 151 L539 151 L543 226 Z" fill="#8a6a4a"/><path d="M536 169 Q508 151 497 129" stroke="#8a6a4a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M536 164 Q564 147 574 124" stroke="#8a6a4a" stroke-width="7" fill="none" stroke-linecap="round"/><g class="tree-top"><circle cx="536" cy="103" r="48" fill="#7fae72"/><circle cx="498" cy="126" r="33" fill="#8fbc80"/><circle cx="575" cy="128" r="34" fill="#749f66"/><circle cx="536" cy="73" r="31" fill="#93c184"/><circle cx="516" cy="111" r="5" fill="#c70000"/><circle cx="559" cy="93" r="5" fill="#c70000"/><circle cx="543" cy="134" r="5" fill="#e05e00"/></g>
-<g id="shed" role="button" tabindex="0" aria-label="書庫をひらく"><ellipse cx="692" cy="352" rx="150" ry="52" fill="#b9d2ae"/><polygon points="576,224 696,284 696,402 576,342" fill="#f7f1e0" stroke="#d8c9a6" stroke-width="3"/><polygon points="816,224 696,284 696,402 816,342" fill="#efe3c8" stroke="#d8c9a6" stroke-width="3"/><polygon points="612,268 662,293 662,385 612,360" fill="#3c3428" /><polygon points="617,285 622,287 622,316 617,313" fill="#c70000" /><polygon points="617,322 622,325 622,351 617,348" fill="#2e7d4f" /><polygon points="624,288 629,291 629,319 624,316" fill="#052962" /><polygon points="624,326 629,328 629,354 624,352" fill="#866d4b" /><polygon points="631,291 636,294 636,322 631,320" fill="#e05e00" /><polygon points="631,329 636,332 636,358 631,355" fill="#bb3b80" /><polygon points="638,295 643,298 643,326 638,323" fill="#2e7d4f" /><polygon points="638,333 643,335 643,361 638,359" fill="#c70000" /><polygon points="645,298 650,301 650,329 645,327" fill="#866d4b" /><polygon points="645,336 650,339 650,365 645,362" fill="#052962" /><polygon points="652,302 657,305 657,333 652,330" fill="#bb3b80" /><polygon points="652,340 657,342 657,368 652,366" fill="#e05e00" /><polygon points="614,312 660,334 660,339 614,316" fill="#8a6a4a" /><polygon points="614,347 660,370 660,375 614,352" fill="#8a6a4a" /><polygon points="612,268 568,284 568,376 612,360" fill="#a97e52" stroke="#8a6a4a" stroke-width="2"/><circle cx="598" cy="322" r="4.5" fill="#052962"/><polygon points="790,266 722,299 722,356 790,322" fill="#3c3428" stroke="#8a6a4a" stroke-width="4"/><polygon points="784,283 776,286 776,324 784,320" fill="#c70000" /><polygon points="774,287 767,291 767,329 774,325" fill="#052962" /><polygon points="765,292 758,296 758,333 765,330" fill="#e05e00" /><polygon points="756,297 748,300 748,338 756,334" fill="#2e7d4f" /><polygon points="746,301 739,305 739,343 746,339" fill="#866d4b" /><polygon points="737,306 730,310 730,347 737,344" fill="#bb3b80" /><polygon points="787,319 725,350 725,355 787,323" fill="#8a6a4a" /><polygon points="696,152 840,224 768,202 624,130" fill="#0a3a7d" /><polygon points="624,130 768,202 696,296 552,224" fill="#052962" /><polygon points="768,202 696,296 840,224" fill="#f7f1e0" stroke="#d8c9a6" stroke-width="2"/><rect x="749" y="142" width="22" height="36" fill="#8a6a4a"/><polygon points="747,142 773,142 779,134 753,134" fill="#a97e52" /><g transform="translate(660 213) skewY(14)"><rect class="shed-sign" x="-42" y="-16" width="84" height="32" rx="6" fill="#fff6cf" stroke="#8a6a4a" stroke-width="2.5"/><text x="0" y="7" text-anchor="middle" font-size="20" font-weight="800" fill="#041f4a" font-family="'Hiragino Mincho ProN','Yu Mincho',serif">書庫</text></g></g>
-<ellipse cx="584" cy="450" rx="34" ry="17" fill="#b9d2ae"/><path d="M578 450 L581 390 L587 390 L590 450 Z" fill="#8a6a4a"/><path d="M584 404 Q562 390 553 373" stroke="#8a6a4a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M584 401 Q606 388 614 369" stroke="#8a6a4a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="584" cy="352" r="38" fill="#7fae72"/><circle cx="554" cy="371" r="26" fill="#8fbc80"/><circle cx="615" cy="372" r="27" fill="#749f66"/><circle cx="584" cy="329" r="25" fill="#93c184"/><circle cx="568" cy="359" r="4" fill="#c70000"/><circle cx="602" cy="345" r="4" fill="#c70000"/><circle cx="589" cy="377" r="4" fill="#e05e00"/>
-<ellipse cx="216" cy="346" rx="44" ry="20" fill="#b9d2ae"/><circle cx="216" cy="324" r="30" fill="#8fbc80"/><circle cx="188" cy="336" r="20" fill="#7fae72"/><circle cx="244" cy="336" r="20" fill="#9dc48e"/>
-<ellipse cx="368" cy="346" rx="46" ry="16" fill="#b9d2ae"/>
-<ellipse cx="488" cy="438" rx="52" ry="18" fill="#b9d2ae"/>
-<g class="ball"><circle cx="398" cy="394" r="15" fill="#c70000"/><path d="M386 384 Q398 394 410 384" stroke="#ffffff" stroke-width="3.5" fill="none"/></g>
-<g transform="translate(368 342)"><g class="penguin"><ellipse cx="-15" cy="0" rx="17" ry="6" fill="#e08a00"/><ellipse cx="15" cy="0" rx="17" ry="6" fill="#e08a00"/>
-<ellipse cx="0" cy="-54" rx="42" ry="56" fill="#22303e"/><ellipse cx="0" cy="-40" rx="28" ry="42" fill="#ffffff"/>
-<path d="M-39 -70 Q-65 -48 -55 -20 Q-37 -32 -33 -54 Z" fill="#22303e"/>
-<path d="M39 -70 Q65 -48 55 -20 Q37 -32 33 -54 Z" fill="#22303e"/>
-<circle cx="-14" cy="-86" r="5" fill="#121212"/><circle cx="14" cy="-86" r="5" fill="#121212"/>
-<path d="M-9 -74 L9 -74 L0 -62 Z" fill="#e08a00"/>
-<circle cx="-27" cy="-72" r="6" fill="#f4b8c1" opacity="0.8"/><circle cx="27" cy="-72" r="6" fill="#f4b8c1" opacity="0.8"/></g></g>
-<g transform="translate(488 434)"><g class="peki"><g class="peki-body"><ellipse cx="-15" cy="2" rx="15" ry="6" fill="#e3d3ae"/><ellipse cx="15" cy="2" rx="15" ry="6" fill="#e3d3ae"/>
-<g fill="#f6ecd4"><circle cx="0" cy="-56" r="50"/><circle cx="-41" cy="-80" r="24"/><circle cx="41" cy="-80" r="24"/>
-<circle cx="-45" cy="-42" r="24"/><circle cx="45" cy="-42" r="24"/><circle cx="-25" cy="-100" r="24"/>
-<circle cx="25" cy="-100" r="24"/><circle cx="0" cy="-106" r="26"/></g>
-<circle cx="-18" cy="-70" r="5" fill="#121212"/><circle cx="18" cy="-70" r="5" fill="#121212"/>
-<path d="M-7 -56 Q0 -50 7 -56" stroke="#121212" stroke-width="3" fill="none" stroke-linecap="round"/>
-<circle cx="-33" cy="-56" r="7" fill="#f4b8c1" opacity="0.85"/><circle cx="33" cy="-56" r="7" fill="#f4b8c1" opacity="0.85"/>
-<circle cx="0" cy="-26" r="17" fill="#052962"/>
-<path d="M0 -37 L10 -20 L-10 -20 Z" fill="none" stroke="#f6ecd4" stroke-width="2.4"/>
-<path d="M0 -15 L-8 -29 L8 -29 Z" fill="#e8a05c" opacity="0.9"/></g></g></g>
-<g class="bubble" id="bubblePenguin"><rect x="233" y="150" width="198" height="44" rx="16" fill="#ffffff" stroke="#d8c9a6" stroke-width="2"/><path d="M317 194 L329 216 L339 194 Z" fill="#ffffff" stroke="#d8c9a6" stroke-width="2"/><text id="bubblePenguinText" x="332" y="179" text-anchor="middle"></text></g>
-<g class="bubble" id="bubblePeki"><rect x="355" y="228" width="198" height="44" rx="16" fill="#ffffff" stroke="#d8c9a6" stroke-width="2"/><path d="M439 272 L451 294 L461 272 Z" fill="#ffffff" stroke="#d8c9a6" stroke-width="2"/><text id="bubblePekiText" x="454" y="257" text-anchor="middle"></text></g>
-</svg>
+    <div class="scene">
+      <canvas id="cv" width="940" height="600"
+        aria-label="裏庭のアイソメトリックな屋外。🐧とペキが散歩していて、書庫の小屋と独楽アスレチック、丘の上に謎の扉がある。地面をタップするとペンギンがそこまで走る"></canvas>
+    </div>
+    <div class="scene-bar">
+      <button class="scene-btn" id="jumpBtn" type="button">🐧 ジャンプ</button>
+      <button class="scene-btn" id="komaBtn" type="button">独楽アスレチックへ</button>
+      <button class="scene-btn" id="lightBtn" type="button">☀️ 昼にする</button>
     </div>
 
     <div class="scene-hint">
@@ -299,6 +190,2194 @@
 </div>
 
 <script>
+"use strict";
+// アイソメ側の採用キャラ絵（2026-12-03 本人決定、微調整その1の4番）。
+// ペキ＝試作 slug「pekishi-zuo-aisome-xie-zhen-kara」（アバター写真から
+// 起こした32×32ドット：クリーム色のもふもふ、薄桃色の顔、黒い丸目と
+// 小さな笑口、ピンクのほっぺ、お腹中央に紺色の丸いGY▽XAバッジ）。
+// ぺん銀＝試作 slug「pekishi-zuo-aisome」（16×16ドット：青灰色の丸い体、
+// 白いお腹、橙のくちばしと足、胸に紺バッジ、頭の片側に斜めの金の王冠）。
+// グリッドとパレットは各試作ページの SPRITES / PAL をそのまま写した。
+// 方向は se（南東・顔が見える）と ne（北東・後ろ姿）の2つで、
+// sw / nw はエンジン側で左右反転して使う。
+
+var ISO_PEKI_PALETTE = {
+  o: "#6b543c",
+  C: "#f6ead2",
+  c: "#ecd9b4",
+  s: "#dbc093",
+  F: "#fde7d7",
+  f: "#f7d2b2",
+  E: "#2b2320",
+  H: "#ffffff",
+  P: "#f6a79c",
+  M: "#96604a",
+  N: "#263a63",
+  n: "#182a4a",
+  G: "#ecb84f",
+};
+
+var PEKI_SE_IDLE = [
+  "................................",
+  ".............oCCo...............",
+  "..........oCCCCCCCCCCo..........",
+  "........oCCCCCCCCCCCCCCo........",
+  ".......oCCCCCCCCCCCCCCCCo.......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCFFFFFFFFFFFFCCCCo.....",
+  ".....oCCCFFFFFFFFFFFFFFCCCo.....",
+  ".....oCCCFFFHEFFFFFHEFFCCCo.....",
+  ".....oCCCFFFEEFFFFFEEFFCCCo.....",
+  ".....oCCCFFFFFFFFFFFFFFCCCo.....",
+  ".....oCCCFPPPFFFFFFFPPPCCCo.....",
+  ".....oCCCFPPPFFMFMFFPPPCCCo.....",
+  ".....oCCCCFFFFFFMFFFFFCCCCo.....",
+  ".....oCCCCCffffffffffCCCCCo.....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  "..oCCCCCCCCCCCCCCCCCCCCCCCCCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCNNNNNCCCCCCCsCCo..",
+  "..oCCsCCCCCCCnNNNNNnCCCCCCsCCo..",
+  "..oCCsCCCCCCnNNNNNNNnCCCCCsCCo..",
+  "..oCCsCCCCCCnNNGGGNNnCCCCCsCCo..",
+  "....oCCCCCCCnNNGNGNNnCCCCCCo....",
+  "....oCCCCCCCnNNNGNNNnCCCCCCo....",
+  "....oCCCCCCCCnNNNNNnCCCCCCCo....",
+  "....oCCCCCCCCCNNNNNCCCCCCCCo....",
+  ".....oCCCCssssssssssssCCCCo.....",
+  ".........oCCCCo..oCCCCo.........",
+  "..........osso...osso...........",
+  "................................",
+];
+var PEKI_SE_WALK1 = [
+  "................................",
+  ".............oCCo...............",
+  "..........oCCCCCCCCCCo..........",
+  "........oCCCCCCCCCCCCCCo........",
+  ".......oCCCCCCCCCCCCCCCCo.......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCFFFFFFFFFFFFCCCCo.....",
+  ".....oCCCFFFFFFFFFFFFFFCCCo.....",
+  ".....oCCCFFFHEFFFFFHEFFCCCo.....",
+  ".....oCCCFFFEEFFFFFEEFFCCCo.....",
+  ".....oCCCFFFFFFFFFFFFFFCCCo.....",
+  ".....oCCCFPPPFFFFFFFPPPCCCo.....",
+  ".....oCCCFPPPFFMFMFFPPPCCCo.....",
+  ".....oCCCCFFFFFFMFFFFFCCCCo.....",
+  ".....oCCCCCffffffffffCCCCCo.....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  "..oCCCCCCCCCCCCCCCCCCCCCCCCCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCNNNNNCCCCCCCsCCo..",
+  "..oCCsCCCCCCCnNNNNNnCCCCCCsCCo..",
+  "..oCCsCCCCCCnNNNNNNNnCCCCCsCCo..",
+  "..oCCsCCCCCCnNNGGGNNnCCCCCsCCo..",
+  "....oCCCCCCCnNNGNGNNnCCCCCCo....",
+  "....oCCCCCCCnNNNGNNNnCCCCCCo....",
+  "....oCCCCCCCCnNNNNNnCCCCCCCo....",
+  "....oCCCCCCCCCNNNNNCCCCCCCCo....",
+  ".....oCCCCssssssssssssCCCCo.....",
+  ".......oCCCCo......oCCCCo.......",
+  "........osso....................",
+  "................................",
+];
+var PEKI_SE_WALK2 = [
+  "................................",
+  "................................",
+  ".............oCCo...............",
+  "..........oCCCCCCCCCCo..........",
+  "........oCCCCCCCCCCCCCCo........",
+  ".......oCCCCCCCCCCCCCCCCo.......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCFFFFFFFFFFFFCCCCo.....",
+  ".....oCCCFFFFFFFFFFFFFFCCCo.....",
+  ".....oCCCFFFHEFFFFFHEFFCCCo.....",
+  ".....oCCCFFFEEFFFFFEEFFCCCo.....",
+  ".....oCCCFFFFFFFFFFFFFFCCCo.....",
+  ".....oCCCFPPPFFFFFFFPPPCCCo.....",
+  ".....oCCCFPPPFFMFMFFPPPCCCo.....",
+  ".....oCCCCFFFFFFMFFFFFCCCCo.....",
+  ".....oCCCCCffffffffffCCCCCo.....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  "..oCCCCCCCCCCCCCCCCCCCCCCCCCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCNNNNNCCCCCCCsCCo..",
+  "..oCCsCCCCCCCnNNNNNnCCCCCCsCCo..",
+  "..oCCsCCCCCCnNNNNNNNnCCCCCsCCo..",
+  "..oCCsCCCCCCnNNGGGNNnCCCCCsCCo..",
+  "....oCCCCCCCnNNGNGNNnCCCCCCo....",
+  "....oCCCCCCCnNNNGNNNnCCCCCCo....",
+  "....oCCCCCCCCnNNNNNnCCCCCCCo....",
+  "....oCCCCCCCCCNNNNNCCCCCCCCo....",
+  ".....oCCCCssssssssssssCCCCo.....",
+  "..........oCCCCo.oCCCCo.........",
+  "...........osso...osso..........",
+];
+var PEKI_SE_SIT = [
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  ".............oCCo...............",
+  "..........oCCCCCCCCCCo..........",
+  "........oCCCCCCCCCCCCCCo........",
+  ".......oCCCCCCCCCCCCCCCCo.......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCFFFFFFFFFFFFCCCCo.....",
+  ".....oCCCFFFFFFFFFFFFFFCCCo.....",
+  ".....oCCCFFFHEFFFFFHEFFCCCo.....",
+  ".....oCCCFFFEEFFFFFEEFFCCCo.....",
+  ".....oCCCFFFFFFFFFFFFFFCCCo.....",
+  ".....oCCCFPPPFFFFFFFPPPCCCo.....",
+  ".....oCCCFPPPFFMFMFFPPPCCCo.....",
+  ".....oCCCCFFFFFFMFFFFFCCCCo.....",
+  ".....oCCCCCffffffffffCCCCCo.....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  "..oCCCCCCCCCCCNNNNNCCCCCCCCCCo..",
+  "..oCCsCCCCCCCnNNNNNnCCCCCCsCCo..",
+  "..oCCsCCCCCCnNNGGGNNnCCCCCsCCo..",
+  "..oCCsCCCCCCnNNNGNNNnCCCCCsCCo..",
+  "....oCCCCCCCCnNNNNNnCCCCCCCo....",
+  "....oCCCCCCCCCNNNNNCCCCCCCCo....",
+  "...oCCCCCCCCCCCCCCCCCCCCCCCCo...",
+  "...oCCCssssssssssssssssssCCCo...",
+  ".....oCCCCCo........oCCCCCo.....",
+  "......ossso..........ossso......",
+  "................................",
+  "................................",
+];
+var PEKI_NE_IDLE = [
+  "................................",
+  ".............oCCo...............",
+  "..........oCCCCCCCCCCo..........",
+  "........oCCCCCCCCCCCCCCo........",
+  ".......oCCCCCCCCCCCCCCCCo.......",
+  "......oCCCCCCCCccCCCCCCCCo......",
+  "......oCCCCCCCcCCcCCCCCCCo......",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  "..oCCCCCCCCCCCCCCCCCCCCCCCCCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCccccccccccccccCCCCo....",
+  ".....oCCCCssssssssssssCCCCo.....",
+  ".........oCCCCo..oCCCCo.........",
+  "..........osso...osso...........",
+  "................................",
+];
+var PEKI_NE_WALK1 = [
+  "................................",
+  ".............oCCo...............",
+  "..........oCCCCCCCCCCo..........",
+  "........oCCCCCCCCCCCCCCo........",
+  ".......oCCCCCCCCCCCCCCCCo.......",
+  "......oCCCCCCCCccCCCCCCCCo......",
+  "......oCCCCCCCcCCcCCCCCCCo......",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  "..oCCCCCCCCCCCCCCCCCCCCCCCCCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCccccccccccccccCCCCo....",
+  ".....oCCCCssssssssssssCCCCo.....",
+  ".......oCCCCo......oCCCCo.......",
+  "........osso....................",
+  "................................",
+];
+var PEKI_NE_WALK2 = [
+  "................................",
+  "................................",
+  "................................",
+  ".............oCCo...............",
+  "..........oCCCCCCCCCCo..........",
+  "........oCCCCCCCCCCCCCCo........",
+  ".......oCCCCCCCccCCCCCCCo.......",
+  "......oCCCCCCCcCCcCCCCCCCo......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  "..oCCCCCCCCCCCCCCCCCCCCCCCCCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCcccsCCo..",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCccccccccccccccCCCCo....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  ".....oCCCCssssssssssssCCCCo.....",
+  "..........oCCCCo.oCCCCo.........",
+  "...........osso...osso..........",
+];
+var PEKI_NE_SIT = [
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  ".............oCCo...............",
+  "..........oCCCCccCCCCo..........",
+  "........oCCCCCcCCcCCCCCo........",
+  ".......oCCCCCCCCCCCCCCCCo.......",
+  "......oCCCCCCCCCCCCCCCCCCo......",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCcco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCco.....",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  ".....oCCCCCCCCCCCCCCCCCCCCo.....",
+  "....oCCCCCCCCCCCCCCCCCCCCCCo....",
+  "..oCCCCCCCCCCCCCCCCCCCCCCCCCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "..oCCsCCCCCCCCCCCCCCCCCCCCsCCo..",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "....oCCCCCCCCCCCCCCCCCCcccCo....",
+  "...oCCCCCCCCCCCCCCCCCCCcccCCo...",
+  "...oCCCssssssssssssssssssCCCo...",
+  ".....oCCCCCo........oCCCCCo.....",
+  "......ossso..........ossso......",
+  "................................",
+  "................................",
+];
+
+var ISO_PEKI_SPRITES = {
+  se: { idle: PEKI_SE_IDLE, walk1: PEKI_SE_WALK1, walk2: PEKI_SE_WALK2, sit: PEKI_SE_SIT },
+  ne: { idle: PEKI_NE_IDLE, walk1: PEKI_NE_WALK1, walk2: PEKI_NE_WALK2, sit: PEKI_NE_SIT },
+};
+
+var ISO_PENGUIN_PALETTE = {
+  B: "#5f8296",
+  D: "#3f5c6d",
+  W: "#ffffff",
+  O: "#f07f1e",
+  N: "#22335c",
+  K: "#1d262d",
+  G: "#f6c90e",
+};
+
+var PEN_SE_IDLE = [
+  "........G.G.....",
+  ".....BBBGGGGG...",
+  "...BBBBBBGGGG...",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..BBKBBBBBBKBB..",
+  "..BBBBBBBBBBBB..",
+  ".BBBBBBOOOBBBBB.",
+  "..BBBBBBBOOBBBB.",
+  ".BBBBWWWWWWWBBB.",
+  "DDBBBNNWWWWWBBDD",
+  "DDBBBNNWWWWWBBDD",
+  "DDBBBWWWWWWWBBDD",
+  "..BBBWWWWWWWBBB.",
+  "..BBBBBBBBBBBB..",
+  "..OOOO....OOOO..",
+];
+var PEN_SE_WALK1 = [
+  "........G.G.....",
+  ".....BBBGGGGG...",
+  "...BBBBBBGGGG...",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..BBKBBBBBBKBB..",
+  "..BBBBBBBBBBBB..",
+  ".BBBBBBOOOBBBBB.",
+  "..BBBBBBBOOBBBB.",
+  ".BBBBWWWWWWWBBB.",
+  "DDBBBNNWWWWWBBDD",
+  "DDBBBNNWWWWWBBDD",
+  "DDBBBWWWWWWWBBDD",
+  "..BBBWWWWWWWBBB.",
+  "..BBBBBBBBBBBB..",
+  "..OOOO.....OOOO.",
+];
+var PEN_SE_WALK2 = [
+  "........G.G.....",
+  ".....BBBGGGGG...",
+  "...BBBBBBGGGG...",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..BBKBBBBBBKBB..",
+  "..BBBBBBBBBBBB..",
+  ".BBBBBBOOOBBBBB.",
+  "..BBBBBBBOOBBBB.",
+  ".BBBBWWWWWWWBBB.",
+  "DDBBBNNWWWWWBBDD",
+  "DDBBBNNWWWWWBBDD",
+  "DDBBBWWWWWWWBBDD",
+  "..BBBWWWWWWWBBB.",
+  "..BBBBBBBBBBBB..",
+  "...OOOO...OOOO..",
+];
+var PEN_SE_SIT = [
+  "........G.G.....",
+  ".....BBBGGGGG...",
+  "...BBBBBBGGGG...",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..BBKBBBBBBKBB..",
+  ".BBBBBBOOOBBBBB.",
+  "..BBBBBBBOOBBBB.",
+  ".BBBBWWWWWWWBBB.",
+  "DDDBBNNWWWWWBBDD",
+  "DDDBBNNWWWWWBBDD",
+  "BBBBBWWWWWWWBBBB",
+  ".BBBBBBBBBBBBBB.",
+  ".BBBBBBBBBBBBBB.",
+  ".OOOO......OOOO.",
+  ".OOOO......OOOO.",
+];
+var PEN_NE_IDLE = [
+  "........G.G.....",
+  ".....BBBGGGGG...",
+  "...BBBBBBGGGG...",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "...BBBBBBBBBB...",
+  "....BBBBBBBB....",
+  ".BBBBBBBBBBBBBB.",
+  "DDBBBBBBBBBBBBDD",
+  ".DBBBBBBBBBBBBDD",
+  ".DBBBBBBBBBBBBDD",
+  ".BBBBBBBBBBBBBDD",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..OOO......OOOO.",
+];
+var PEN_NE_WALK1 = [
+  ".....BBBGGGGG...",
+  "...BBBBBBGGGGG..",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "...BBBBBBBBBB...",
+  "....BBBBBBBB....",
+  ".BBBBBBBBBBBBBB.",
+  "DDBBBBBBBBBBBBDD",
+  ".DBBBBBBBBBBBBDD",
+  ".DBBBBBBBBBBBBDD",
+  ".BBBBBBBBBBBBBDD",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..OOO...........",
+  "...........OOOO.",
+];
+var PEN_NE_WALK2 = [
+  "........G.G.....",
+  ".....BBBGGGGG...",
+  "...BBBBBBGGGG...",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "...BBBBBBBBBB...",
+  "....BBBBBBBB....",
+  ".BBBBBBBBBBBBBB.",
+  "DDBBBBBBBBBBBBDD",
+  ".DBBBBBBBBBBBBDD",
+  ".DBBBBBBBBBBBBDD",
+  ".BBBBBBBBBBBBBDD",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "...OOO....OOO...",
+];
+var PEN_NE_SIT = [
+  "........G.G.....",
+  ".....BBBGGGGG...",
+  "...BBBBBBGGGG...",
+  "..BBBBBBBBBBBB..",
+  "..BBBBBBBBBBBB..",
+  "...BBBBBBBBBB...",
+  "....BBBBBBBB....",
+  ".BBBBBBBBBBBBBB.",
+  "DDDBBBBBBBBBBDDD",
+  "DD.BBBBBBBBBBDDD",
+  "DD.BBBBBBBBBBDDD",
+  "BBBBBBBBBBBBBBBB",
+  ".BBBBBBBBBBBBBB.",
+  ".BBBBBBBBBBBBBB.",
+  ".OOOO......OOOO.",
+  ".OOOO......OOOO.",
+];
+
+var ISO_PENGUIN_SPRITES = {
+  se: { idle: PEN_SE_IDLE, walk1: PEN_SE_WALK1, walk2: PEN_SE_WALK2, sit: PEN_SE_SIT },
+  ne: { idle: PEN_NE_IDLE, walk1: PEN_NE_WALK1, walk2: PEN_NE_WALK2, sit: PEN_NE_SIT },
+};
+
+
+
+/* ============================================================
+   🍆部屋の屋外アイソメ描画の切り出し（単体試作）
+   元: eggplant-bu-wu-tukurizhi-sishi-zuo/client/src/iso/engine.ts
+       ＋ iso/charSprites.ts（ペキ／ぺん銀のドット絵）
+   屋外シーンの描画・歩行・独楽アスレチック・ペキの
+   ダッシュは元のコードのまま。屋内（部屋・洗面所・裏庭バルコニー）
+   の描画と、記録・ポップアップ等の仕組みは含めていない。
+   切り出し時の調整は2つだけ:
+   - シーンは屋外固定。🐧は自動で散歩し、ときどき独楽アスレチックに
+     乗る（乗るとペキが家からダッシュしてきて向かい側に乗る）
+   - 独楽の立ち位置では長めに止まって遊ぶ
+   ============================================================ */
+function createOutdoorEngine(canvas, opts) {
+    opts = opts || {};
+    var cv = canvas;
+    var ctx = canvas.getContext('2d');
+    var TW = 48, TH = 24, OX = 420, OY = 120;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+    /* 決定的な乱数（木目や本の並びが毎回同じになるように） */
+    var seed = 20261202;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    function rr(a, b) { return a + rnd() * (b - a); }
+    function pick(arr) { return arr[Math.floor(rnd() * arr.length) % arr.length]; }
+
+    /* ---------- パレット（夕方 / 昼） ---------- */
+    var PALETTES = {
+      dusk: {
+        stone: ['#6f6459', '#665b50', '#776a5c', '#5d5348', '#716354'],
+        stoneBase: '#4e463e', stoneLine: 'rgba(38,32,26,0.55)',
+        panelWood: '#5f3d22', panelInset: '#53331b', railWood: '#472a14',
+        beam: '#38220f', beamEdge: '#54371d',
+        floorA: '#8a5a30', floorB: '#81532b', floorVar: 'rgba(255,190,110,0.05)',
+        floorLine: '#5e3a1c', grain: 'rgba(62,36,14,0.4)', knot: 'rgba(50,28,10,0.5)',
+        skirt: '#4e3016', skirtLine: 'rgba(30,17,6,0.6)',
+        sky: '#26355e', moon: '#f2e7c8', star: 'rgba(255,246,214,0.9)',
+        cloud: 'rgba(240,244,255,0.92)',
+        doorWood: '#6e4525', iron: '#35322d', ironHi: '#6d675c',
+        fireGlow: 1.0, amb: 'rgba(24,18,52,0.16)', vig: 0.38, dust: 0.28
+      },
+      day: {
+        stone: ['#8d8172', '#827668', '#968a78', '#7a6f60', '#8a7c68'],
+        stoneBase: '#665c4f', stoneLine: 'rgba(52,44,36,0.45)',
+        panelWood: '#7a4e2a', panelInset: '#6d4423', railWood: '#5d3a1c',
+        beam: '#4e3016', beamEdge: '#6d4423',
+        floorA: '#a06a38', floorB: '#996434', floorVar: 'rgba(255,220,150,0.06)',
+        floorLine: '#71471f', grain: 'rgba(84,50,20,0.35)', knot: 'rgba(66,38,14,0.45)',
+        skirt: '#654222', skirtLine: 'rgba(40,24,8,0.55)',
+        sky: '#9fc3e8', moon: '#fdf6da', star: 'rgba(255,255,255,0)',
+        cloud: 'rgba(255,255,255,0.95)',
+        doorWood: '#855a2e', iron: '#45423d', ironHi: '#7d7668',
+        fireGlow: 0.4, amb: 'rgba(0,0,0,0)', vig: 0.16, dust: 0.12
+      }
+    };
+    var mode = 'dusk';
+    var P = PALETTES[mode];
+    var scene = 'out'; /* 'room' | 'out' */
+
+    /* 場所の小物育成の段階（微調整その5の1番）。React 側から
+       opts.growth / setGrowth で受け取り、静止画レイヤーの描画に
+       だけ使う（滞在や記録には影響しない） */
+    var growth = (opts && opts.growth) || {};
+    function gStage(key) {
+      var v = growth ? growth[key] : 0;
+      return (typeof v === 'number' && v > 0) ? Math.floor(v) : 0;
+    }
+    /* 本棚の育成：2段の本棚で消費する本の残数 */
+    var bookBudget = 0;
+
+    var BOOK_COLORS = ['#a03d33', '#33526b', '#3f6b4f', '#b8862f', '#6b4a7a', '#7a5c3e', '#8c4a2f', '#476b6e', '#94503c', '#54683a'];
+
+    /* ---------- 基本ヘルパー ---------- */
+    function iso(i, j) { return [OX + (i - j) * TW / 2, OY + (i + j) * TH / 2]; }
+    function up(p, h) { return [p[0], p[1] - h]; }
+    function poly(c, pts, fill, stroke, lw) {
+      c.beginPath();
+      c.moveTo(pts[0][0], pts[0][1]);
+      for (var k = 1; k < pts.length; k++) c.lineTo(pts[k][0], pts[k][1]);
+      c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); }
+    }
+    function rect(c, x, y, w, h, fill) { c.fillStyle = fill; c.fillRect(x, y, w, h); }
+    function ellipse(c, x, y, rx, ry, fill) {
+      c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      if (fill) { c.fillStyle = fill; c.fill(); }
+    }
+    function line(c, x1, y1, x2, y2, color, lw) {
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
+      c.strokeStyle = color; c.lineWidth = lw || 1; c.stroke();
+    }
+
+    /* ============================================================
+       外のシーン：街（木組みの家と店）・公園・会社・川・小さな丘
+       床タイルは部屋と同じ 48x24、マス数は 20x16 に増やして広くした。
+       拡大表示はせず、キャンバス実寸で横スクロールして見渡すので、
+       ペンギンは部屋でも外でも同じ32pxで表示される。
+       段々（テラス）の上に街があり、東には小さい丘（高さ10px）がある。
+       ============================================================ */
+    var OTW = 48, OTH = 24, ONI = 20, ONJ = 18, OOX = 420, OOY = 120, TERR = 16, HILLH = 10;
+    var OW = 940, OH = 600;
+    var outStaticC = document.createElement('canvas');
+    outStaticC.width = OW; outStaticC.height = OH;
+    var waterTiles = [];
+    var lampPts = [];
+    var smokePts = [];
+
+    function oiso(i, j) { return [OOX + (i - j) * OTW / 2, OOY + (i + j) * OTH / 2]; }
+    function oup(p, h) { return [p[0], p[1] - h]; }
+    function obox(c, i0, j0, i1, j1, h0, h1, cTop, cLeft, cRight) {
+      var a = oiso(i0, j0), b = oiso(i1, j0), d = oiso(i1, j1), e = oiso(i0, j1);
+      poly(c, [oup(e, h0), oup(d, h0), oup(d, h1), oup(e, h1)], cLeft);
+      poly(c, [oup(b, h0), oup(d, h0), oup(d, h1), oup(b, h1)], cRight);
+      poly(c, [oup(a, h1), oup(b, h1), oup(d, h1), oup(e, h1)], cTop);
+    }
+    /* +j 面（手前左の壁面）/ +i 面（手前右の壁面）の上の点 */
+    function fJ(i, j1, h) { return oup(oiso(i, j1), h); }
+    function fI(i1, j, h) { return oup(oiso(i1, j), h); }
+    function isTerr(i, j) { return i < 8 && j < 4; }
+    function isHill(i, j) { return i >= 14 && j >= 5 && j < 12; }
+    function isPond(i, j) { return (i === 1 || i === 2) && (j === 8 || j === 9); }
+    function tileH(i, j) { return isTerr(i, j) ? TERR : (isHill(i, j) ? HILLH : 0); }
+    function tileType(i, j) {
+      /* 川は j 14〜15 の帯。橋の向こう（j 16〜17）は南岸の小さな
+         テラス（i 4〜11）で、神社が建つ。それ以外は 'void'（描かず、
+         隣接タイルからは地図の外として崖・水際の側面を描く） */
+      if (j >= 14 && j < 16) return 'water';
+      if (j >= 16) {
+        if (i === 6) return 'dirt';
+        return (i >= 4 && i <= 11) ? 'grass' : 'void';
+      }
+      if (isPond(i, j)) return 'water';
+      if (j === 4) return 'stone';
+      if (isTerr(i, j) && (j === 2 || j === 3) && (i === 5 || i === 6)) return 'stone';
+      if ((i === 6 || i === 3) && j >= 5 && j <= 13) return 'dirt';
+      if (i === 13 && j >= 6 && j <= 10) return 'dirt';
+      return 'grass';
+    }
+    function neighborH(ni, nj) {
+      if (ni < 0 || nj < 0 || ni >= ONI || nj >= ONJ) return null;
+      if (tileType(ni, nj) === 'void') return null;
+      if (tileType(ni, nj) === 'water') return -3;
+      return tileH(ni, nj);
+    }
+    function drawOutSide(c, p1, p2, ni, nj, type, h) {
+      var nh = neighborH(ni, nj);
+      var drop;
+      if (nh === null) drop = (type === 'water') ? 9 : 13;
+      else if (nh >= h) return;
+      else { drop = h - nh; if (tileType(ni, nj) === 'water') drop += 4; }
+      var q1 = [p1[0], p1[1] + drop], q2 = [p2[0], p2[1] + drop];
+      var col = (type === 'water') ? '#2c5377' : (drop >= 10 ? '#77664e' : '#6b5136');
+      poly(c, [p1, p2, q2, q1], col);
+      if (type !== 'water' && drop >= 10) {
+        /* 崖：地層の線と、上の草の縁 */
+        line(c, p1[0], p1[1] + drop * 0.4, p2[0], p2[1] + drop * 0.4, 'rgba(0,0,0,0.18)', 1.2);
+        line(c, p1[0], p1[1] + drop * 0.72, p2[0], p2[1] + drop * 0.72, 'rgba(0,0,0,0.14)', 1.2);
+        poly(c, [p1, p2, [p2[0], p2[1] + 3.5], [p1[0], p1[1] + 3.5]], '#4e7a34');
+      } else if (type !== 'water') {
+        line(c, p1[0], p1[1] + drop - 1.5, p2[0], p2[1] + drop - 1.5, 'rgba(0,0,0,0.15)', 1);
+      }
+    }
+    function drawOutTile(c, i, j) {
+      var type = tileType(i, j);
+      if (type === 'void') return;
+      var h = (type === 'water') ? -3 : tileH(i, j);
+      var A = oup(oiso(i, j), h), B = oup(oiso(i + 1, j), h), D = oup(oiso(i + 1, j + 1), h), E = oup(oiso(i, j + 1), h);
+      drawOutSide(c, B, D, i + 1, j, type, h);
+      drawOutSide(c, E, D, i, j + 1, type, h);
+      var ctr = oup(oiso(i + 0.5, j + 0.5), h);
+      var k, bx, by;
+      if (type === 'grass') {
+        var base = isTerr(i, j) ? '#649347' : (isHill(i, j) ? '#679a46' : (((i + j) % 2 === 0) ? '#5c8a3d' : '#578238'));
+        poly(c, [A, B, D, E], base, 'rgba(24,44,16,0.25)', 1);
+        if (rnd() < 0.35) poly(c, [A, B, D, E], 'rgba(255,255,200,0.045)');
+        for (k = 0; k < 3; k++) {
+          bx = ctr[0] + rr(-11, 11); by = ctr[1] + rr(-4, 4);
+          line(c, bx, by, bx, by - 2.2, 'rgba(30,60,20,0.35)', 1);
+        }
+        if (j >= 5 && i <= 5 && rnd() < 0.3) {
+          var fc = pick(['#e8e4f2', '#f2d06b', '#e89bb4']);
+          rect(c, ctr[0] + rr(-9, 9), ctr[1] + rr(-3, 3), 2, 2, fc);
+          if (rnd() < 0.5) rect(c, ctr[0] + rr(-9, 9), ctr[1] + rr(-3, 3), 2, 2, '#f2d06b');
+        }
+        if (isHill(i, j) && rnd() < 0.5) {
+          rect(c, ctr[0] + rr(-10, 10), ctr[1] + rr(-3, 3), 2, 2, pick(['#e89bb4', '#f2d06b', '#e8e4f2']));
+          if (rnd() < 0.6) rect(c, ctr[0] + rr(-10, 10), ctr[1] + rr(-3, 3), 2, 2, '#f2d06b');
+        }
+      } else if (type === 'stone') {
+        poly(c, [A, B, D, E], '#8d8578', 'rgba(43,38,30,0.4)', 1);
+        var offs = [[-9, -3], [7, -5], [1, 2], [-4, 6]];
+        var scols = ['#9a927f', '#7e7768', '#a39a86', '#847c6c'];
+        for (k = 0; k < 4; k++) ellipse(c, ctr[0] + offs[k][0], ctr[1] + offs[k][1], 4.6, 2.2, scols[k]);
+      } else if (type === 'dirt') {
+        poly(c, [A, B, D, E], '#a98a5f', 'rgba(80,58,30,0.25)', 1);
+        for (k = 0; k < 4; k++) rect(c, ctr[0] + rr(-11, 11), ctr[1] + rr(-4, 4), 1.8, 1.8, 'rgba(90,64,32,0.35)');
+      } else {
+        poly(c, [A, B, D, E], '#3d6f9e', 'rgba(20,50,80,0.35)', 1);
+        line(c, ctr[0] - 10, ctr[1], ctr[0] + 10, ctr[1], 'rgba(160,205,240,0.30)', 1.4);
+        if (isPond(i, j) && rnd() < 0.6) {
+          ellipse(c, ctr[0] + rr(-6, 6), ctr[1] + rr(-2, 2), 3.4, 1.8, '#4c8a42');
+          rect(c, ctr[0] + 2, ctr[1] - 2, 2, 2, '#e89bb4');
+        }
+        waterTiles.push({ x: ctr[0], y: ctr[1], ph: rnd() * 6.28 });
+      }
+    }
+
+    /* 木組みの家（家・民家・店） */
+    function drawHouse(c, o) {
+      var i0 = o.i0, j0 = o.j0, i1 = o.i1, j1 = o.j1, bH = o.baseH, wH = o.wallH, rH = o.roofH;
+      var wTop = bH + wH;
+      var beam = '#4c3420';
+      var doorH = Math.min(24, wH - 6);
+      var dc = o.doorU ? i0 + (i1 - i0) * o.doorU : null;
+      obox(c, i0, j0, i1, j1, bH, wTop, '#e6d9bc', '#e9dec4', '#dccdaa');
+      /* 木組み：+j 面 */
+      var us = [0, 0.28, 0.5, 0.72, 1], k, ii, jj, hh;
+      for (k = 0; k < us.length; k++) {
+        ii = i0 + (i1 - i0) * us[k];
+        var v1 = fJ(ii, j1, bH), v2 = fJ(ii, j1, wTop);
+        line(c, v1[0], v1[1], v2[0], v2[1], beam, 2.2);
+      }
+      var hBeams = [bH + 2, wTop - wH * 0.45, wTop - 1.5];
+      for (k = 0; k < hBeams.length; k++) {
+        hh = hBeams[k];
+        var h1 = fJ(i0, j1, hh), h2 = fJ(i1, j1, hh);
+        line(c, h1[0], h1[1], h2[0], h2[1], beam, 2.2);
+      }
+      /* 木組み：+i 面 */
+      for (k = 0; k < us.length; k++) {
+        jj = j0 + (j1 - j0) * us[k];
+        var w1 = fI(i1, jj, bH), w2 = fI(i1, jj, wTop);
+        line(c, w1[0], w1[1], w2[0], w2[1], beam, 2.2);
+      }
+      for (k = 0; k < hBeams.length; k++) {
+        hh = hBeams[k];
+        var h3 = fI(i1, j0, hh), h4 = fI(i1, j1, hh);
+        line(c, h3[0], h3[1], h4[0], h4[1], beam, 2.2);
+      }
+      /* 窓（+j 面） */
+      function winJ(uc, wdt) {
+        var a = i0 + (i1 - i0) * uc - wdt / 2, b = i0 + (i1 - i0) * uc + wdt / 2;
+        var hb = bH + wH * 0.40, ht = bH + wH * 0.76;
+        poly(c, [fJ(a, j1, hb), fJ(b, j1, hb), fJ(b, j1, ht), fJ(a, j1, ht)], '#4c3420');
+        poly(c, [fJ(a + 0.05, j1, hb + 2), fJ(b - 0.05, j1, hb + 2), fJ(b - 0.05, j1, ht - 2), fJ(a + 0.05, j1, ht - 2)], '#a8c8e0');
+        var mp1 = fJ((a + b) / 2, j1, hb + 1), mp2 = fJ((a + b) / 2, j1, ht - 1);
+        line(c, mp1[0], mp1[1], mp2[0], mp2[1], '#4c3420', 1.2);
+        var mq1 = fJ(a + 0.03, j1, (hb + ht) / 2), mq2 = fJ(b - 0.03, j1, (hb + ht) / 2);
+        line(c, mq1[0], mq1[1], mq2[0], mq2[1], '#4c3420', 1.2);
+      }
+      winJ(0.18, 0.3);
+      winJ(0.82, 0.3);
+      /* 窓（+i 面） */
+      (function () {
+        var a = j0 + (j1 - j0) * 0.5 - 0.16, b = j0 + (j1 - j0) * 0.5 + 0.16;
+        var hb = bH + wH * 0.40, ht = bH + wH * 0.76;
+        poly(c, [fI(i1, a, hb), fI(i1, b, hb), fI(i1, b, ht), fI(i1, a, ht)], '#4c3420');
+        poly(c, [fI(i1, a + 0.04, hb + 2), fI(i1, b - 0.04, hb + 2), fI(i1, b - 0.04, ht - 2), fI(i1, a + 0.04, ht - 2)], '#a8c8e0');
+      })();
+      /* ドア */
+      if (dc !== null) {
+        var dw = 0.42;
+        poly(c, [fJ(dc - dw / 2, j1, bH), fJ(dc + dw / 2, j1, bH), fJ(dc + dw / 2, j1, bH + doorH), fJ(dc - dw / 2, j1, bH + doorH)], '#6e4525', beam, 1.4);
+        var kp = fJ(dc + dw / 2 - 0.09, j1, bH + doorH / 2);
+        rect(c, kp[0] - 1.2, kp[1] - 1.2, 2.4, 2.4, '#c8a165');
+      }
+      /* 店：赤い庇と「店」の看板 */
+      if (o.shop && dc !== null) {
+        var da = dc - 0.55, db = dc + 0.55;
+        var aw1 = fJ(da, j1, bH + doorH + 7), aw2 = fJ(db, j1, bH + doorH + 7);
+        var aw3 = oup(oiso(db, j1 + 0.52), bH + doorH - 3), aw4 = oup(oiso(da, j1 + 0.52), bH + doorH - 3);
+        poly(c, [aw1, aw2, aw3, aw4], '#a03d33');
+        for (k = 0; k <= 4; k++) {
+          var sx = da + (db - da) * k / 4;
+          var tp1 = fJ(sx, j1, bH + doorH + 7), tp2 = oup(oiso(sx, j1 + 0.52), bH + doorH - 3);
+          line(c, tp1[0], tp1[1], tp2[0], tp2[1], 'rgba(240,230,210,0.45)', 2.4);
+        }
+        line(c, aw4[0], aw4[1], aw3[0], aw3[1], '#7e2f2a', 2);
+        poly(c, [fJ(da, j1, wTop - 8), fJ(db, j1, wTop - 8), fJ(db, j1, wTop - 1), fJ(da, j1, wTop - 1)], '#38220f');
+        var sg = fJ((da + db) / 2, j1, wTop - 4.5);
+        c.fillStyle = '#ffd98f';
+        c.font = '10px "DotGothic16", sans-serif';
+        c.textAlign = 'center';
+        c.fillText('店', sg[0], sg[1] + 3.5);
+      }
+      /* 家：「家」の看板（建物の造りは宿屋風のまま、ここはぺん銀の家という設定） */
+      if (o.inn && dc !== null) {
+        poly(c, [fJ(dc - 0.34, j1, wTop - 10), fJ(dc + 0.34, j1, wTop - 10), fJ(dc + 0.34, j1, wTop - 2), fJ(dc - 0.34, j1, wTop - 2)], '#38220f');
+        var sg2 = fJ(dc, j1, wTop - 6);
+        c.fillStyle = '#ffd98f';
+        c.font = '11px "DotGothic16", sans-serif';
+        c.textAlign = 'center';
+        c.fillText('家', sg2[0], sg2[1] + 4);
+      }
+      /* 屋根（青い瓦） */
+      var jm = (j0 + j1) / 2, eaveH = wTop + 2, ridgeH = wTop + rH;
+      var e0 = oup(oiso(i0 - 0.18, j0 - 0.18), eaveH), e1 = oup(oiso(i1 + 0.18, j0 - 0.18), eaveH);
+      var e2 = oup(oiso(i1 + 0.18, j1 + 0.18), eaveH), e3 = oup(oiso(i0 - 0.18, j1 + 0.18), eaveH);
+      var r0 = oup(oiso(i0 - 0.18, jm), ridgeH), r1 = oup(oiso(i1 + 0.18, jm), ridgeH);
+      poly(c, [e0, e1, r1, r0], '#49678c');
+      /* +i 側の妻 */
+      var g0 = oup(oiso(i1, j0), wTop), g1 = oup(oiso(i1, j1), wTop), g2 = oup(oiso(i1, jm), ridgeH);
+      poly(c, [g0, g1, g2], '#e2d3b2');
+      line(c, g0[0], g0[1], g2[0], g2[1], beam, 2);
+      line(c, g1[0], g1[1], g2[0], g2[1], beam, 2);
+      var gc = oup(oiso(i1, jm), wTop);
+      line(c, gc[0], gc[1], g2[0], g2[1], beam, 1.6);
+      /* 手前の斜面 */
+      poly(c, [e3, e2, r1, r0], '#5f7fa8');
+      var span = (i1 + 0.18) - (i0 - 0.18);
+      function rp(u, v) {
+        var ex = (i0 - 0.18) + span * u;
+        var ev = oup(oiso(ex, j1 + 0.18), eaveH);
+        var rg = oup(oiso(ex, jm), ridgeH);
+        return [ev[0] + (rg[0] - ev[0]) * v, ev[1] + (rg[1] - ev[1]) * v];
+      }
+      for (k = 1; k <= 4; k++) {
+        var la = rp(k / 5, 0.04), lb = rp(k / 5, 0.96);
+        line(c, la[0], la[1], lb[0], lb[1], 'rgba(28,42,66,0.35)', 1);
+      }
+      [0.34, 0.67].forEach(function (v) {
+        var la2 = rp(0.02, v), lb2 = rp(0.98, v);
+        line(c, la2[0], la2[1], lb2[0], lb2[1], 'rgba(28,42,66,0.3)', 1);
+      });
+      line(c, r0[0], r0[1], r1[0], r1[1], '#3d5578', 2.5);
+      /* ドーマー窓（家） */
+      if (o.dormer) {
+        poly(c, [rp(0.44, 0.30), rp(0.56, 0.30), rp(0.56, 0.64), rp(0.44, 0.64)], '#4c3420');
+        poly(c, [rp(0.455, 0.33), rp(0.545, 0.33), rp(0.545, 0.61), rp(0.455, 0.61)], '#ffd98f');
+        poly(c, [rp(0.42, 0.64), rp(0.58, 0.64), rp(0.5, 0.88)], '#3d5578');
+      }
+      /* 煙突 */
+      if (o.chimney) {
+        obox(c, i1 - 0.6, j0 + 0.15, i1 - 0.25, j0 + 0.5, ridgeH - 10, ridgeH + 6, '#8a8074', '#776c5e', '#847768');
+        smokePts.push(oup(oiso(i1 - 0.42, j0 + 0.32), ridgeH + 8));
+      }
+    }
+
+    /* 会社（ガラス張りのビル） */
+    function drawOffice(c, i0, j0, i1, j1, wH) {
+      obox(c, i0, j0, i1, j1, 0, wH, '#54687e', '#5a7089', '#475a6e');
+      var k, ci, ri, ia, hb;
+      /* 桟：+j 面 */
+      for (ci = 0; ci <= 7; ci++) {
+        ia = i0 + 0.18 + ci * 0.45;
+        if (ia > i1 - 0.1) break;
+        var m1 = fJ(ia, j1, 5), m2 = fJ(ia, j1, wH - 18);
+        line(c, m1[0], m1[1], m2[0], m2[1], 'rgba(18,26,36,0.45)', 1);
+      }
+      for (ri = 0; ri < 8; ri++) {
+        hb = 6 + ri * 13.5;
+        if (hb > wH - 18) break;
+        var n1 = fJ(i0 + 0.15, j1, hb), n2 = fJ(i1 - 0.15, j1, hb);
+        line(c, n1[0], n1[1], n2[0], n2[1], 'rgba(18,26,36,0.4)', 1);
+      }
+      /* 窓：+j 面 */
+      for (ci = 0; ci < 7; ci++) {
+        ia = i0 + 0.25 + ci * 0.45;
+        if (ia + 0.3 > i1 - 0.1) break;
+        for (ri = 0; ri < 7; ri++) {
+          hb = 8 + ri * 13.5;
+          if (hb + 9 > wH - 20) break;
+          if (rnd() > 0.85) continue;
+          var r = rnd();
+          var wc = r < 0.55 ? '#9fc3e8' : (r < 0.7 ? '#bcd6ee' : (r < 0.82 ? '#ffd98f' : '#33465c'));
+          poly(c, [fJ(ia, j1, hb), fJ(ia + 0.3, j1, hb), fJ(ia + 0.3, j1, hb + 9), fJ(ia, j1, hb + 9)], wc);
+        }
+      }
+      /* 窓：+i 面 */
+      for (ci = 0; ci < 6; ci++) {
+        var ja = j0 + 0.25 + ci * 0.45;
+        if (ja + 0.3 > j1 - 0.1) break;
+        for (ri = 0; ri < 7; ri++) {
+          hb = 8 + ri * 13.5;
+          if (hb + 9 > wH - 20) break;
+          if (rnd() > 0.85) continue;
+          var r2 = rnd();
+          var wc2 = r2 < 0.55 ? '#8fb4d9' : (r2 < 0.7 ? '#aecbe8' : (r2 < 0.82 ? '#ffd98f' : '#2e4054'));
+          poly(c, [fI(i1, ja, hb), fI(i1, ja + 0.3, hb), fI(i1, ja + 0.3, hb + 9), fI(i1, ja, hb + 9)], wc2);
+        }
+      }
+      /* ロゴの帯 */
+      poly(c, [fJ(i0 + 1.1, j1, wH - 15), fJ(i1 - 1.1, j1, wH - 15), fJ(i1 - 1.1, j1, wH - 5), fJ(i0 + 1.1, j1, wH - 5)], 'rgba(232,240,248,0.9)');
+      var lp = fJ(i0 + 1.42, j1, wH - 10);
+      poly(c, [[lp[0], lp[1] - 3.4], [lp[0] + 3.4, lp[1]], [lp[0], lp[1] + 3.4], [lp[0] - 3.4, lp[1]]], '#33526b');
+      /* 入口と庇 */
+      var dc = (i0 + i1) / 2;
+      poly(c, [fJ(dc - 0.45, j1, 0), fJ(dc + 0.45, j1, 0), fJ(dc + 0.45, j1, 17), fJ(dc - 0.45, j1, 17)], '#22303f');
+      poly(c, [fJ(dc - 0.32, j1, 1), fJ(dc + 0.32, j1, 1), fJ(dc + 0.32, j1, 15), fJ(dc - 0.32, j1, 15)], '#7fa8c8');
+      var cm = fJ(dc, j1, 1), cm2 = fJ(dc, j1, 15);
+      line(c, cm[0], cm[1], cm2[0], cm2[1], '#22303f', 1.4);
+      obox(c, dc - 0.6, j1 - 0.05, dc + 0.6, j1 + 0.42, 17, 19.5, '#39485c', '#2c3949', '#334154');
+      /* 屋上：パラペット・小屋・アンテナ */
+      obox(c, i0 - 0.07, j0 - 0.07, i1 + 0.07, j1 + 0.07, wH, wH + 4.5, '#42536a', '#4a5d72', '#3a4a5e');
+      obox(c, i0 + 1.2, j0 + 0.7, i0 + 2.1, j0 + 1.5, wH + 4.5, wH + 13, '#54687e', '#4a5d72', '#42536a');
+      var ap = oup(oiso(i0 + 1.65, j0 + 1.1), wH + 13);
+      line(c, ap[0], ap[1], ap[0], ap[1] - 15, '#1d2733', 1.6);
+      rect(c, ap[0] - 1.2, ap[1] - 17.4, 2.4, 2.4, '#c8553d');
+    }
+
+    function drawTree(c, i, j, baseH, s) {
+      var B = oup(oiso(i, j), baseH);
+      ellipse(c, B[0], B[1], 10 * s, 4.5 * s, 'rgba(20,30,10,0.25)');
+      rect(c, B[0] - 1.5 * s, B[1] - 10 * s, 3 * s, 10 * s, '#5d4028');
+      ellipse(c, B[0], B[1] - 20 * s, 11 * s, 8 * s, '#3c6b2f');
+      ellipse(c, B[0] - 7 * s, B[1] - 15 * s, 8 * s, 6 * s, '#356128');
+      ellipse(c, B[0] + 7 * s, B[1] - 15 * s, 8 * s, 6 * s, '#356128');
+      ellipse(c, B[0], B[1] - 26 * s, 8 * s, 6 * s, '#4a7d38');
+      ellipse(c, B[0] - 3 * s, B[1] - 24 * s, 4 * s, 2.6 * s, 'rgba(140,190,90,0.5)');
+      rect(c, B[0] + 3 * s, B[1] - 19 * s, 2.2, 2.2, 'rgba(20,40,14,0.35)');
+      rect(c, B[0] - 6 * s, B[1] - 23 * s, 2.2, 2.2, 'rgba(20,40,14,0.3)');
+    }
+    function drawBush(c, i, j, baseH, s) {
+      var B = oup(oiso(i, j), baseH);
+      ellipse(c, B[0], B[1] - 4 * s, 7 * s, 4.5 * s, '#3c6b2f');
+      ellipse(c, B[0] - 5 * s, B[1] - 2.5 * s, 5 * s, 3.5 * s, '#356128');
+      ellipse(c, B[0] + 5 * s, B[1] - 2.5 * s, 5 * s, 3.5 * s, '#477a34');
+      ellipse(c, B[0] - 1 * s, B[1] - 6 * s, 3 * s, 2 * s, 'rgba(140,190,90,0.45)');
+    }
+    function drawBench(c, i, j, baseH) {
+      obox(c, i - 0.4, j - 0.14, i - 0.3, j + 0.14, baseH, baseH + 7, '#54371d', '#472a14', '#4c2f18');
+      obox(c, i + 0.3, j - 0.14, i + 0.4, j + 0.14, baseH, baseH + 7, '#54371d', '#472a14', '#4c2f18');
+      obox(c, i - 0.45, j - 0.17, i + 0.45, j + 0.17, baseH + 7, baseH + 9.5, '#8a5a30', '#6e4525', '#755026');
+      obox(c, i - 0.45, j - 0.22, i + 0.45, j - 0.15, baseH + 10, baseH + 12.5, '#8a5a30', '#6e4525', '#755026');
+      obox(c, i - 0.45, j - 0.22, i + 0.45, j - 0.15, baseH + 14.5, baseH + 17, '#8a5a30', '#6e4525', '#755026');
+    }
+    function drawLamp(c, i, j, baseH) {
+      var B = oup(oiso(i, j), baseH);
+      ellipse(c, B[0], B[1], 5, 2.2, 'rgba(20,30,10,0.25)');
+      rect(c, B[0] - 1, B[1] - 24, 2, 24, '#2e2a26');
+      rect(c, B[0] - 3, B[1] - 29, 6, 5, '#2e2a26');
+      rect(c, B[0] - 1.5, B[1] - 26.5, 3, 3, '#ffd98f');
+      lampPts.push([B[0], B[1] - 24]);
+    }
+    /* 商店の前の立て看板：「買わないリスト」の入口 */
+    function drawShopSign(c) {
+      var B = oiso(3.35, 2.75);
+      ellipse(c, B[0], B[1], 13, 4.5, 'rgba(20,30,10,0.25)');
+      /* 脚と板 */
+      rect(c, B[0] - 8, B[1] - 6, 2.6, 6, '#38220f');
+      rect(c, B[0] + 5.5, B[1] - 6, 2.6, 6, '#38220f');
+      rect(c, B[0] - 14, B[1] - 30, 28, 25, '#38220f');
+      rect(c, B[0] - 12, B[1] - 28, 24, 21, '#f2ecd9');
+      c.fillStyle = '#7e2f2a';
+      c.font = '8px "DotGothic16", sans-serif';
+      c.textAlign = 'center';
+      c.fillText('買わない', B[0], B[1] - 19);
+      c.fillText('リスト', B[0], B[1] - 10.5);
+      rect(c, B[0] - 8, B[1] - 16.5, 16, 1, 'rgba(126,47,42,0.5)');
+    }
+
+    /* 独楽アスレチック：公園の回転台（独楽台）の土台と中心軸。
+       試作スペース・アイソメで作った大きい方をそのまま増設したもの
+       （2026-12-04 本人指定）。回るスポークと乗っている2人は
+       動的レイヤー（drawKomaAthletic）で描く */
+    function drawKomaBase(c) {
+      var C = oiso(11.3, 9.5);
+      ellipse(c, C[0], C[1] + 4, 62, 27, 'rgba(20,30,10,0.28)');
+      /* 台の側面と段差 */
+      ellipse(c, C[0], C[1] + 1, 60, 26, '#5d3a1c');
+      ellipse(c, C[0], C[1] - 3, 60, 26, '#6e4525');
+      ellipse(c, C[0], C[1] - 5, 55, 23.5, '#8a5a30');
+      /* 独楽らしい同心円の帯（赤・クリーム・紺） */
+      ellipse(c, C[0], C[1] - 6, 47, 20, '#a03d33');
+      ellipse(c, C[0], C[1] - 6, 38, 16, '#e9dfc8');
+      ellipse(c, C[0], C[1] - 6, 29, 12, '#33526b');
+      ellipse(c, C[0], C[1] - 6, 20, 8.2, '#e9dfc8');
+      /* 縁の小さなペグ */
+      var pk, pa;
+      for (pk = 0; pk < 8; pk++) {
+        pa = pk * Math.PI / 4 + 0.39;
+        rect(c, C[0] + Math.cos(pa) * 52 - 1.5, C[1] - 6 + Math.sin(pa) * 22 - 3, 3, 4, '#38220f');
+      }
+      /* 中心の軸と赤いツマミ */
+      rect(c, C[0] - 2.5, C[1] - 30, 5, 24, '#4c3420');
+      rect(c, C[0] - 2.5, C[1] - 30, 2, 24, 'rgba(255,205,130,0.25)');
+      ellipse(c, C[0], C[1] - 32, 6, 5, '#c03a30');
+      ellipse(c, C[0] - 1.8, C[1] - 33.5, 2, 1.6, '#e88a7a');
+    }
+
+    /* 独楽アスレチックの立て看板：「独楽」＋小さく「回転力」 */
+    function drawKomaSign(c) {
+      var B = oiso(10.05, 10.95);
+      ellipse(c, B[0], B[1], 16, 5, 'rgba(20,30,10,0.25)');
+      rect(c, B[0] - 13, B[1] - 8, 3, 8, '#38220f');
+      rect(c, B[0] + 10, B[1] - 8, 3, 8, '#38220f');
+      rect(c, B[0] - 21, B[1] - 42, 42, 35, '#38220f');
+      rect(c, B[0] - 18.5, B[1] - 39.5, 37, 30, '#f2ecd9');
+      c.fillStyle = '#7e2f2a';
+      c.font = '19px "DotGothic16", sans-serif';
+      c.textAlign = 'center';
+      c.fillText('独楽', B[0], B[1] - 20);
+      c.fillStyle = '#8a6a3a';
+      c.font = '8px "DotGothic16", sans-serif';
+      c.fillText('回転力', B[0], B[1] - 11.5);
+    }
+
+    /* 独楽アスレチックの回転（動的レイヤー）：台のスポークが回る。
+       ライダーはここでは描き込まず、実際に乗っているときだけ描く：
+       🐧は本人が台のそば（立ち位置）まで走ってきたときだけ
+       （penguinOnKomaAth）。試作から移植した当初は🐧も描き込みだった
+       ため、外に立っている本人と合わせて🐧が2人になる不具合があった
+       （2026-12-04 本人指摘）。ペキも同じ流儀で、🐧が乗ると家から
+       超速ダッシュで走ってきて向かい側に乗る（pekiOut.state==='riding'
+       のときだけ描く。微調整その3の2番）。独楽は1個で、回転中は
+       盤と2人が一体になって中心軸で回る。
+       速さ（回転/秒）は opts.komaAthSpeed ／ setKomaAthSpeed で受け、
+       ポップアップから変えられる（ラグの独楽と同じ流儀） */
+    var komaAth = { angle: 0.7, last: 0 };
+    var komaAthSpeed = (opts && typeof opts.komaAthSpeed === 'number') ? opts.komaAthSpeed : 0.25;
+    /* 独楽アスレチックに乗っているか（ベッドの penguinAtBed と同じ流儀：
+       台のそばの立ち位置に止まっている間だけ乗っていることにする） */
+    function penguinOnKomaAth() {
+      return walker.scene === 'out' && walker.mode !== 'walk' && walker.mode !== 'hop' &&
+        Math.abs(walker.gx - 11.3) < 0.4 && Math.abs(walker.gy - 11.6) < 0.4;
+    }
+    function drawKomaAthletic(now) {
+      if (!komaAth.last) komaAth.last = now;
+      var dt = Math.min(60, now - komaAth.last);
+      komaAth.last = now;
+      var spd = komaAthSpeed * Math.PI * 2; /* rad/s */
+      if (!reducedMotion) {
+        komaAth.angle += (dt / 1000) * spd;
+      }
+      var C = oiso(11.3, 9.5);
+      var cx = C[0], cy = C[1] - 6;
+      /* 回るスポークと縁のドット */
+      var k, a, ex, ey;
+      for (k = 0; k < 6; k++) {
+        a = komaAth.angle + k * Math.PI / 3;
+        ex = cx + Math.cos(a) * 45; ey = cy + Math.sin(a) * 19;
+        line(ctx, cx, cy, ex, ey, (k % 2 === 0) ? 'rgba(255,217,143,0.5)' : 'rgba(20,20,30,0.28)', 3);
+        ellipse(ctx, ex, ey, 3, 2, (k % 2 === 0) ? '#ffd98f' : '#c03a30');
+      }
+      ellipse(ctx, cx, cy, 7, 4, '#54371d');
+      /* 速さの弧（回っているときだけ、まわりにふわっと） */
+      if (spd > 0.4) {
+        ctx.strokeStyle = 'rgba(240,246,255,' + Math.min(0.5, 0.1 + spd * 0.045) + ')';
+        ctx.lineWidth = 2;
+        for (k = 0; k < 3; k++) {
+          a = komaAth.angle * 1.35 + k * 2.1;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 2, 66, 29, 0, a, a + 0.8);
+          ctx.stroke();
+        }
+      }
+      /* 乗っている人：奥にいるほうから描く（sin が小さい＝奥）。
+         回って前後が入れ替わっても、この並べ替えで常に奥の人が
+         先に描かれ、手前の人が重なって見える。ペキは走ってきて
+         乗っている間だけ、🐧は本人が台のそばにいるときだけ、
+         互いに向かい合う位置（π ずれた角度）に描く */
+      var riders = [];
+      if (pekiOut.state === 'riding') {
+        riders.push({ a: komaAth.angle + Math.PI, img: pekiCanvas('se', 'idle') });
+      }
+      if (penguinOnKomaAth()) {
+        riders.push({ a: komaAth.angle, img: isoSpriteCanvas('se', (Math.floor(komaAth.angle * 2) % 2 === 0) ? 'walk1' : 'walk2') });
+      }
+      riders.sort(function (p, q) { return Math.sin(p.a) - Math.sin(q.a); });
+      for (k = 0; k < riders.length; k++) {
+        var rd = riders[k];
+        if (!rd.img) continue;
+        var rx2 = cx + Math.cos(rd.a) * 34;
+        var ry2 = cy + Math.sin(rd.a) * 14.5;
+        var bob = reducedMotion ? 0 : Math.abs(Math.sin(rd.a * 2)) * 1.6;
+        ellipse(ctx, rx2, ry2 + 3, 9, 3, 'rgba(20,10,4,0.25)');
+        ctx.save();
+        ctx.translate(Math.round(rx2), Math.round(ry2 - bob));
+        ctx.rotate(Math.cos(rd.a) * 0.13);
+        ctx.drawImage(rd.img, -16, -29);
+        ctx.restore();
+      }
+    }
+
+    /* 公園のベンチ横のスタンド灰皿（大きめ）。バルコニーの灰皿とカウントは合算 */
+    /* 物置（微調整その1の6番）：もとの収納棚が姿を変えたもの。
+       北側に広げた庭の草地に立つ小さな木の小屋。 */
+    function drawShed(c, i, j, baseH) {
+      var p0 = oup(oiso(i, j), baseH);
+      ellipse(c, p0[0], p0[1], 30, 10, 'rgba(20,30,10,0.25)');
+      obox(c, i - 0.55, j - 0.45, i + 0.55, j + 0.45, baseH, baseH + 34, '#7a6248', '#5d4a36', '#6b543c');
+      /* 屋根 */
+      var r1 = oup(oiso(i - 0.75, j - 0.6), baseH + 34), r2 = oup(oiso(i + 0.75, j - 0.6), baseH + 34),
+          r3 = oup(oiso(i + 0.75, j + 0.6), baseH + 34), r4 = oup(oiso(i - 0.75, j + 0.6), baseH + 34);
+      var rc = oup(oiso(i, j), baseH + 47);
+      poly(c, [r4, r3, rc], '#4a3a28');
+      poly(c, [r3, r2, rc], '#5d4a36');
+      poly(c, [r2, r1, rc], '#4a3a28');
+      poly(c, [r1, r4, rc], '#66503a');
+      /* 扉と取っ手 */
+      var d1 = oup(oiso(i + 0.56, j - 0.18), baseH + 4), d2 = oup(oiso(i + 0.56, j + 0.2), baseH + 4),
+          d3 = oup(oiso(i + 0.56, j + 0.2), baseH + 26), d4 = oup(oiso(i + 0.56, j - 0.18), baseH + 26);
+      poly(c, [d1, d2, d3, d4], '#54371d');
+      line(c, d1[0], d1[1] - 11, d2[0], d2[1] - 11, 'rgba(20,12,4,0.5)', 1);
+      ellipse(c, (d1[0] + d2[0]) / 2 + 3, (d1[1] + d2[1]) / 2 - 8, 1.6, 1.6, '#c8a165');
+      /* 脇の段ボール箱と道具箱 */
+      obox(c, i + 0.62, j + 0.28, i + 0.98, j + 0.6, baseH, baseH + 11, '#b08d57', '#96754a', '#a3804f');
+      obox(c, i + 0.66, j + 0.32, i + 0.94, j + 0.56, baseH + 11, baseH + 17, '#a3804f', '#8a6a42', '#96754a');
+      obox(c, i - 0.95, j + 0.3, i - 0.62, j + 0.58, baseH, baseH + 8, '#7d8a94', '#67737d', '#71808a');
+    }
+
+    /* 書庫の立て看板（元御社の小屋。裏庭では書庫になった） */
+    function drawLibrarySign(c) {
+      var B = oiso(12.15, 2.95);
+      ellipse(c, B[0], B[1], 16, 5, 'rgba(20,30,10,0.25)');
+      rect(c, B[0] - 13, B[1] - 8, 3, 8, '#38220f');
+      rect(c, B[0] + 10, B[1] - 8, 3, 8, '#38220f');
+      rect(c, B[0] - 21, B[1] - 42, 42, 35, '#38220f');
+      rect(c, B[0] - 18.5, B[1] - 39.5, 37, 30, '#f2ecd9');
+      c.fillStyle = '#7e2f2a';
+      c.font = '19px "DotGothic16", sans-serif';
+      c.textAlign = 'center';
+      c.fillText('書庫', B[0], B[1] - 20);
+      c.fillStyle = '#8a6a3a';
+      c.font = '8px "DotGothic16", sans-serif';
+      c.fillText('過去の紙面', B[0], B[1] - 11.5);
+    }
+
+    /* 丘の上の謎の不思議な扉（ガーデン🪴への入口。看板・説明なし。
+       どこにもつながってなさそうな扉が、丘の上に立っている） */
+    function drawMysteryDoor(c, i, j, baseH) {
+      var B = oup(oiso(i, j), baseH);
+      ellipse(c, B[0], B[1] + 2, 27, 9, 'rgba(20,30,10,0.28)');
+      /* 扉のまわりの、うっすらした光 */
+      ellipse(c, B[0], B[1] - 25, 25, 29, 'rgba(150,225,205,0.16)');
+      ellipse(c, B[0], B[1] - 25, 17, 22, 'rgba(255,235,180,0.13)');
+      /* 踏み石 */
+      ellipse(c, B[0] - 4, B[1] + 5, 13, 4.5, '#9a927f');
+      ellipse(c, B[0] + 9, B[1] + 9, 10, 3.6, '#8d8578');
+      /* 石の柱 */
+      rect(c, B[0] - 20, B[1] - 46, 6, 46, '#6d675c');
+      rect(c, B[0] + 14, B[1] - 46, 6, 46, '#5d574e');
+      rect(c, B[0] - 20, B[1] - 46, 2, 46, 'rgba(255,240,210,0.22)');
+      rect(c, B[0] - 22, B[1] - 50, 10, 5, '#7d7668');
+      rect(c, B[0] + 12, B[1] - 50, 10, 5, '#6d675c');
+      /* アーチ型の扉（深い青緑。少しだけ開いていて光が漏れる） */
+      c.beginPath();
+      c.moveTo(B[0] - 14, B[1]);
+      c.lineTo(B[0] - 14, B[1] - 36);
+      c.quadraticCurveTo(B[0] - 14, B[1] - 52, B[0], B[1] - 52);
+      c.quadraticCurveTo(B[0] + 14, B[1] - 52, B[0] + 14, B[1] - 36);
+      c.lineTo(B[0] + 14, B[1]);
+      c.closePath();
+      c.fillStyle = '#274b5c'; c.fill();
+      c.strokeStyle = '#14242e'; c.lineWidth = 2; c.stroke();
+      /* 縦板の線 */
+      line(c, B[0] - 7, B[1] - 47, B[0] - 7, B[1] - 1, 'rgba(10,24,32,0.55)', 1.4);
+      line(c, B[0], B[1] - 51, B[0], B[1] - 1, 'rgba(10,24,32,0.55)', 1.4);
+      line(c, B[0] + 7, B[1] - 47, B[0] + 7, B[1] - 1, 'rgba(10,24,32,0.55)', 1.4);
+      /* 鉄の帯 */
+      rect(c, B[0] - 14, B[1] - 34, 28, 3.4, '#35322d');
+      rect(c, B[0] - 14, B[1] - 12, 28, 3.4, '#35322d');
+      /* 開いた隙間から漏れる光 */
+      line(c, B[0] + 12.6, B[1] - 38, B[0] + 12.6, B[1] - 2, 'rgba(255,232,170,0.95)', 2.2);
+      /* 真鍮の取っ手と鍵穴 */
+      ellipse(c, B[0] + 8.5, B[1] - 23, 2.6, 2.6, '#d8b25c');
+      ellipse(c, B[0] + 8.5, B[1] - 27.5, 1.3, 1.8, '#8a6a2a');
+      /* アーチの上の小さい△（説明はない） */
+      c.beginPath();
+      c.moveTo(B[0], B[1] - 60);
+      c.lineTo(B[0] + 5, B[1] - 52);
+      c.lineTo(B[0] - 5, B[1] - 52);
+      c.closePath();
+      c.strokeStyle = '#d8b25c'; c.lineWidth = 1.8; c.stroke();
+      /* 柱に絡む蔦 */
+      ellipse(c, B[0] - 18, B[1] - 40, 4.5, 3.2, '#3c6b2f');
+      ellipse(c, B[0] - 16, B[1] - 30, 3.6, 2.6, '#477a34');
+      ellipse(c, B[0] + 18, B[1] - 36, 4.2, 3, '#356128');
+      ellipse(c, B[0] + 16.5, B[1] - 18, 3.4, 2.4, '#3c6b2f');
+    }
+
+    function drawStandAshtray(c) {
+      var B = oiso(3.2, 10.55);
+      ellipse(c, B[0], B[1], 8, 3, 'rgba(20,30,10,0.25)');
+      rect(c, B[0] - 1.2, B[1] - 16, 2.4, 16, '#4a4a50');
+      ellipse(c, B[0], B[1] - 1, 5.5, 1.9, '#3a3a40');
+      poly(c, [[B[0] - 9.5, B[1] - 21.5], [B[0] + 9.5, B[1] - 21.5], [B[0] + 6, B[1] - 16], [B[0] - 6, B[1] - 16]], '#6d7278');
+      ellipse(c, B[0], B[1] - 21.5, 9.5, 3.4, '#9aa1a8');
+      ellipse(c, B[0], B[1] - 21.5, 6, 2.1, '#7d7468');
+      /* 休ませたタバコと細い煙 */
+      line(c, B[0] - 7.5, B[1] - 22.5, B[0] - 0.5, B[1] - 24, '#f2efe8', 1.9);
+      rect(c, B[0] - 0.5, B[1] - 24.8, 2.4, 1.7, '#e08a3c');
+      line(c, B[0] + 1.8, B[1] - 24.5, B[0] + 3.2, B[1] - 29, 'rgba(230,230,235,0.55)', 1.2);
+      line(c, B[0] + 3.2, B[1] - 29, B[0] + 2.2, B[1] - 33, 'rgba(230,230,235,0.35)', 1.2);
+    }
+
+    function drawSteps(c) {
+      obox(c, 5.25, 3.94, 6.15, 4.26, 0, 12, '#9a927f', '#847c6c', '#8d8578');
+      obox(c, 5.25, 4.20, 6.15, 4.52, 0, 8, '#9a927f', '#847c6c', '#8d8578');
+      obox(c, 5.25, 4.46, 6.15, 4.78, 0, 4, '#9a927f', '#847c6c', '#8d8578');
+    }
+    function drawBridge(c) {
+      obox(c, 5.92, 13.92, 7.08, 16.08, 1, 4.5, '#8a5a30', '#654222', '#755026');
+      var k, jp;
+      for (k = 1; k < 5; k++) {
+        jp = 13.92 + k * 0.43;
+        var p1 = oup(oiso(5.94, jp), 4.5), p2 = oup(oiso(7.06, jp), 4.5);
+        line(c, p1[0], p1[1], p2[0], p2[1], 'rgba(40,22,8,0.4)', 1);
+      }
+      obox(c, 5.92, 13.95, 6.04, 16.05, 11, 13, '#6e4525', '#54371d', '#5d3a1c');
+      obox(c, 6.96, 13.95, 7.08, 16.05, 11, 13, '#6e4525', '#54371d', '#5d3a1c');
+      [14.0, 15.0, 16.0].forEach(function (jj) {
+        obox(c, 5.92, jj, 6.04, jj + 0.1, 4.5, 13, '#54371d', '#472a14', '#4c2f18');
+        obox(c, 6.96, jj, 7.08, jj + 0.1, 4.5, 13, '#54371d', '#472a14', '#4c2f18');
+      });
+    }
+
+    function drawPier(c) {
+      /* 桟橋（2026-12-07 微調整その5の7番）：川の北岸（y13.6）から
+         水面へ突き出す木のデッキ。先端は y15.4 で、杭が水に刺さる。
+         歩ける範囲は BLOCK_RECTS の川の抜きと一致させてある */
+      obox(c, 10.0, 14.9, 10.18, 15.08, -5, 3, '#54371d', '#472a14', '#4c2f18');
+      obox(c, 10.82, 14.9, 11.0, 15.08, -5, 3, '#54371d', '#472a14', '#4c2f18');
+      obox(c, 9.9, 13.6, 11.1, 15.4, 0, 3, '#8a5a30', '#654222', '#755026');
+      var k, ip, p1, p2;
+      for (k = 1; k < 5; k++) {
+        ip = 13.6 + k * 0.36;
+        p1 = oup(oiso(9.92, ip), 3); p2 = oup(oiso(11.08, ip), 3);
+        line(c, p1[0], p1[1], p2[0], p2[1], 'rgba(40,22,8,0.4)', 1);
+      }
+    }
+
+    /* 神社（2026-12-08 本人の希望）：橋を渡った先の南岸テラスに建つ
+       小さな神社。朱い鳥居をくぐると砂利の参道の先に小さな祠があり、
+       両脇に石灯籠が立つ。祠の footprint は BLOCK_RECTS と一致 */
+    function drawShrineTorii(c) {
+      var verm = '#c1442e', vermL = '#a83a27', vermR = '#8e2f21';
+      /* 柱（橋の正面、参道の入口） */
+      obox(c, 6.02, 16.22, 6.18, 16.38, 0, 24, verm, vermL, vermR);
+      obox(c, 6.82, 16.22, 6.98, 16.38, 0, 24, verm, vermL, vermR);
+      /* 中柱 */
+      obox(c, 6.43, 16.24, 6.57, 16.36, 15, 24, verm, vermL, vermR);
+      /* 下の貫 */
+      obox(c, 5.82, 16.25, 7.18, 16.35, 15, 18.5, verm, vermL, vermR);
+      /* 上の笠木（少し反らせる代わりに両端を落とす） */
+      obox(c, 5.58, 16.23, 7.42, 16.37, 24, 28, verm, vermL, vermR);
+      obox(c, 5.58, 16.23, 5.78, 16.37, 22.5, 24, verm, vermL, vermR);
+      obox(c, 7.22, 16.23, 7.42, 16.37, 22.5, 24, verm, vermL, vermR);
+    }
+    function drawShrineLantern(c, i, j) {
+      var st = '#9a958c', stL = '#8a857c', stR = '#7e7971';
+      obox(c, i - 0.13, j - 0.13, i + 0.13, j + 0.13, 0, 2.5, st, stL, stR);
+      obox(c, i - 0.05, j - 0.05, i + 0.05, j + 0.05, 2.5, 9, st, stL, stR);
+      obox(c, i - 0.15, j - 0.15, i + 0.15, j + 0.15, 9, 15, st, stL, stR);
+      /* 火袋の明かり（+j 面と +i 面） */
+      var w1 = fJ(i - 0.07, j + 0.15, 10.5), w2 = fJ(i + 0.07, j + 0.15, 10.5),
+          w3 = fJ(i + 0.07, j + 0.15, 13.5), w4 = fJ(i - 0.07, j + 0.15, 13.5);
+      poly(c, [w1, w2, w3, w4], '#ffe9a8');
+      var v1 = fI(i + 0.15, j - 0.07, 10.5), v2 = fI(i + 0.15, j + 0.07, 10.5),
+          v3 = fI(i + 0.15, j + 0.07, 13.5), v4 = fI(i + 0.15, j - 0.07, 13.5);
+      poly(c, [v1, v2, v3, v4], '#f7d98c');
+      obox(c, i - 0.2, j - 0.2, i + 0.2, j + 0.2, 15, 17.5, st, stL, stR);
+      var tp = oup(oiso(i, j), 20);
+      ellipse(c, tp[0], tp[1], 3.2, 2, st);
+    }
+    function drawShrine(c) {
+      /* 砂利の参道・境内（南岸テラスの上の敷き砂利） */
+      var g1 = oiso(5.55, 16.08), g2 = oiso(10.45, 16.08), g3 = oiso(10.45, 17.92), g4 = oiso(5.55, 17.92);
+      poly(c, [g1, g2, g3, g4], '#cbb98d');
+      var k, sx, sy;
+      for (k = 0; k < 26; k++) {
+        sx = 5.8 + rnd() * 4.4; sy = 16.3 + rnd() * 1.45;
+        var sp = oiso(sx, sy);
+        rect(c, sp[0], sp[1], 2, 1.2, rnd() < 0.5 ? 'rgba(120,90,40,0.30)' : 'rgba(255,246,220,0.4)');
+      }
+      /* 祠本体：石の基壇→白木の社殿→石板色の切妻屋根 */
+      obox(c, 7.95, 16.45, 9.25, 17.45, 0, 5, '#9a958c', '#8a857c', '#7e7971');
+      obox(c, 8.05, 16.55, 9.15, 17.35, 5, 24, '#e8dcc2', '#d9c9a8', '#cdbd97');
+      /* 扉（+j 面）と賽銭箱 */
+      var d1 = fJ(8.42, 17.35, 7), d2 = fJ(8.78, 17.35, 7), d3 = fJ(8.78, 17.35, 20), d4 = fJ(8.42, 17.35, 20);
+      poly(c, [d1, d2, d3, d4], '#5b4232');
+      line(c, (d1[0] + d2[0]) / 2, d1[1] - 2, (d1[0] + d2[0]) / 2, d3[1] + 2, 'rgba(30,18,8,0.6)', 1.2);
+      var kp = fJ(8.6, 17.35, 13);
+      ellipse(c, kp[0], kp[1], 1.8, 1.8, '#ecd28a');
+      obox(c, 8.38, 17.38, 8.82, 17.62, 0, 4.5, '#8a5a30', '#654222', '#755026');
+      /* 屋根（切妻。棟は i 方向） */
+      var jm = 16.95, eaveH = 26, ridgeH = 37;
+      var e0 = oup(oiso(7.87, 16.37), eaveH), e1 = oup(oiso(9.33, 16.37), eaveH);
+      var e2 = oup(oiso(9.33, 17.53), eaveH), e3 = oup(oiso(7.87, 17.53), eaveH);
+      var r0 = oup(oiso(7.87, jm), ridgeH), r1 = oup(oiso(9.33, jm), ridgeH);
+      poly(c, [e0, e1, r1, r0], '#454f58');
+      var gt0 = oup(oiso(9.15, 16.55), 24), gt1 = oup(oiso(9.15, 17.35), 24), gt2 = oup(oiso(9.15, jm), ridgeH);
+      poly(c, [gt0, gt1, gt2], '#e2d3b2');
+      poly(c, [e3, e2, r1, r0], '#59636d');
+      /* 棟の飾り（小さな金の鰹木） */
+      var rb = oup(oiso(8.6, jm), ridgeH + 2.5);
+      rect(c, rb[0] - 7, rb[1] - 1.5, 14, 3, '#c8a165');
+      /* 石灯籠（参道の両脇） */
+      drawShrineLantern(c, 7.35, 17.35);
+      drawShrineLantern(c, 9.85, 17.35);
+    }
+
+    function renderOutStatic() {
+      seed = 20261203;
+      waterTiles = []; lampPts = []; smokePts = [];
+      var c = outStaticC.getContext('2d');
+      c.clearRect(0, 0, OW, OH);
+      rect(c, 0, 0, OW, OH, '#131a10');
+      ellipse(c, 468, 472, 430, 85, 'rgba(0,0,0,0.35)');
+      var s, i, j;
+      for (s = 0; s <= ONI + ONJ; s++) {
+        for (i = 0; i < ONI; i++) {
+          j = s - i;
+          if (j < 0 || j >= ONJ) continue;
+          drawOutTile(c, i, j);
+        }
+      }
+      var objs = [
+        { k: 3.9, f: function () { drawHouse(c, { i0: 0.1, j0: 0.1, i1: 2.0, j1: 1.9, baseH: TERR, wallH: 28, roofH: 20, doorU: 0.5, chimney: true }); } },
+        { k: 4.0, f: function () { drawTree(c, 0.7, 3.3, TERR, 1.0); } },
+        { k: 4.5, f: function () { drawBush(c, 2.2, 2.3, TERR, 1.0); } },
+        { k: 6.3, f: function () { drawHouse(c, { i0: 2.3, j0: 0.05, i1: 4.3, j1: 1.95, baseH: TERR, wallH: 26, roofH: 19, doorU: 0.42, shop: true }); } },
+        { k: 6.9, f: function () { drawShopSign(c); } },
+        { k: 6.6, f: function () { drawTree(c, 1.1, 5.5, 0, 1.15); } },
+        { k: 7.05, f: function () { drawLamp(c, 2.5, 4.2, 0); } },
+        { k: 10.4, f: function () { drawHouse(c, { i0: 4.6, j0: 0.6, i1: 7.6, j1: 2.8, baseH: TERR, wallH: 36, roofH: 26, doorU: 0.43, dormer: true, chimney: true, inn: true }); } },
+        { k: 10.5, f: function () { drawTree(c, 4.9, 5.6, 0, 1.0); } },
+        { k: 10.9, f: function () { drawSteps(c); } },
+        { k: 11.0, f: function () { drawTree(c, 7.5, 3.5, TERR, 0.9); } },
+        { k: 11.1, f: function () { drawBush(c, 8.0, 3.1, TERR, 0.95); } },
+        { k: 11.2, f: function () { drawTree(c, 0.9, 10.3, 0, 1.05); } },
+        { k: 12.8, f: function () { drawLamp(c, 8.6, 4.2, 0); } },
+        { k: 12.95, f: function () { drawBench(c, 2.6, 10.35, 0); } },
+        { k: 13.1, f: function () { drawBush(c, 9.5, 3.6, 0, 1.0); } },
+        { k: 13.4, f: function () { drawBench(c, 4.7, 8.7, 0); } },
+        { k: 13.75, f: function () { drawStandAshtray(c); } },
+        { k: 5.6, f: function () { drawShed(c, 12.8, 1.9, 0); } },
+        { k: 15.1, f: function () { drawLibrarySign(c); } },
+        { k: 25.0, f: function () { drawMysteryDoor(c, 18.15, 6.85, HILLH); } },
+        { k: 15.5, f: function () { drawTree(c, 5.5, 10.0, 0, 0.95); } },
+        { k: 16.15, f: function () { drawLamp(c, 6.45, 9.7, 0); } },
+        { k: 16.4, f: function () { drawTree(c, 8.6, 7.8, 0, 1.1); } },
+        { k: 19.2, f: function () { drawTree(c, 12.8, 6.4, 0, 0.9); } },
+        { k: 20.8, f: function () { drawKomaBase(c); } },
+        { k: 21.05, f: function () { drawKomaSign(c); } },
+        { k: 21.5, f: function () { drawTree(c, 15.2, 6.3, HILLH, 1.0); } },
+        { k: 22.3, f: function () { drawOffice(c, 15.5, 0.2, 19.1, 3.2, 104); } },
+        { k: 22.6, f: function () { drawLamp(c, 17.3, 4.6, 0); } },
+        { k: 23.2, f: function () { drawBridge(c); } },
+        { k: 23.4, f: function () { drawShrine(c); } },
+        { k: 23.6, f: function () { drawShrineTorii(c); } },
+        { k: 24.2, f: function () { drawLamp(c, 16.6, 7.6, HILLH); } },
+        { k: 26.4, f: function () { drawPier(c); } },
+        { k: 24.9, f: function () { drawBush(c, 18.9, 6.0, HILLH, 1.0); } },
+        { k: 26.0, f: function () { drawTree(c, 17.8, 8.2, HILLH, 1.1); } },
+        { k: 26.7, f: function () { drawTree(c, 16.4, 10.3, HILLH, 0.9); } },
+        { k: 31.9, f: function () { drawTree(c, 18.6, 13.3, 0, 0.95); } }
+      ];
+      objs.sort(function (a, b) { return a.k - b.k; });
+      for (i = 0; i < objs.length; i++) objs[i].f();
+      drawHillFlower(c);
+      drawRiverTrash(c);
+    }
+
+    /* 育成（hill）：丘の滞在累計で 芽→蕾→青い花🩵 が育つ */
+    function drawHillFlower(c) {
+      var st = gStage('hill');
+      if (st <= 0) return;
+      var B = oup(oiso(16.6, 8.2), HILLH);
+      line(c, B[0], B[1], B[0], B[1] - 7, '#3f7a3a', 1.4);
+      ellipse(c, B[0] - 2.6, B[1] - 4.5, 2.8, 1.6, '#4c8a42');
+      ellipse(c, B[0] + 2.6, B[1] - 6, 2.8, 1.6, '#5da24e');
+      if (st === 2) {
+        ellipse(c, B[0], B[1] - 10, 2.6, 3.4, '#5da24e');
+        rect(c, B[0] - 1, B[1] - 13.5, 2, 2, '#e89bb4');
+      } else if (st >= 3) {
+        ellipse(c, B[0], B[1] - 12, 4.6, 3.4, '#7cc7e8');
+        ellipse(c, B[0] - 3.4, B[1] - 10.4, 3, 2.2, '#a5dcf5');
+        ellipse(c, B[0] + 3.4, B[1] - 10.4, 3, 2.2, '#a5dcf5');
+        ellipse(c, B[0], B[1] - 11.6, 1.5, 1.5, '#fff7d6');
+      }
+    }
+
+    /* 育成（trash）：川・桟橋・橋の滞在累計でゴミが溜まる（最大8個。
+       ゴミ拾いで減る） */
+    function drawRiverTrash(c) {
+      var n = gStage('trash'), k2;
+      var spots = [[2.5, 13.75], [4.3, 14.35], [8.4, 13.8], [12.6, 14.3], [15.9, 13.75], [18.6, 14.4], [6.9, 15.3], [14.1, 15.1]];
+      for (k2 = 0; k2 < n && k2 < spots.length; k2++) {
+        var sp = spots[k2];
+        var B = oup(oiso(sp[0], sp[1]), sp[1] >= 14 ? -3 : 0);
+        var kind = k2 % 4;
+        if (kind === 0) {
+          rect(c, B[0] - 2, B[1] - 5, 4.4, 5, '#c8ccd0');
+          rect(c, B[0] - 2, B[1] - 5, 4.4, 1.4, '#9aa0a6');
+        } else if (kind === 1) {
+          rect(c, B[0] - 1.4, B[1] - 6, 2.8, 6, '#3f7a4a');
+          rect(c, B[0] - 0.7, B[1] - 8, 1.4, 2, '#3f7a4a');
+        } else if (kind === 2) {
+          ellipse(c, B[0], B[1] - 2, 4.4, 2.6, '#e8e6de');
+          rect(c, B[0] - 1, B[1] - 5.4, 2, 1.6, '#d8d5cc');
+        } else {
+          ellipse(c, B[0], B[1] - 2, 4.6, 3, '#2e2a26');
+          ellipse(c, B[0], B[1] - 2, 2, 1.3, '#3d6f9e');
+        }
+      }
+    }
+
+    function renderOutFrame(now) {
+      var t = now / 1000;
+      var vs = cv.width / OW;
+      ctx.setTransform(vs, 0, 0, vs, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, OW, OH);
+      ctx.drawImage(outStaticC, 0, 0);
+      /* 川と池のきらめき */
+      ctx.fillStyle = 'rgba(205,235,255,0.75)';
+      var i, wp;
+      for (i = 0; i < waterTiles.length; i++) {
+        wp = waterTiles[i];
+        var a = 0.5 + 0.5 * Math.sin(t * 1.8 + wp.ph);
+        if (a > 0.55) ctx.fillRect(wp.x - 3 + Math.sin(wp.ph) * 4, wp.y, 6, 1.6);
+      }
+      /* 煙突の煙 */
+      var si, q, ph, sx, sy;
+      for (si = 0; si < smokePts.length; si++) {
+        var sp0 = smokePts[si];
+        for (q = 0; q < 3; q++) {
+          ph = ((t * 0.25 + q / 3 + si * 0.37) % 1);
+          sx = sp0[0] + ph * 10 + Math.sin(t * 0.8 + q * 2.1 + si) * 2;
+          sy = sp0[1] - ph * 30;
+          ellipse(ctx, sx, sy, 2.5 + ph * 5, 2 + ph * 3.5, 'rgba(225,225,230,' + (0.34 * (1 - ph)) + ')');
+        }
+      }
+      /* 夕方は色味を落として街灯をともす */
+      if (mode === 'dusk') {
+        ctx.fillStyle = 'rgba(24,20,54,0.26)';
+        ctx.fillRect(0, 0, OW, OH);
+        ctx.globalCompositeOperation = 'lighter';
+        for (i = 0; i < lampPts.length; i++) glow(ctx, lampPts[i][0], lampPts[i][1], 40, 0.20);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      var vg = ctx.createRadialGradient(470, 300, 200, 470, 320, 560);
+      vg.addColorStop(0, 'rgba(8,5,16,0)');
+      vg.addColorStop(1, 'rgba(8,5,16,0.22)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, OW, OH);
+      /* 独楽アスレチックの回転（台と看板は静止画側） */
+      updatePekiOut(now);
+      drawKomaAthletic(now);
+      /* 外を走るペキは、🐧との前後関係（gy の大小）で描く順を変える */
+      var pekiOutFront = pekiOut.gy >= walker.gy;
+      if (!pekiOutFront) drawPekiOutSprite(now);
+      if (walker.scene === 'out') drawWalkerSprite(now);
+      else { outPenHitRect[0] = -200; outPenHitRect[1] = -200; outPenHitRect[2] = -190; outPenHitRect[3] = -190; }
+      if (pekiOutFront) drawPekiOutSprite(now);
+      drawHighlight(now);
+      ctx.setTransform(vs, 0, 0, vs, 0, 0);
+    }
+
+    function rectOf(pts, pad) {
+      var xs = pts.map(function (p) { return p[0]; });
+      var ys = pts.map(function (p) { return p[1]; });
+      return [Math.min.apply(null, xs) - pad, Math.min.apply(null, ys) - pad,
+              Math.max.apply(null, xs) + pad, Math.max.apply(null, ys) + pad];
+    }
+    var outPenHitRect = [-200, -200, -190, -190];
+    var OUT_ITEMS = (function () {
+      return [
+        { id: 'shed', name: '書庫', desc: '元御社の小屋。裏庭では書庫になって、過去の紙面が入っている。',
+          rect: (function () { var B = oiso(12.8, 1.9); return [B[0] - 58, B[1] - 54, B[0] + 36, B[1] + 26]; })() },
+        { id: 'gardendoor', name: '謎の扉', desc: '',
+          rect: (function () { var B = oup(oiso(18.15, 6.85), HILLH); return [B[0] - 26, B[1] - 66, B[0] + 26, B[1] + 14]; })() },
+        { id: 'odoor', name: '家のドア', desc: '部屋の中への入口。タップで中へ戻る。', action: 'room',
+          rect: rectOf([fJ(5.62, 2.8, TERR), fJ(6.16, 2.8, TERR), fJ(6.16, 2.8, TERR + 32), fJ(5.62, 2.8, TERR + 32)], 9) },
+        { id: 'pond', name: '公園の池', desc: '公園の中の小さな池。睡蓮の葉が浮かんでいて、水面がときどき光る。機能は持たない、絵だけの装飾として置いてある（あとで使うかも）。', rect: rectOf([oiso(1, 8), oiso(3, 8), oiso(3, 10), oiso(1, 10)], 4) },
+        { id: 'inn', name: 'ぺん銀の家', desc: '木組みと青い瓦屋根の、ぺん銀の家。造りは宿屋風だけど、看板は「家」。ドーマー窓付きで、煙突からは煙がのぼる。部屋の中はこの家の中。', rect: rectOf([oup(oiso(4.6, 0.6), TERR + 64), oup(oiso(7.6, 0.6), TERR + 40), oup(oiso(7.6, 2.8), TERR), oup(oiso(4.6, 2.8), TERR)], 5) },
+        { id: 'shop', name: '商店（買わないリスト）', desc: '街の商店。赤い庇と「店」の看板の前に、「買わないリスト」の立て看板が立っている。買ってはいけないものリストの入口はここ。本番ではリストの項目がここに並ぶ。', rect: rectOf([oup(oiso(2.3, 0.05), TERR + 47), oup(oiso(4.3, 0.05), TERR + 47), oup(oiso(4.3, 2.95), 0), oup(oiso(2.3, 2.95), 0)], 5) },
+        { id: 'office', name: '会社', desc: 'ガラス張りのビル。窓明かりがいくつかついていて、屋上には小屋とアンテナ。街いちばんの背高。', rect: rectOf([oup(oiso(15.5, 0.2), 122), oup(oiso(19.1, 0.2), 122), oup(oiso(19.1, 3.2), 0), oup(oiso(15.5, 3.2), 0)], 5) },
+        { id: 'town', name: '街の家々', desc: '段々の上に並ぶ木組みの家々。商店は別にタップできる（買わないリストの入口）。', rect: rectOf([oup(oiso(0.1, 0.1), TERR + 50), oup(oiso(2.2, 0.05), TERR + 47), oup(oiso(2.2, 1.95), TERR), oup(oiso(0.1, 1.9), TERR)], 5) },
+        { id: 'hill', name: '小さな丘', desc: 'マップの東にある、なだらかな小さい丘。明るい芝に木が3本と植え込み、街灯が1本立っていて、花もちらほら咲いている。のぼると少しだけ見晴らしがいい。', floor: true, rect: rectOf([oup(oiso(14, 5), HILLH), oup(oiso(20, 5), HILLH), oup(oiso(20, 12), HILLH), oup(oiso(14, 12), HILLH)], 4) },
+        { id: 'park', name: '公園', desc: '木とベンチのある草地。池があって、花もちらほら。川へ続く小道が通っている。片隅には独楽アスレチックができた。', floor: true, rect: rectOf([oiso(0, 5), oiso(13.5, 5), oiso(13.5, 13.9), oiso(0, 13.9)], 2) },
+        { id: 'komaath', name: '独楽アスレチック', desc: '公園の片隅に増設した、「独楽」の看板付きの回転台アスレチック（試作で作った大きい方）。独楽は1個で、🐧が台に乗ると、ペキが家から超速ダッシュでダーっと走ってきて、盤の向かい側に乗る。2人で向かい合って一緒にクルクル回る。タップするとスピード調整と回転数・ωのパネルが開いて、🐧が台までダーっと走ってきて乗る。……なんの役にも立たない。', rect: (function () { var C = oiso(11.3, 9.5); return [C[0] - 88, C[1] - 46, C[0] + 64, C[1] + 10]; })() },
+        { id: 'river', name: '川と橋', desc: 'マップの手前を流れる川。木の橋がかかっていて、水面がきらきら光る。橋のたもとに立つと川の滞在になる。近づくと水の音が近接連動でフェードインする（音の設定は全体設定のスライダー）。', rect: rectOf([oiso(0, 13.95), oiso(20, 13.95), oiso(20, 16), oiso(0, 16)], 2) },
+        { id: 'pier', name: '桟橋', desc: '川の北岸から水面に突き出した木の桟橋。先端は川の真上なので、水の音がいちばん近く聞こえる。タップすると桟橋まで歩いて、桟橋の滞在になる。', rect: rectOf([oup(oiso(9.9, 13.6), 3), oup(oiso(11.1, 13.6), 3), oiso(11.1, 15.4), oiso(9.9, 15.4)], 3) },
+        { id: 'shrine', name: '神社', desc: '橋を渡った先、川の南岸の小さなテラスに建つ神社。朱い鳥居と小さな祠、石灯籠がある。タップすると橋を渡ってお参りに行く。', rect: rectOf([oup(oiso(5.6, 16.05), 30), oup(oiso(10.4, 16.05), 30), oiso(10.4, 17.9), oiso(5.6, 17.9)], 4) },
+        { id: 'oashtray', name: '公園の灰皿', desc: '公園のベンチ横に立つ、大きめのスタンド灰皿。バルコニーの灰皿と同じ「タバコ」カウントで、どっちで吸っても本数は合算される（本番の🍆部屋と同仕様）。', rect: (function () { var B = oiso(3.2, 10.55); return [B[0] - 15, B[1] - 38, B[0] + 15, B[1] + 4]; })() },
+        { id: 'open', name: '極小ペンギン', desc: '32pxの極小アイソメペンギン。部屋の中と同じ大きさで、街や公園、丘を歩き回っている。会社の前にも立ち寄る。建物や池・川、家の前の階段みたいな通れないマスは避けて歩く。たまに座って休む。床をタップするとそこまで歩いて行くよ。', rect: outPenHitRect }
+      ];
+    })();
+
+
+    /* 「ペンギン試作・アイソメ」の16x16ドット絵を、そのまま極小32px
+       （1ドット=2px）で使う。K=体, W=白, Y=黄, G=羽グレー, .=透明。
+       方向は対角4つ：南東↘・南西↙は顔が見える向き、北東↗・北西↖は後ろ姿寄り。 */
+    var ISO_PAL = { K: '#17181c', W: '#ffffff', Y: '#f2b705', G: '#7d838c' };
+    var SE_IDLE = [
+      ".....KKKKKK.....",
+      "...KKKKKKKKKK...",
+      "..KKKKKKKKKKKK..",
+      "..KKWKKKKKKWKK..",
+      "..KWKWKKKKWKWK..",
+      "..KKWKKKKKKWKK..",
+      ".YYKKKKKYYYKKYY.",
+      "..KKKKKKKYYKKKK.",
+      ".KKKKWWWWWWWKKK.",
+      "GGKKKWWWWWWWKKGG",
+      "GGKKKWWWWWWWKKGG",
+      "GGKKKWWWWWWWKKGG",
+      "..KKKWWWWWWWKKK.",
+      "..KKKKKKKKKKKK..",
+      "..YYYY....YYYY..",
+      "................"
+    ];
+    var SE_WALK1 = [
+      ".....KKKKKK.....",
+      "...KKKKKKKKKK...",
+      "..KKKKKKKKKKKK..",
+      "..KKWKKKKKKWKK..",
+      "..KWKWKKKKWKWK..",
+      "..KKWKKKKKKWKK..",
+      ".YYKKKKKYYYKKYY.",
+      "..KKKKKKKYYKKKK.",
+      ".KKKKWWWWWWWKKK.",
+      "GGKKKWWWWWWWKKGG",
+      "GGKKKWWWWWWWKKGG",
+      "GGKKKWWWWWWWKKGG",
+      "..KKKWWWWWWWKKK.",
+      "..KKKKKKKKKKKK..",
+      "..YYYY.....YYYY.",
+      "................"
+    ];
+    var SE_WALK2 = [
+      "................",
+      ".....KKKKKK.....",
+      "...KKKKKKKKKK...",
+      "..KKKKKKKKKKKK..",
+      "..KKWKKKKKKWKK..",
+      "..KWKWKKKKWKWK..",
+      "..KKWKKKKKKWKK..",
+      ".YYKKKKKYYYKKYY.",
+      "..KKKKKKKYYKKKK.",
+      ".KKKKWWWWWWWKKK.",
+      "GGKKKWWWWWWWKKGG",
+      "GGKKKWWWWWWWKKGG",
+      "GGKKKWWWWWWWKKGG",
+      "..KKKWWWWWWWKKK.",
+      "..KKKKKKKKKKKK..",
+      "...YYYY...YYYY.."
+    ];
+    var SE_SIT = [
+      "................",
+      ".....KKKKKK.....",
+      "...KKKKKKKKKK...",
+      "..KKKKKKKKKKKK..",
+      "..KKWKKKKKKWKK..",
+      "..KWKWKKKKWKWK..",
+      ".YYKKKKKYYYKKYY.",
+      "..KKKKKKKYYKKKK.",
+      ".KKKKWWWWWWWKKK.",
+      "GGGKKWWWWWWWKKGG",
+      "GGGKKWWWWWWWKKGG",
+      "KKKKKWWWWWWWKKKK",
+      ".KKKKKKKKKKKKKK.",
+      ".KKKKKKKKKKKKKK.",
+      ".YYYY......YYYY.",
+      ".YYYY......YYYY."
+    ];
+    var NE_IDLE = [
+      ".....KKKKKK.....",
+      "...KKKKKKKKKK...",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "...KKKKKKKKKK...",
+      "....KKKKKKKK....",
+      ".KKKKKKKKKKKKKK.",
+      "GGKKKKKKKKKKKKGG",
+      ".GKKKKKKKKKKKKGG",
+      ".GKKKKKKKKKKKKGG",
+      ".KKKKKKKKKKKKKGG",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "..YYY......YYYY.",
+      "................"
+    ];
+    var NE_WALK1 = [
+      ".....KKKKKK.....",
+      "...KKKKKKKKKK...",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "...KKKKKKKKKK...",
+      "....KKKKKKKK....",
+      ".KKKKKKKKKKKKKK.",
+      "GGKKKKKKKKKKKKGG",
+      ".GKKKKKKKKKKKKGG",
+      ".GKKKKKKKKKKKKGG",
+      ".KKKKKKKKKKKKKGG",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "..YYY...........",
+      "...........YYYY."
+    ];
+    var NE_WALK2 = [
+      "................",
+      ".....KKKKKK.....",
+      "...KKKKKKKKKK...",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "...KKKKKKKKKK...",
+      "....KKKKKKKK....",
+      ".KKKKKKKKKKKKKK.",
+      "GGKKKKKKKKKKKKGG",
+      ".GKKKKKKKKKKKKGG",
+      ".GKKKKKKKKKKKKGG",
+      ".KKKKKKKKKKKKKGG",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "...YYY....YYY..."
+    ];
+    var NE_SIT = [
+      "................",
+      ".....KKKKKK.....",
+      "...KKKKKKKKKK...",
+      "..KKKKKKKKKKKK..",
+      "..KKKKKKKKKKKK..",
+      "...KKKKKKKKKK...",
+      "....KKKKKKKK....",
+      ".KKKKKKKKKKKKKK.",
+      "GGGKKKKKKKKKKGGG",
+      "GG.KKKKKKKKKKGGG",
+      "GG.KKKKKKKKKKGGG",
+      "KKKKKKKKKKKKKKKK",
+      ".KKKKKKKKKKKKKK.",
+      ".KKKKKKKKKKKKKK.",
+      ".YYYY......YYYY.",
+      ".YYYY......YYYY."
+    ];
+    function isoMirror(grid) {
+      return grid.map(function (row) { return row.split('').reverse().join(''); });
+    }
+    var ISO_SPRITES = {
+      se: { idle: SE_IDLE, walk1: SE_WALK1, walk2: SE_WALK2, sit: SE_SIT },
+      sw: { idle: isoMirror(SE_IDLE), walk1: isoMirror(SE_WALK1), walk2: isoMirror(SE_WALK2), sit: isoMirror(SE_SIT) },
+      ne: { idle: NE_IDLE, walk1: NE_WALK1, walk2: NE_WALK2, sit: NE_SIT },
+      nw: { idle: isoMirror(NE_IDLE), walk1: isoMirror(NE_WALK1), walk2: isoMirror(NE_WALK2), sit: isoMirror(NE_SIT) }
+    };
+    /* スプライトを32x32（極小32px）に焼いてキャッシュ。
+       微調整その1の4番で、opts.penguinSprites（採用済みの試作
+       「pekishi-zuo-aisome」：青灰色＋白いお腹＋橙のくちばしと足＋
+       紺バッジ＋斜めの金の王冠）があればそちらを使う。
+       sw / nw は se / ne の左右反転。 */
+    /* 着せ替え（微調整その5の6番）：ペンギンの絵は差し替え可能な
+       参照で持つ。setPenguinArt で服が替わったらキャッシュを捨てて
+       描き直す（歩行ループには触らない、絵の差し替えだけ）。 */
+    var penguinArt = {
+      sprites: (opts && opts.penguinSprites) || null,
+      palette: (opts && opts.penguinPalette) || null
+    };
+    var isoSpriteCache = {};
+    function isoSpriteCanvas(dir, pose) {
+      var key = dir + ':' + pose;
+      if (!isoSpriteCache[key]) {
+        var grid, pal;
+        if (penguinArt.sprites && penguinArt.palette) {
+          var set = (dir === 'se' || dir === 'sw') ? penguinArt.sprites.se : penguinArt.sprites.ne;
+          grid = set[pose] || set.idle;
+          if (dir === 'sw' || dir === 'nw') grid = isoMirror(grid);
+          pal = penguinArt.palette;
+        } else {
+          grid = ISO_SPRITES[dir][pose];
+          pal = ISO_PAL;
+        }
+        var cell = grid[0].length >= 32 ? 1 : 2;
+        var s = document.createElement('canvas');
+        s.width = grid[0].length * cell; s.height = grid.length * cell;
+        var sc = s.getContext('2d');
+        for (var y = 0; y < grid.length; y++) {
+          for (var x = 0; x < grid[y].length; x++) {
+            var ch = grid[y].charAt(x);
+            if (ch === '.' || !pal[ch]) continue;
+            sc.fillStyle = pal[ch];
+            sc.fillRect(x * cell, y * cell, cell, cell);
+          }
+        }
+        isoSpriteCache[key] = s;
+      }
+      return isoSpriteCache[key];
+    }
+
+    /* ---------- 歩行（タイル単位・当たり判定） ---------- */
+    var BLOCK_RECTS = {
+      out: [
+        /* 民家／商店／家／会社ビル */
+        [0.1, 0.1, 2.0, 1.9], [2.3, 0.05, 4.3, 1.95], [4.6, 0.6, 7.6, 2.8], [15.5, 0.2, 19.1, 3.2],
+        /* 家の前の階段（絵だけの装飾だが、通れないマスとして扱う） */
+        [5.25, 3.9, 6.15, 4.8],
+        /* 池／川／橋のたもと。川は桟橋の列（x 9.9〜11.1、先端 y15.4
+           まで）と橋の列（x 5.9〜7.1、橋の向こうの南岸まで）だけ
+           抜いて歩けるようにしてある（桟橋 2026-12-07／橋 2026-12-08） */
+        [1, 8, 3, 10], [0, 14, 5.9, 16], [7.1, 14, 9.9, 16], [11.1, 14, 20, 16], [9.9, 15.4, 11.1, 16], [5.9, 13.9, 7.1, 14.1],
+        /* 神社の祠（橋の向こうの南岸。鳥居と参道は通れる） */
+        [7.9, 16.4, 9.3, 17.5],
+        /* 木々 */
+        [0.45, 3.05, 0.95, 3.55], [0.85, 5.25, 1.35, 5.75], [0.65, 10.05, 1.15, 10.55], [4.65, 5.35, 5.15, 5.85],
+        [7.25, 3.25, 7.75, 3.75], [5.25, 9.75, 5.75, 10.25], [8.35, 7.55, 8.85, 8.05], [12.55, 6.15, 13.05, 6.65],
+        /* 丘の木々と川辺の木 */
+        [14.95, 6.05, 15.45, 6.55], [17.55, 7.95, 18.05, 8.45], [16.15, 10.05, 16.65, 10.55], [18.35, 13.05, 18.85, 13.55],
+        /* 植え込み */
+        [1.9, 2.0, 2.5, 2.6], [7.7, 2.8, 8.3, 3.4], [9.2, 3.3, 9.8, 3.9], [18.65, 5.75, 19.25, 6.35],
+        /* ベンチ */
+        [2.15, 10.15, 3.05, 10.55], [4.25, 8.5, 5.15, 8.9],
+        /* 街灯 */
+        [2.35, 4.05, 2.65, 4.35], [8.45, 4.05, 8.75, 4.35], [6.3, 9.55, 6.6, 9.85], [17.15, 4.45, 17.45, 4.75], [16.45, 7.35, 16.75, 7.65],
+        /* 商店の立て看板 */
+        [3.1, 2.5, 3.6, 3.0],
+        /* 物置（北側の庭） */
+        [12.2, 1.4, 13.4, 2.4],
+        /* 公園のベンチ横のスタンド灰皿 */
+        [3.0, 10.3, 3.5, 10.8],
+        /* 丘の上の謎の扉と、書庫の立て看板 */
+        [17.4, 6.4, 18.6, 7.4], [11.4, 2.4, 12.6, 3.4],
+        /* 独楽アスレチックの回転台と「独楽」の看板（2026-12-04 増設） */
+        [10.3, 8.5, 12.3, 10.5], [9.6, 10.6, 10.5, 11.3]
+      ]
+    };
+    var OUT_REGIONS = [[0.25, 0.25, 19.75, 15.75], [4.25, 15.75, 11.75, 17.75]];
+    function tileBlocked(sc, gx, gy) {
+      var cx = Math.floor(gx) + 0.5, cy = Math.floor(gy) + 0.5;
+      var rects = BLOCK_RECTS[sc], k, r;
+      for (k = 0; k < rects.length; k++) {
+        r = rects[k];
+        if (cx >= r[0] && cx <= r[2] && cy >= r[1] && cy <= r[3]) return true;
+      }
+      return false;
+    }
+    function posWalkable(sc, gx, gy) {
+      if (tileBlocked(sc, gx, gy)) return false;
+      var regs = OUT_REGIONS, k, r;
+      for (k = 0; k < regs.length; k++) {
+        r = regs[k];
+        if (gx >= r[0] && gx <= r[2] && gy >= r[1] && gy <= r[3]) return true;
+      }
+      return false;
+    }
+    var DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    function tilePath(sc, sx, sy, tx, ty, walkFn) {
+      var stx = Math.floor(sx), sty = Math.floor(sy);
+      var ttx = Math.floor(tx), tty = Math.floor(ty);
+      var x0 = sc === 'room' ? -3 : -2, x1 = sc === 'room' ? 34 : 21;
+      var y0 = sc === 'room' ? -9 : -2, y1 = sc === 'room' ? 16 : 17;
+      var prev = {}, seen = {}, q = [[stx, sty]];
+      seen[stx + ',' + sty] = true;
+      var found = (stx === ttx && sty === tty) ? [stx, sty] : null;
+      while (!found && q.length) {
+        var cur = q.shift(), d, nx, ny, k;
+        for (d = 0; d < 4; d++) {
+          nx = cur[0] + DIRS4[d][0]; ny = cur[1] + DIRS4[d][1];
+          if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
+          k = nx + ',' + ny;
+          if (seen[k]) continue;
+          if (!walkFn(nx + 0.5, ny + 0.5)) continue;
+          seen[k] = true; prev[k] = cur;
+          if (nx === ttx && ny === tty) { found = [nx, ny]; break; }
+          q.push([nx, ny]);
+        }
+      }
+      var goalTile = found;
+      if (!goalTile) {
+        var bestD = Infinity, kk, pp;
+        for (kk in seen) {
+          pp = kk.split(','); var px = +pp[0], py = +pp[1];
+          if (px === stx && py === sty) continue;
+          var dd = (px - ttx) * (px - ttx) + (py - tty) * (py - tty);
+          if (dd < bestD) { bestD = dd; goalTile = [px, py]; }
+        }
+        if (!goalTile) return null;
+      }
+      var tiles = [], tc = goalTile;
+      while (tc) { tiles.unshift(tc); tc = prev[tc[0] + ',' + tc[1]]; }
+      var pts = [], qi, cx, cy;
+      for (qi = 0; qi < tiles.length; qi++) {
+        cx = tiles[qi][0] + 0.5; cy = tiles[qi][1] + 0.5;
+        if (qi === 0 && Math.abs(cx - sx) < 0.001 && Math.abs(cy - sy) < 0.001) continue;
+        pts.push({ x: cx, y: cy });
+      }
+      var lastP = pts.length ? pts[pts.length - 1] : { x: sx, y: sy };
+      if ((Math.abs(tx - lastP.x) > 0.001 || Math.abs(ty - lastP.y) > 0.001) && walkFn(tx, ty)) {
+        pts.push({ x: tx, y: ty });
+      }
+      return pts;
+    }
+    function stepAlong(o, target, budget) {
+      var remain = budget, mx = 0, my = 0, guard = 0;
+      while (remain > 1e-9 && guard++ < 3) {
+        var dx = target.x - o.gx, dy = target.y - o.gy;
+        if (dx === 0 && dy === 0) break;
+        if (!o.stepAxis) o.stepAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        if (o.stepAxis === 'x' && dx === 0) o.stepAxis = 'y';
+        if (o.stepAxis === 'y' && dy === 0) o.stepAxis = 'x';
+        if (o.stepAxis === 'x') {
+          if (Math.abs(dx) <= remain) { mx += dx; o.gx = target.x; remain -= Math.abs(dx); o.stepAxis = 'y'; }
+          else { var sxv = remain * (dx > 0 ? 1 : -1); o.gx += sxv; mx += sxv; remain = 0; }
+        } else {
+          if (Math.abs(dy) <= remain) { my += dy; o.gy = target.y; remain -= Math.abs(dy); o.stepAxis = 'x'; }
+          else { var syv = remain * (dy > 0 ? 1 : -1); o.gy += syv; my += syv; remain = 0; }
+        }
+      }
+      return { done: o.gx === target.x && o.gy === target.y, mx: mx, my: my };
+    }
+    function dirFromMove(mx, my) {
+      var sxv = mx - my, syv = mx + my;
+      return syv > 0 ? (sxv >= 0 ? 'se' : 'sw')
+        : syv < 0 ? (sxv >= 0 ? 'ne' : 'nw')
+        : (sxv > 0 ? 'se' : 'sw');
+    }
+    var OUT_SPOTS = [
+      [1.2, 3.2], [3.3, 3.3], [6.1, 3.35], [17.3, 4.35], [2.0, 6.5],
+      [4.4, 10.6], [7.6, 6.2], [10.5, 8.5], [6.5, 13.2], [15.8, 8.6], [18.3, 10.0], [12.8, 11.5]
+    ];
+    var walker = { scene: 'out', gx: 9.6, gy: 11.6, dir: 'se', mode: 'idle', waitUntil: 0, last: -1, queue: [], stuck: 0, hop: null, jumpT0: 0,
+      plan: null, stepTo: null, stepAxis: null, stepT0: 0, pendingQueue: null };
+    var controlMode = 'auto'; /* じゆうに歩く（タップで行き先を変えられる） */
+    var walkSpeedMul = (typeof opts.walkSpeed === 'number') ? opts.walkSpeed : 1;
+    function sendWalkerTo(tx, ty, tag) {
+      var q = [{ x: tx, y: ty, tag: tag || null }];
+      if (walker.stepTo || walker.mode === 'hop') { walker.pendingQueue = q; return; }
+      walker.queue = q;
+      walker.plan = null;
+      walker.stuck = 0;
+      walker.wpRef = null;
+      walker.trail = [];
+      if (walker.mode !== 'hop') walker.mode = 'walk';
+    }
+    function invIso(x, y, ox, oy) {
+      var a = (x - ox) / 24, b = (y - oy) / 12;
+      return [(a + b) / 2, (b - a) / 2];
+    }
+    function pixelToGrid(x, y) {
+      var g = invIso(x, y, OOX, OOY), gx = g[0], gy = g[1];
+      var h = outHeightAt(gx, gy);
+      if (h > 0) { g = invIso(x, y + h, OOX, OOY); gx = g[0]; gy = g[1]; }
+      return { gx: gx, gy: gy };
+    }
+    function nearestWalkable(sc, gx, gy) {
+      if (posWalkable(sc, gx, gy)) return [gx, gy];
+      var rings = [0.3, 0.6, 0.9], ri, ai;
+      for (ri = 0; ri < rings.length; ri++) {
+        for (ai = 0; ai < 8; ai++) {
+          var nx = gx + Math.cos(ai * Math.PI / 4) * rings[ri];
+          var ny = gy + Math.sin(ai * Math.PI / 4) * rings[ri];
+          if (posWalkable(sc, nx, ny)) return [nx, ny];
+        }
+      }
+      return null;
+    }
+    function walkerPickNext(now) {
+      var spot, tries;
+      if (Math.random() < 0.35) {
+        spot = [11.3, 11.6]; /* 独楽アスレチックに乗りに行く */
+      } else {
+        for (tries = 0; tries < 8; tries++) {
+          spot = OUT_SPOTS[Math.floor(Math.random() * OUT_SPOTS.length)];
+          if (Math.abs(spot[0] - walker.gx) + Math.abs(spot[1] - walker.gy) > 1.2) break;
+        }
+      }
+      walker.queue = [{ x: spot[0], y: spot[1] }];
+      walker.stuck = 0;
+      walker.wpRef = null;
+      walker.trail = [];
+      walker.mode = 'walk';
+      void now;
+    }
+    function walkerStuck(now, item) {
+      if ((item.hopX !== undefined) || !!item.goScene) {
+        walker.gx = item.x; walker.gy = item.y;
+        walkerArrive(now, item);
+      } else if (walker.queue.length === 1) {
+        walker.queue = [];
+        walker.mode = 'idle';
+        walker.waitUntil = now + 400 + Math.random() * 600;
+        if (opts.onArrive) opts.onArrive(walker.scene, walker.gx, walker.gy, null);
+      } else {
+        walker.queue.shift();
+      }
+      walker.stuck = 0;
+      walker.wpRef = null;
+      walker.bestT = now;
+      walker.trail = [];
+    }
+    function walkerArrive(now, item) {
+      if (item.hopX !== undefined) {
+        /* 小さく跳んで渡る経由点（現在の経路では未使用の仕組み） */
+        var hdx = item.hopX - walker.gx, hdy = item.hopY - walker.gy;
+        walker.dir = Math.abs(hdx) >= Math.abs(hdy) ? (hdx > 0 ? 'se' : 'nw') : (hdy > 0 ? 'sw' : 'ne');
+        walker.hop = { fx: walker.gx, fy: walker.gy, tx: item.hopX, ty: item.hopY, t0: now, dur: 550 };
+        walker.mode = 'hop';
+        return;
+      }
+      walker.queue.shift();
+      walker.stuck = 0;
+      if (!walker.queue.length) {
+        if (Math.random() < 0.25) { walker.mode = 'sit'; walker.waitUntil = now + 1600 + Math.random() * 1800; }
+        else { walker.mode = 'idle'; walker.waitUntil = now + 700 + Math.random() * 1400; }
+        if (Math.abs(walker.gx - 11.3) < 0.4 && Math.abs(walker.gy - 11.6) < 0.4) {
+          walker.mode = 'idle'; walker.waitUntil = now + 7000 + Math.random() * 3000; /* 独楽に乗って遊ぶ */
+        }
+        if (opts.onArrive) opts.onArrive(walker.scene, walker.gx, walker.gy, item.tag || null);
+      }
+    }
+    function updateWalker(now) {
+      var dt = walker.last < 0 ? 0 : Math.min(60, now - walker.last);
+      walker.last = now;
+      /* ジャンプ（微調整その1の8番）：滞空 560ms・高さ 26px に強化。
+         着地した場所が乗れる物なら、その上に立ったままになる。
+         物でない家具の中に着地したら、近くの歩ける場所へ出す。 */
+      if (walker.jumpT0 && now - walker.jumpT0 >= 560) walker.jumpT0 = 0;
+      if (walker.mode === 'hop' && walker.hop) {
+        if (now - walker.hop.t0 >= walker.hop.dur) {
+          walker.gx = walker.hop.tx; walker.gy = walker.hop.ty;
+          walker.hop = null;
+          walker.queue.shift();
+          walker.stuck = 0;
+          if (!walker.queue.length) { walker.mode = 'idle'; walker.waitUntil = now + 600 + Math.random() * 1000; if (opts.onArrive) opts.onArrive(walker.scene, walker.gx, walker.gy, null); }
+          else walker.mode = 'walk';
+        }
+        return;
+      }
+      if (walker.mode !== 'walk') {
+        if (controlMode === 'auto' && now >= walker.waitUntil) walkerPickNext(now);
+        return;
+      }
+      /* 歩行はタイル単位（2026-12-03 修正1）：キュー先頭の目的地までの
+         経路（タイル中心の列）を BFS で組み、マスの中心から中心へ
+         グリッドの軸に沿って進む。中心に着くまで方向転換しないので、
+         家具の角で細かく向きを変えて引っかかることがない */
+      if (walker.stepTo) {
+        var wres = stepAlong(walker, walker.stepTo, dt / 1000 * 4.0 * walkSpeedMul); /* ダッシュ 4.0マス/秒 × 歩く速さの倍率 */
+        if (wres.mx !== 0 || wres.my !== 0) walker.dir = dirFromMove(wres.mx, wres.my);
+        if (now - walker.stepT0 > 4000) {
+          /* 万一進めなくなっていたら詰まりとして処理する */
+          walker.stepTo = null; walker.plan = null;
+          if (walker.queue.length) walkerStuck(now, walker.queue[0]);
+          return;
+        }
+        if (!wres.done) return;
+        walker.stepTo = null;
+        /* マスの中心に着いた。新しい行き先が来ていれば、ここで切り替える */
+        if (walker.pendingQueue) {
+          walker.queue = walker.pendingQueue;
+          walker.pendingQueue = null;
+          walker.plan = null;
+        }
+      }
+      if (!walker.queue.length) { walker.mode = 'idle'; walker.waitUntil = now + 500; return; }
+      var item = walker.queue[0];
+      if (!walker.plan) {
+        walker.plan = tilePath(walker.scene, walker.gx, walker.gy, item.x, item.y,
+          function (x, y) { return posWalkable(walker.scene, x, y); });
+        if (!walker.plan) { walkerStuck(now, item); return; }
+      }
+      if (!walker.plan.length) {
+        walker.plan = null;
+        walkerArrive(now, item);
+        return;
+      }
+      walker.stepTo = walker.plan.shift();
+      walker.stepAxis = null;
+      walker.stepT0 = now;
+    }
+    function outHeightAt(x, y) {
+      /* 橋の上（板の上面ぶん持ち上げる。橋の列は drawBridge の
+         obox 上面 h=4.5 と一致） */
+      if (x >= 5.92 && x <= 7.08 && y >= 13.9 && y <= 16.1) return 4.5;
+      if (x < 8 && y < 4) {
+        var d = Math.min(x, 8 - x, y, 4 - y), f = d / 0.5;
+        if (f > 1) f = 1; if (f < 0) f = 0;
+        return 16 * f;
+      }
+      if (x >= 14 && y >= 5 && y < 12) {
+        var d2 = Math.min(x - 14, y - 5, 12 - y), f2 = d2 / 0.5;
+        if (f2 > 1) f2 = 1; if (f2 < 0) f2 = 0;
+        return 10 * f2;
+      }
+      return 0;
+    }
+    function drawWalkerSprite(now) {
+      if (penguinOnKomaAth()) {
+        /* 乗っている姿は drawKomaAthletic が描く。タップ判定だけ追随 */
+        var kc2 = oiso(11.3, 9.5);
+        var krx = kc2[0] + Math.cos(komaAth.angle) * 34;
+        var kry = kc2[1] - 6 + Math.sin(komaAth.angle) * 14.5;
+        outPenHitRect[0] = krx - 18; outPenHitRect[1] = kry - 32;
+        outPenHitRect[2] = krx + 18; outPenHitRect[3] = kry + 4;
+        return;
+      }
+      var po = oiso(walker.gx, walker.gy);
+      var sx = po[0], sy = po[1] - outHeightAt(walker.gx, walker.gy);
+      var pose = walker.mode === 'sit' ? 'sit'
+        : ((walker.mode === 'walk' || walker.mode === 'hop') ? (Math.floor(now / 55) % 2 === 0 ? 'walk1' : 'walk2') : 'idle');
+      var jumpArc = 0;
+      if (walker.jumpT0) {
+        var jpr = (now - walker.jumpT0) / 560;
+        if (jpr >= 1) walker.jumpT0 = 0;
+        else jumpArc = Math.sin(jpr * Math.PI) * 26;
+      }
+      ellipse(ctx, sx, sy + 2, 10, 3.6, 'rgba(20,8,2,0.26)');
+      var img = isoSpriteCanvas(walker.dir, pose);
+      ctx.drawImage(img, Math.round(sx - 16), Math.round(sy - jumpArc - 28));
+      outPenHitRect[0] = sx - 19; outPenHitRect[1] = sy - jumpArc - 34;
+      outPenHitRect[2] = sx + 19; outPenHitRect[3] = sy + 6;
+    }
+
+    /* ---------- ペキ（屋外） ---------- */
+    var pekiCache = {};
+    function pekiCanvas(dir, pose) {
+      if (!opts.pekiSprites || !opts.pekiPalette) return null;
+      var set = (dir === 'se' || dir === 'sw') ? opts.pekiSprites.se : opts.pekiSprites.ne;
+      if (!set) return null;
+      var grid = set[pose] || set.idle;
+      if (!grid || !grid.length) return null;
+      var key = dir + ':' + pose;
+      if (!pekiCache[key]) {
+        var flip = (dir === 'sw' || dir === 'nw');
+        var cell = grid[0].length >= 32 ? 1 : 2;
+        var s = document.createElement('canvas');
+        s.width = grid[0].length * cell; s.height = grid.length * cell;
+        var sc = s.getContext('2d');
+        for (var yy = 0; yy < grid.length; yy++) {
+          for (var xx = 0; xx < grid[yy].length; xx++) {
+            var ch = grid[yy].charAt(flip ? grid[yy].length - 1 - xx : xx);
+            if (ch === '.' || !opts.pekiPalette[ch]) continue;
+            sc.fillStyle = opts.pekiPalette[ch];
+            sc.fillRect(xx * cell, yy * cell, cell, cell);
+          }
+        }
+        pekiCache[key] = s;
+      }
+      return pekiCache[key];
+    }
+    var PEKI_KOMA_STAND = { x: 11.3, y: 7.9 }; /* 台の北側の足場（台のマス自体は通れない） */
+    var PEKI_DOOR_OUT = { x: 5.9, y: 3.3 };    /* 家の玄関先（🐧の出現位置と同じ） */
+    var pekiOut = { state: 'home', gx: 0, gy: 0, dir: 'se', plan: null, stepTo: null, stepAxis: null, planDest: null, last: -1 };
+    function pekiOutWalkable(x, y) {
+      if (!posWalkable('out', x, y)) return false;
+      /* 🐧のいるマスには重ならない */
+      if (walker.scene === 'out' && Math.abs(x - walker.gx) < 0.75 && Math.abs(y - walker.gy) < 0.75) return false;
+      return true;
+    }
+    function updatePekiOut(now) {
+      var dt = pekiOut.last < 0 ? 16 : Math.min(60, now - pekiOut.last);
+      pekiOut.last = now;
+      var riding = penguinOnKomaAth();
+      if (pekiOut.state === 'home') {
+        if (!riding) return;
+        /* 呼ばれた：家のドアからダーっと走ってくる */
+        pekiOut.state = 'dash';
+        pekiOut.gx = PEKI_DOOR_OUT.x; pekiOut.gy = PEKI_DOOR_OUT.y;
+        pekiOut.plan = null; pekiOut.stepTo = null; pekiOut.stepAxis = null;
+        pekiOut.planDest = { x: PEKI_KOMA_STAND.x, y: PEKI_KOMA_STAND.y };
+        return;
+      }
+      if (pekiOut.state === 'riding') {
+        if (riding) return;
+        /* 🐧が降りた：台の北側に下りて、家へ走って帰る */
+        pekiOut.state = 'back';
+        pekiOut.gx = PEKI_KOMA_STAND.x; pekiOut.gy = PEKI_KOMA_STAND.y;
+        pekiOut.plan = null; pekiOut.stepTo = null; pekiOut.stepAxis = null;
+        pekiOut.planDest = { x: PEKI_DOOR_OUT.x, y: PEKI_DOOR_OUT.y };
+        return;
+      }
+      /* dash / back：タイル単位で超速く走る（屋内と同じ仕組み） */
+      var dest = pekiOut.planDest;
+      if (!dest) { pekiOut.state = 'home'; return; }
+      if (pekiOut.stepTo) {
+        var pres = stepAlong(pekiOut, pekiOut.stepTo, dt / 1000 * 10);
+        if (pres.mx !== 0 || pres.my !== 0) pekiOut.dir = dirFromMove(pres.mx, pres.my);
+        if (!pres.done) return;
+        pekiOut.stepTo = null;
+      }
+      if (!pekiOut.plan) {
+        pekiOut.plan = tilePath('out', pekiOut.gx, pekiOut.gy, dest.x, dest.y, pekiOutWalkable);
+        if (!pekiOut.plan) {
+          /* 経路が組めなくても呼び出しには応える（乗る／帰る） */
+          pekiOut.state = pekiOut.state === 'dash' ? 'riding' : 'home';
+          return;
+        }
+      }
+      if (!pekiOut.plan.length) {
+        pekiOut.plan = null;
+        pekiOut.state = pekiOut.state === 'dash' ? 'riding' : 'home';
+        return;
+      }
+      pekiOut.stepTo = pekiOut.plan.shift();
+      pekiOut.stepAxis = null;
+    }
+    function drawPekiOutSprite(now) {
+      if (pekiOut.state !== 'dash' && pekiOut.state !== 'back') return;
+      var pose = Math.floor(now / 70) % 2 === 0 ? 'walk1' : 'walk2';
+      var img = pekiCanvas(pekiOut.dir, pose);
+      if (!img) return;
+      var p = oiso(pekiOut.gx, pekiOut.gy);
+      var sy = p[1] - outHeightAt(pekiOut.gx, pekiOut.gy);
+      ellipse(ctx, p[0], sy + 2, 10, 3.6, 'rgba(20,8,2,0.26)');
+      ctx.drawImage(img, Math.round(p[0] - img.width / 2), Math.round(sy - img.height + 4));
+      ctx.save();
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 3;
+      ctx.fillText('ペキ', p[0], sy + 13);
+      ctx.restore();
+    }
+
+    /* ---------- グロー・ハイライト ---------- */
+    function glow(c, x, y, r, alpha) {
+      if (alpha <= 0.004) return;
+      var g = c.createRadialGradient(x, y, 2, x, y, r);
+      g.addColorStop(0, 'rgba(255,166,66,' + alpha + ')');
+      g.addColorStop(0.55, 'rgba(255,130,40,' + (alpha * 0.45) + ')');
+      g.addColorStop(1, 'rgba(255,120,30,0)');
+      c.fillStyle = g;
+      c.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    var highlight = null; /* {rect:[x0,y0,x1,y1], until:ms} */
+    function drawHighlight(now) {
+      if (!highlight || now >= highlight.until) return;
+      var r = highlight.rect, x0 = r[0], y0 = r[1], x1 = r[2], y1 = r[3], L = 12;
+      ctx.strokeStyle = 'rgba(255,205,90,0.95)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 + L); ctx.lineTo(x0, y0); ctx.lineTo(x0 + L, y0);
+      ctx.moveTo(x1 - L, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + L);
+      ctx.moveTo(x1, y1 - L); ctx.lineTo(x1, y1); ctx.lineTo(x1 - L, y1);
+      ctx.moveTo(x0 + L, y1); ctx.lineTo(x0, y1); ctx.lineTo(x0, y1 - L);
+      ctx.stroke();
+    }
+
+    /* ---------- タップ ---------- */
+    var FLOOR_IDS = { park: 1, hill: 1, pond: 1, river: 1 };
+    /* 物をタップしたときの立ち位置（元の spots.ts の屋外分） */
+    var ITEM_DESTS = {
+      odoor: [5.9, 3.3], pond: [3.6, 9.5], inn: [6.1, 3.35], shop: [3.3, 3.3],
+      office: [17.3, 4.35], town: [1.2, 3.2], hill: [17.0, 8.5],
+      komaath: [11.3, 11.6], pier: [10.5, 14.6], shrine: [7.3, 16.7],
+      shed: [12.8, 3.2], gardendoor: [18.15, 7.7], oashtray: [4.2, 10.7]
+    };
+    function tapAt(x, y) {
+      var hit = null, i, rc;
+      /* 書庫と丘の扉の上では、タップ移動よりクリックを優先する */
+      for (i = 0; i < OUT_ITEMS.length; i++) {
+        if (OUT_ITEMS[i].id !== 'shed' && OUT_ITEMS[i].id !== 'gardendoor') continue;
+        rc = OUT_ITEMS[i].rect;
+        if (x >= rc[0] && x <= rc[2] && y >= rc[1] && y <= rc[3]) {
+          highlight = { rect: rc, until: performance.now() + 1400 };
+          if (opts.onTapItem) opts.onTapItem(OUT_ITEMS[i]);
+          return;
+        }
+      }
+      for (i = 0; i < OUT_ITEMS.length; i++) {
+        if (OUT_ITEMS[i].rect === outPenHitRect) {
+          rc = OUT_ITEMS[i].rect;
+          if (x >= rc[0] && x <= rc[2] && y >= rc[1] && y <= rc[3]) hit = OUT_ITEMS[i];
+          break;
+        }
+      }
+      if (!hit) {
+        for (i = 0; i < OUT_ITEMS.length; i++) {
+          if (FLOOR_IDS[OUT_ITEMS[i].id]) continue;
+          rc = OUT_ITEMS[i].rect;
+          if (x >= rc[0] && x <= rc[2] && y >= rc[1] && y <= rc[3]) { hit = OUT_ITEMS[i]; break; }
+        }
+        if (!hit) {
+          for (i = 0; i < OUT_ITEMS.length; i++) {
+            if (!FLOOR_IDS[OUT_ITEMS[i].id]) continue;
+            rc = OUT_ITEMS[i].rect;
+            if (x >= rc[0] && x <= rc[2] && y >= rc[1] && y <= rc[3]) { hit = OUT_ITEMS[i]; break; }
+          }
+        }
+      }
+      if (hit && !FLOOR_IDS[hit.id]) {
+        highlight = { rect: hit.rect, until: performance.now() + 1400 };
+        if (opts.onTapItem) opts.onTapItem(hit);
+        var dest = ITEM_DESTS[hit.id];
+        if (dest) sendWalkerTo(dest[0], dest[1], hit.id);
+        return;
+      }
+      var g = pixelToGrid(x, y);
+      var dest2 = g ? nearestWalkable('out', g.gx, g.gy) : null;
+      if (dest2) {
+        sendWalkerTo(dest2[0], dest2[1], null);
+        var tp = oiso(dest2[0], dest2[1]);
+        highlight = { rect: [tp[0] - 16, tp[1] - 12, tp[0] + 16, tp[1] + 10], until: performance.now() + 1400 };
+        if (hit && opts.onTapItem) opts.onTapItem(hit);
+      }
+    }
+
+    /* ---------- ループ ---------- */
+    renderOutStatic();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { renderOutStatic(); });
+    }
+    var rafId = 0;
+    function engineLoop(now) {
+      updateWalker(now);
+      renderOutFrame(now);
+      rafId = requestAnimationFrame(engineLoop);
+    }
+    rafId = requestAnimationFrame(engineLoop);
+
+    return {
+      tapAt: tapAt,
+      jump: function () { walker.jumpT0 = performance.now(); },
+      sendTo: function (gx, gy) { sendWalkerTo(gx, gy, null); },
+      goKoma: function () { sendWalkerTo(11.3, 11.6, 'komaath'); },
+      setMode: function (m) { mode = m; P = PALETTES[mode]; renderOutStatic(); },
+      getMode: function () { return mode; },
+      setKomaAthSpeed: function (v) { komaAthSpeed = Math.max(0, Math.min(6, v)); },
+      getKomaAthRotations: function () { return komaAth.angle / (Math.PI * 2); },
+      getWalker: function () {
+        return { gx: walker.gx, gy: walker.gy, dir: walker.dir,
+                 walking: walker.mode === 'walk' || walker.mode === 'hop',
+                 peki: pekiOut.state };
+      },
+      destroy: function () { cancelAnimationFrame(rafId); }
+    };
+}
+
 'use strict';
 /* ================= 裏庭・書庫（試作） =================
    紙面データは本体 gardener.html と同じ取り方:
@@ -569,40 +2648,44 @@ function openLibrary(){
   });
 }
 document.getElementById('openBtn').addEventListener('click', openLibrary);
-document.getElementById('shed').addEventListener('click', openLibrary);
-document.getElementById('shed').addEventListener('keydown', function(e){
-  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLibrary(); }
-});
 document.getElementById('calPrev').addEventListener('click', function(){ moveMonth(-1); });
 document.getElementById('calNext').addEventListener('click', function(){ moveMonth(1); });
 
-/* ---------- 吹き出し（仕事してない感じ） ---------- */
-var LINES = [
-  { who:'penguin', text:'今日は休刊日' },
-  { who:'peki',    text:'仕事してないよ' },
-  { who:'penguin', text:'書庫はあっち' },
-  { who:'peki',    text:'ωは休ませる' },
-  { who:'penguin', text:'紙面は向こう' },
-  { who:'peki',    text:'ぼーっとする日' },
-  { who:'penguin', text:'過去記事、あるよ' },
-  { who:'peki',    text:'TGは横ばい' }
-];
-var lineIdx = 0;
-function showLine(){
-  var line = LINES[lineIdx % LINES.length]; lineIdx++;
-  var bp = document.getElementById('bubblePenguin');
-  var bk = document.getElementById('bubblePeki');
-  bp.classList.remove('on'); bk.classList.remove('on');
-  if(line.who === 'penguin'){
-    document.getElementById('bubblePenguinText').textContent = line.text;
-    bp.classList.add('on');
-  } else {
-    document.getElementById('bubblePekiText').textContent = line.text;
-    bk.classList.add('on');
-  }
+/* ---------- 裏庭の情景（🍆部屋の屋外アイソメ） ---------- */
+var cv = document.getElementById('cv');
+function fitCanvas(){
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = Math.round(940 * dpr), h = Math.round(600 * dpr);
+  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
 }
-showLine();
-setInterval(showLine, 4200);
+fitCanvas();
+window.addEventListener('resize', fitCanvas);
+var engine = createOutdoorEngine(cv, {
+  pekiSprites: ISO_PEKI_SPRITES,
+  pekiPalette: ISO_PEKI_PALETTE,
+  penguinSprites: ISO_PENGUIN_SPRITES,
+  penguinPalette: ISO_PENGUIN_PALETTE,
+  onTapItem: function (hit) {
+    if(hit.id === 'shed'){ openLibrary(); }
+    else if(hit.id === 'gardendoor'){
+      window.location.href = 'https://mail2461-code.github.io/pengin/keifuzu.html';
+    }
+  }
+});
+cv.addEventListener('click', function (e) {
+  var rect = cv.getBoundingClientRect();
+  var x = (e.clientX - rect.left) / rect.width * 940;
+  var y = (e.clientY - rect.top) / rect.height * 600;
+  engine.tapAt(x, y);
+});
+document.getElementById('jumpBtn').addEventListener('click', function () { engine.jump(); });
+document.getElementById('komaBtn').addEventListener('click', function () { engine.goKoma(); });
+var lightBtn = document.getElementById('lightBtn');
+lightBtn.addEventListener('click', function () {
+  var day = engine.getMode() !== 'day';
+  engine.setMode(day ? 'day' : 'dusk');
+  lightBtn.textContent = day ? '🌆 夕方にする' : '☀️ 昼にする';
+});
 </script>
 </body>
 </html>
