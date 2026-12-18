@@ -55,9 +55,21 @@
     border-radius:999px;padding:10px 22px;min-height:44px;flex:none}
   .open-btn:hover{background:var(--navy-deep)}
 
-  /* ---- 書庫パネル ---- */
-  .library{display:none;margin-top:22px;border-top:3px solid var(--navy);padding-top:18px;padding-bottom:34px}
-  .library.on{display:block}
+  /* ---- 大きめポップアップ（書庫／ガーデン） ---- */
+  .popup-back{position:fixed;inset:0;background:rgba(4,25,58,.55);display:none;z-index:60}
+  .popup-back.on{display:block}
+  .popup{position:fixed;inset:3vh 3vw;background:var(--paper);z-index:61;display:none;
+    border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.4);overflow:hidden}
+  .popup.on{display:block}
+  @media(min-width:900px){.popup{inset:4vh max(4vw,calc(50vw - 520px))}}
+  .popup-scroll{height:100%;overflow-y:auto;padding:26px 22px 40px;-webkit-overflow-scrolling:touch}
+  @media(min-width:740px){.popup-scroll{padding:32px 44px 48px}}
+  .popup-close{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;
+    background:var(--navy);color:#fff;font-size:20px;line-height:1;z-index:3}
+  .garden-frame{width:100%;height:100%;border:0;display:block;background:#fff}
+
+  /* ---- 書庫パネル（ポップアップの中） ---- */
+  .library{padding-bottom:10px}
   .library h2{font-family:var(--serif);font-weight:800;font-size:26px;margin:0}
   .library .sub{color:var(--grey);font-size:13.5px;margin:6px 0 0;line-height:1.7}
   .lib-status{margin:18px 0;font-size:15px;color:#444}
@@ -152,7 +164,7 @@
     <div class="scene-bar">
       <button class="scene-btn" id="jumpBtn" type="button">🐧 ジャンプ</button>
       <button class="scene-btn" id="komaBtn" type="button">独楽アスレチックへ</button>
-      <button class="scene-btn" id="lightBtn" type="button">☀️ 昼にする</button>
+      <button class="scene-btn" id="lightBtn" type="button">🌙 夜にする</button>
     </div>
 
     <div class="scene-hint">
@@ -160,7 +172,14 @@
       <button class="open-btn" id="openBtn" type="button">書庫をひらく</button>
     </div>
 
-    <!-- 書庫パネル -->
+  </div>
+</div>
+
+<!-- 書庫ポップアップ -->
+<div class="popup-back" id="libBack"></div>
+<div class="popup" id="libPopup" role="dialog" aria-modal="true" aria-label="書庫">
+  <button class="popup-close" id="libClose" type="button" aria-label="書庫を閉じる">✕</button>
+  <div class="popup-scroll" id="libScroll">
     <section class="library" id="library" aria-label="書庫">
       <h2>書庫</h2>
       <p class="sub">新着のある日だけ光っている。日付を押すと、その日の新着記事が出る。</p>
@@ -187,6 +206,13 @@
       </div>
     </section>
   </div>
+</div>
+
+<!-- ガーデンポップアップ（扉を開いたときに初めて読み込む） -->
+<div class="popup-back" id="gardenBack"></div>
+<div class="popup" id="gardenPopup" role="dialog" aria-modal="true" aria-label="ガーデン">
+  <button class="popup-close" id="gardenClose" type="button" aria-label="ガーデンを閉じる">✕</button>
+  <iframe class="garden-frame" id="gardenFrame" title="系譜図ガーデン"></iframe>
 </div>
 
 <script>
@@ -683,9 +709,9 @@ function createOutdoorEngine(canvas, opts) {
     function rr(a, b) { return a + rnd() * (b - a); }
     function pick(arr) { return arr[Math.floor(rnd() * arr.length) % arr.length]; }
 
-    /* ---------- パレット（夕方 / 昼） ---------- */
+    /* ---------- パレット（夜 / 昼。デフォルトは昼） ---------- */
     var PALETTES = {
-      dusk: {
+      night: {
         stone: ['#6f6459', '#665b50', '#776a5c', '#5d5348', '#716354'],
         stoneBase: '#4e463e', stoneLine: 'rgba(38,32,26,0.55)',
         panelWood: '#5f3d22', panelInset: '#53331b', railWood: '#472a14',
@@ -693,10 +719,10 @@ function createOutdoorEngine(canvas, opts) {
         floorA: '#8a5a30', floorB: '#81532b', floorVar: 'rgba(255,190,110,0.05)',
         floorLine: '#5e3a1c', grain: 'rgba(62,36,14,0.4)', knot: 'rgba(50,28,10,0.5)',
         skirt: '#4e3016', skirtLine: 'rgba(30,17,6,0.6)',
-        sky: '#26355e', moon: '#f2e7c8', star: 'rgba(255,246,214,0.9)',
+        sky: '#101a36', moon: '#f2e7c8', star: 'rgba(255,246,214,0.9)',
         cloud: 'rgba(240,244,255,0.92)',
         doorWood: '#6e4525', iron: '#35322d', ironHi: '#6d675c',
-        fireGlow: 1.0, amb: 'rgba(24,18,52,0.16)', vig: 0.38, dust: 0.28
+        fireGlow: 1.0, amb: 'rgba(10,14,40,0.22)', vig: 0.42, dust: 0.28
       },
       day: {
         stone: ['#8d8172', '#827668', '#968a78', '#7a6f60', '#8a7c68'],
@@ -712,7 +738,7 @@ function createOutdoorEngine(canvas, opts) {
         fireGlow: 0.4, amb: 'rgba(0,0,0,0)', vig: 0.16, dust: 0.12
       }
     };
-    var mode = 'dusk';
+    var mode = 'day';
     var P = PALETTES[mode];
     var scene = 'out'; /* 'room' | 'out' */
 
@@ -759,6 +785,8 @@ function createOutdoorEngine(canvas, opts) {
        ============================================================ */
     var OTW = 48, OTH = 24, ONI = 20, ONJ = 18, OOX = 420, OOY = 120, TERR = 16, HILLH = 10;
     var OW = 940, OH = 600;
+    /* 少しズームして、世界の上下左右がちょっと画面から切れる構図 */
+    var VIEW_ZOOM = 1.11, VIEW_CX = 470, VIEW_CY = 302;
     var outStaticC = document.createElement('canvas');
     outStaticC.width = OW; outStaticC.height = OH;
     var waterTiles = [];
@@ -1178,8 +1206,10 @@ function createOutdoorEngine(canvas, opts) {
       if (!komaAth.last) komaAth.last = now;
       var dt = Math.min(60, now - komaAth.last);
       komaAth.last = now;
-      var spd = komaAthSpeed * Math.PI * 2; /* rad/s */
-      if (!reducedMotion) {
+      /* 独楽は通常停止。🐧が乗ってペキも来て、一緒に乗っている間だけ回る */
+      var spinning = penguinOnKomaAth() && pekiOut.state === 'riding';
+      var spd = spinning ? komaAthSpeed * Math.PI * 2 : 0; /* rad/s */
+      if (spinning && !reducedMotion) {
         komaAth.angle += (dt / 1000) * spd;
       }
       var C = oiso(11.3, 9.5);
@@ -1279,54 +1309,58 @@ function createOutdoorEngine(canvas, opts) {
     /* 丘の上の謎の不思議な扉（ガーデン🪴への入口。看板・説明なし。
        どこにもつながってなさそうな扉が、丘の上に立っている） */
     function drawMysteryDoor(c, i, j, baseH) {
+      /* アイソメの面に沿った小さめの扉。扉の面は地面の +i 辺と平行で、
+         幅のベクトルは (24,12) 方向、高さは垂直。秘密らしく小さく。 */
       var B = oup(oiso(i, j), baseH);
-      ellipse(c, B[0], B[1] + 2, 27, 9, 'rgba(20,30,10,0.28)');
-      /* 扉のまわりの、うっすらした光 */
-      ellipse(c, B[0], B[1] - 25, 25, 29, 'rgba(150,225,205,0.16)');
-      ellipse(c, B[0], B[1] - 25, 17, 22, 'rgba(255,235,180,0.13)');
-      /* 踏み石 */
-      ellipse(c, B[0] - 4, B[1] + 5, 13, 4.5, '#9a927f');
-      ellipse(c, B[0] + 9, B[1] + 9, 10, 3.6, '#8d8578');
-      /* 石の柱 */
-      rect(c, B[0] - 20, B[1] - 46, 6, 46, '#6d675c');
-      rect(c, B[0] + 14, B[1] - 46, 6, 46, '#5d574e');
-      rect(c, B[0] - 20, B[1] - 46, 2, 46, 'rgba(255,240,210,0.22)');
-      rect(c, B[0] - 22, B[1] - 50, 10, 5, '#7d7668');
-      rect(c, B[0] + 12, B[1] - 50, 10, 5, '#6d675c');
-      /* アーチ型の扉（深い青緑。少しだけ開いていて光が漏れる） */
+      var ux = 24, uy = 12; /* +i 方向の単位ベクトル（1マス分） */
+      function pt(u, h) { return [B[0] + ux * u, B[1] + uy * u - h]; }
+      ellipse(c, B[0] + 2, B[1] + 3, 19, 6.5, 'rgba(20,30,10,0.28)');
+      /* うっすらした光 */
+      ellipse(c, B[0] + 1, B[1] - 16, 17, 19, 'rgba(150,225,205,0.15)');
+      ellipse(c, B[0] + 1, B[1] - 16, 11, 14, 'rgba(255,235,180,0.13)');
+      /* 踏み石（菱形） */
+      poly(c, [pt(-0.42, -4), pt(0.05, -4), pt(0.28, -9.5), pt(-0.18, -9.5)], '#9a927f');
+      /* 石の柱（左右。上面はアイソメの角度） */
+      poly(c, [pt(-0.38, 0), pt(-0.24, 0), pt(-0.24, 31), pt(-0.38, 31)], '#6d675c');
+      poly(c, [pt(0.24, 0), pt(0.38, 0), pt(0.38, 31), pt(0.24, 31)], '#5d574e');
+      poly(c, [pt(-0.42, 31), pt(-0.20, 31), pt(-0.20, 34.5), pt(-0.42, 34.5)], '#7d7668');
+      poly(c, [pt(0.20, 31), pt(0.42, 31), pt(0.42, 34.5), pt(0.20, 34.5)], '#6d675c');
+      /* 扉本体（平行四辺形の枠＋斜めのアーチ） */
+      var d0 = pt(-0.24, 0), d1 = pt(0.24, 0), d2 = pt(0.24, 27), d3 = pt(-0.24, 27);
       c.beginPath();
-      c.moveTo(B[0] - 14, B[1]);
-      c.lineTo(B[0] - 14, B[1] - 36);
-      c.quadraticCurveTo(B[0] - 14, B[1] - 52, B[0], B[1] - 52);
-      c.quadraticCurveTo(B[0] + 14, B[1] - 52, B[0] + 14, B[1] - 36);
-      c.lineTo(B[0] + 14, B[1]);
+      c.moveTo(d0[0], d0[1]);
+      c.lineTo(d1[0], d1[1]);
+      c.lineTo(d2[0], d2[1]);
+      c.quadraticCurveTo(B[0], B[1] - 36, d3[0], d3[1]);
       c.closePath();
       c.fillStyle = '#274b5c'; c.fill();
-      c.strokeStyle = '#14242e'; c.lineWidth = 2; c.stroke();
+      c.strokeStyle = '#14242e'; c.lineWidth = 1.6; c.stroke();
       /* 縦板の線 */
-      line(c, B[0] - 7, B[1] - 47, B[0] - 7, B[1] - 1, 'rgba(10,24,32,0.55)', 1.4);
-      line(c, B[0], B[1] - 51, B[0], B[1] - 1, 'rgba(10,24,32,0.55)', 1.4);
-      line(c, B[0] + 7, B[1] - 47, B[0] + 7, B[1] - 1, 'rgba(10,24,32,0.55)', 1.4);
-      /* 鉄の帯 */
-      rect(c, B[0] - 14, B[1] - 34, 28, 3.4, '#35322d');
-      rect(c, B[0] - 14, B[1] - 12, 28, 3.4, '#35322d');
-      /* 開いた隙間から漏れる光 */
-      line(c, B[0] + 12.6, B[1] - 38, B[0] + 12.6, B[1] - 2, 'rgba(255,232,170,0.95)', 2.2);
-      /* 真鍮の取っ手と鍵穴 */
-      ellipse(c, B[0] + 8.5, B[1] - 23, 2.6, 2.6, '#d8b25c');
-      ellipse(c, B[0] + 8.5, B[1] - 27.5, 1.3, 1.8, '#8a6a2a');
+      [-0.12, 0, 0.12].forEach(function (u) {
+        var a = pt(u, 1), b = pt(u, 30 - Math.abs(u) * 14);
+        line(c, a[0], a[1], b[0], b[1], 'rgba(10,24,32,0.55)', 1.1);
+      });
+      /* 鉄の帯（扉の面に沿って斜め） */
+      [22, 8].forEach(function (h) {
+        poly(c, [pt(-0.24, h), pt(0.24, h), pt(0.24, h + 2.4), pt(-0.24, h + 2.4)], '#35322d');
+      });
+      /* 開いた隙間から漏れる光（右の柱との境） */
+      var g0 = pt(0.225, 2), g1 = pt(0.225, 26);
+      line(c, g0[0], g0[1], g1[0], g1[1], 'rgba(255,232,170,0.95)', 1.8);
+      /* 真鍮の取っ手 */
+      var kb = pt(0.14, 15);
+      ellipse(c, kb[0], kb[1], 1.9, 1.9, '#d8b25c');
       /* アーチの上の小さい△（説明はない） */
       c.beginPath();
-      c.moveTo(B[0], B[1] - 60);
-      c.lineTo(B[0] + 5, B[1] - 52);
-      c.lineTo(B[0] - 5, B[1] - 52);
+      c.moveTo(B[0], B[1] - 42);
+      c.lineTo(B[0] + 4, B[1] - 35.5);
+      c.lineTo(B[0] - 4, B[1] - 35.5);
       c.closePath();
-      c.strokeStyle = '#d8b25c'; c.lineWidth = 1.8; c.stroke();
+      c.strokeStyle = '#d8b25c'; c.lineWidth = 1.5; c.stroke();
       /* 柱に絡む蔦 */
-      ellipse(c, B[0] - 18, B[1] - 40, 4.5, 3.2, '#3c6b2f');
-      ellipse(c, B[0] - 16, B[1] - 30, 3.6, 2.6, '#477a34');
-      ellipse(c, B[0] + 18, B[1] - 36, 4.2, 3, '#356128');
-      ellipse(c, B[0] + 16.5, B[1] - 18, 3.4, 2.4, '#3c6b2f');
+      var v1 = pt(-0.31, 26), v2 = pt(0.31, 20);
+      ellipse(c, v1[0], v1[1], 3.4, 2.4, '#3c6b2f');
+      ellipse(c, v2[0], v2[1], 3.2, 2.3, '#356128');
     }
 
     function drawStandAshtray(c) {
@@ -1455,8 +1489,8 @@ function createOutdoorEngine(canvas, opts) {
       waterTiles = []; lampPts = []; smokePts = [];
       var c = outStaticC.getContext('2d');
       c.clearRect(0, 0, OW, OH);
-      rect(c, 0, 0, OW, OH, '#131a10');
-      ellipse(c, 468, 472, 430, 85, 'rgba(0,0,0,0.35)');
+      /* 背景（空・山並み）はフレーム側で描く。静止画は透明のまま */
+      ellipse(c, 468, 472, 430, 85, 'rgba(0,0,0,0.28)');
       var s, i, j;
       for (s = 0; s <= ONI + ONJ; s++) {
         for (i = 0; i < ONI; i++) {
@@ -1556,12 +1590,71 @@ function createOutdoorEngine(canvas, opts) {
       }
     }
 
+    /* マップの背景：空・遠くの山並み・木々のシルエット。
+       昼は青空と太陽、夜は星空と月。画面座標で描く（ズームの外）。 */
+    function drawBackground() {
+      var night = (mode === 'night');
+      var sky = ctx.createLinearGradient(0, 0, 0, OH);
+      if (night) { sky.addColorStop(0, '#0b1430'); sky.addColorStop(0.55, '#16264d'); sky.addColorStop(1, '#24365c'); }
+      else { sky.addColorStop(0, '#8fc0ea'); sky.addColorStop(0.55, '#c4def2'); sky.addColorStop(1, '#eef3e2'); }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, OW, OH);
+      var k, x, y;
+      if (night) {
+        /* 星（決定的な配置） */
+        for (k = 0; k < 90; k++) {
+          x = (k * 137.5) % OW; y = (k * 61.3) % 300;
+          ctx.fillStyle = 'rgba(255,246,214,' + (0.35 + ((k * 29) % 60) / 100) + ')';
+          ctx.fillRect(x, y, k % 7 === 0 ? 2.2 : 1.4, k % 7 === 0 ? 2.2 : 1.4);
+        }
+        /* 月 */
+        ellipse(ctx, 822, 74, 25, 25, '#f2e7c8');
+        ellipse(ctx, 812, 66, 21, 21, '#16264d');
+      } else {
+        /* 太陽と雲 */
+        ellipse(ctx, 824, 72, 34, 34, 'rgba(255,236,160,0.55)');
+        ellipse(ctx, 824, 72, 24, 24, '#ffe98a');
+        [[150, 62, 46], [205, 52, 34], [430, 44, 40], [640, 84, 36], [700, 74, 26]].forEach(function (cl) {
+          ellipse(ctx, cl[0], cl[1], cl[2], cl[2] * 0.34, 'rgba(255,255,255,0.92)');
+          ellipse(ctx, cl[0] + cl[2] * 0.5, cl[1] + 5, cl[2] * 0.7, cl[2] * 0.28, 'rgba(255,255,255,0.85)');
+        });
+      }
+      /* 遠くの山並み（2層） */
+      poly(ctx, [[-20, 360], [90, 238], [190, 322], [300, 214], [420, 330], [540, 232], [660, 338], [780, 226], [880, 320], [960, 258], [960, 600], [-20, 600]],
+        night ? '#1c2c4e' : '#8fb0c9');
+      poly(ctx, [[-20, 420], [120, 316], [250, 398], [380, 300], [520, 406], [650, 314], [790, 404], [900, 330], [960, 386], [960, 600], [-20, 600]],
+        night ? '#16263e' : '#6f9a72');
+      /* 山の雪／稜線の光 */
+      if (!night) {
+        [[300, 214], [780, 226], [90, 238]].forEach(function (pk) {
+          poly(ctx, [[pk[0] - 17, pk[1] + 26], [pk[0], pk[1]], [pk[0] + 17, pk[1] + 26], [pk[0] + 6, pk[1] + 18], [pk[0], pk[1] + 24], [pk[0] - 7, pk[1] + 17]], 'rgba(255,255,255,0.9)');
+        });
+      }
+      /* 遠くの木々のシルエット（地平線沿い） */
+      var treeCol = night ? '#101f30' : '#4e7a4a';
+      for (k = 0; k < 46; k++) {
+        x = -10 + k * 21 + ((k * 37) % 9);
+        y = 428 + ((k * 53) % 26);
+        var th = 20 + ((k * 31) % 18);
+        poly(ctx, [[x - 8, y], [x, y - th], [x + 8, y]], treeCol);
+        rect(ctx, x - 1.2, y - 3, 2.4, 5, night ? '#0c1826' : '#5d4a36');
+      }
+      /* 地面の続き（マップの外側の草地） */
+      rect(ctx, 0, 452, OW, OH - 452, night ? '#14261c' : '#7aa95c');
+      rect(ctx, 0, 452, OW, 5, night ? '#1a3022' : '#8fbc6e');
+    }
+
     function renderOutFrame(now) {
       var t = now / 1000;
       var vs = cv.width / OW;
       ctx.setTransform(vs, 0, 0, vs, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, OW, OH);
+      drawBackground();
+      /* 世界を少しズーム（上下左右がちょっと切れる） */
+      ctx.translate(VIEW_CX, VIEW_CY);
+      ctx.scale(VIEW_ZOOM, VIEW_ZOOM);
+      ctx.translate(-VIEW_CX, -VIEW_CY);
       ctx.drawImage(outStaticC, 0, 0);
       /* 川と池のきらめき */
       ctx.fillStyle = 'rgba(205,235,255,0.75)';
@@ -1582,19 +1675,14 @@ function createOutdoorEngine(canvas, opts) {
           ellipse(ctx, sx, sy, 2.5 + ph * 5, 2 + ph * 3.5, 'rgba(225,225,230,' + (0.34 * (1 - ph)) + ')');
         }
       }
-      /* 夕方は色味を落として街灯をともす */
-      if (mode === 'dusk') {
-        ctx.fillStyle = 'rgba(24,20,54,0.26)';
-        ctx.fillRect(0, 0, OW, OH);
+      /* 夜は色味を落として街灯をともす（世界の座標のまま） */
+      if (mode === 'night') {
+        ctx.fillStyle = 'rgba(10,14,44,0.34)';
+        ctx.fillRect(-80, -80, OW + 160, OH + 160);
         ctx.globalCompositeOperation = 'lighter';
-        for (i = 0; i < lampPts.length; i++) glow(ctx, lampPts[i][0], lampPts[i][1], 40, 0.20);
+        for (i = 0; i < lampPts.length; i++) glow(ctx, lampPts[i][0], lampPts[i][1], 46, 0.26);
         ctx.globalCompositeOperation = 'source-over';
       }
-      var vg = ctx.createRadialGradient(470, 300, 200, 470, 320, 560);
-      vg.addColorStop(0, 'rgba(8,5,16,0)');
-      vg.addColorStop(1, 'rgba(8,5,16,0.22)');
-      ctx.fillStyle = vg;
-      ctx.fillRect(0, 0, OW, OH);
       /* 独楽アスレチックの回転（台と看板は静止画側） */
       updatePekiOut(now);
       drawKomaAthletic(now);
@@ -1605,7 +1693,13 @@ function createOutdoorEngine(canvas, opts) {
       else { outPenHitRect[0] = -200; outPenHitRect[1] = -200; outPenHitRect[2] = -190; outPenHitRect[3] = -190; }
       if (pekiOutFront) drawPekiOutSprite(now);
       drawHighlight(now);
+      /* ビネットは画面座標で */
       ctx.setTransform(vs, 0, 0, vs, 0, 0);
+      var vg = ctx.createRadialGradient(470, 300, 220, 470, 320, 580);
+      vg.addColorStop(0, 'rgba(8,5,16,0)');
+      vg.addColorStop(1, mode === 'night' ? 'rgba(4,6,20,0.34)' : 'rgba(8,5,16,0.16)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, OW, OH);
     }
 
     function rectOf(pts, pad) {
@@ -1620,7 +1714,7 @@ function createOutdoorEngine(canvas, opts) {
         { id: 'shed', name: '書庫', desc: '元御社の小屋。裏庭では書庫になって、過去の紙面が入っている。',
           rect: (function () { var B = oiso(12.8, 1.9); return [B[0] - 58, B[1] - 54, B[0] + 36, B[1] + 26]; })() },
         { id: 'gardendoor', name: '謎の扉', desc: '',
-          rect: (function () { var B = oup(oiso(18.15, 6.85), HILLH); return [B[0] - 26, B[1] - 66, B[0] + 26, B[1] + 14]; })() },
+          rect: (function () { var B = oup(oiso(18.15, 6.85), HILLH); return [B[0] - 17, B[1] - 47, B[0] + 19, B[1] + 11]; })() },
         { id: 'odoor', name: '家のドア', desc: '部屋の中への入口。タップで中へ戻る。', action: 'room',
           rect: rectOf([fJ(5.62, 2.8, TERR), fJ(6.16, 2.8, TERR), fJ(6.16, 2.8, TERR + 32), fJ(5.62, 2.8, TERR + 32)], 9) },
         { id: 'pond', name: '公園の池', desc: '公園の中の小さな池。睡蓮の葉が浮かんでいて、水面がときどき光る。機能は持たない、絵だけの装飾として置いてある（あとで使うかも）。', rect: rectOf([oiso(1, 8), oiso(3, 8), oiso(3, 10), oiso(1, 10)], 4) },
@@ -2298,6 +2392,9 @@ function createOutdoorEngine(canvas, opts) {
       shed: [12.8, 3.2], gardendoor: [18.15, 7.7], oashtray: [4.2, 10.7]
     };
     function tapAt(x, y) {
+      /* 画面座標 → ズームした世界の座標 */
+      x = VIEW_CX + (x - VIEW_CX) / VIEW_ZOOM;
+      y = VIEW_CY + (y - VIEW_CY) / VIEW_ZOOM;
       var hit = null, i, rc;
       /* 書庫と丘の扉の上では、タップ移動よりクリックを優先する */
       for (i = 0; i < OUT_ITEMS.length; i++) {
@@ -2369,6 +2466,11 @@ function createOutdoorEngine(canvas, opts) {
       getMode: function () { return mode; },
       setKomaAthSpeed: function (v) { komaAthSpeed = Math.max(0, Math.min(6, v)); },
       getKomaAthRotations: function () { return komaAth.angle / (Math.PI * 2); },
+      getKomaState: function () {
+        return { angle: komaAth.angle, penguinOn: penguinOnKomaAth(),
+                 peki: pekiOut.state,
+                 spinning: penguinOnKomaAth() && pekiOut.state === 'riding' };
+      },
       getWalker: function () {
         return { gx: walker.gx, gy: walker.gy, dir: walker.dir,
                  walking: walker.mode === 'walk' || walker.mode === 'hop',
@@ -2582,9 +2684,11 @@ function openArticle(id){
     box.className = 'article on';
     document.getElementById('artBack').addEventListener('click', function(){
       hideArticle();
-      document.getElementById('dayBox').scrollIntoView({ behavior:'smooth', block:'start' });
+      var sc1 = document.getElementById('libScroll');
+      sc1.scrollTo({ top: document.getElementById('dayBox').offsetTop - 20, behavior:'smooth' });
     });
-    box.scrollIntoView({ behavior:'smooth', block:'start' });
+    var sc2 = document.getElementById('libScroll');
+    sc2.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
   });
 }
 
@@ -2613,10 +2717,9 @@ function renderAll(){
 /* ---------- 書庫をひらく ---------- */
 var libLoaded = false, libLoading = false;
 function openLibrary(){
-  var lib = document.getElementById('library');
-  lib.className = 'library on';
+  document.getElementById('libBack').className = 'popup-back on';
+  document.getElementById('libPopup').className = 'popup on';
   document.getElementById('openBtn').textContent = '書庫は開いてるよ';
-  lib.scrollIntoView({ behavior:'smooth', block:'start' });
   if(libLoaded || libLoading) return;
   libLoading = true;
   var status = document.getElementById('libStatus');
@@ -2647,7 +2750,34 @@ function openLibrary(){
     document.getElementById('retryBtn').addEventListener('click', openLibrary);
   });
 }
+function closeLibrary(){
+  document.getElementById('libBack').className = 'popup-back';
+  document.getElementById('libPopup').className = 'popup';
+  document.getElementById('openBtn').textContent = '書庫をひらく';
+}
+/* ガーデンは扉を開いたときに初めて iframe を読み込む */
+var gardenLoaded = false;
+function openGarden(){
+  var frame = document.getElementById('gardenFrame');
+  if(!gardenLoaded){
+    frame.src = 'https://mail2461-code.github.io/pengin/keifuzu.html';
+    gardenLoaded = true;
+  }
+  document.getElementById('gardenBack').className = 'popup-back on';
+  document.getElementById('gardenPopup').className = 'popup on';
+}
+function closeGarden(){
+  document.getElementById('gardenBack').className = 'popup-back';
+  document.getElementById('gardenPopup').className = 'popup';
+}
 document.getElementById('openBtn').addEventListener('click', openLibrary);
+document.getElementById('libClose').addEventListener('click', closeLibrary);
+document.getElementById('libBack').addEventListener('click', closeLibrary);
+document.getElementById('gardenClose').addEventListener('click', closeGarden);
+document.getElementById('gardenBack').addEventListener('click', closeGarden);
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ closeLibrary(); closeGarden(); }
+});
 document.getElementById('calPrev').addEventListener('click', function(){ moveMonth(-1); });
 document.getElementById('calNext').addEventListener('click', function(){ moveMonth(1); });
 
@@ -2667,9 +2797,7 @@ var engine = createOutdoorEngine(cv, {
   penguinPalette: ISO_PENGUIN_PALETTE,
   onTapItem: function (hit) {
     if(hit.id === 'shed'){ openLibrary(); }
-    else if(hit.id === 'gardendoor'){
-      window.location.href = 'https://mail2461-code.github.io/pengin/keifuzu.html';
-    }
+    else if(hit.id === 'gardendoor'){ openGarden(); }
   }
 });
 cv.addEventListener('click', function (e) {
@@ -2683,8 +2811,8 @@ document.getElementById('komaBtn').addEventListener('click', function () { engin
 var lightBtn = document.getElementById('lightBtn');
 lightBtn.addEventListener('click', function () {
   var day = engine.getMode() !== 'day';
-  engine.setMode(day ? 'day' : 'dusk');
-  lightBtn.textContent = day ? '🌆 夕方にする' : '☀️ 昼にする';
+  engine.setMode(day ? 'day' : 'night');
+  lightBtn.textContent = day ? '🌙 夜にする' : '☀️ 昼にする';
 });
 </script>
 </body>
