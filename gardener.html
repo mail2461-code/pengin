@@ -3247,8 +3247,9 @@ document.getElementById('sheetClose').addEventListener('click', closeArticle);
 back.addEventListener('click', closeArticle);
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeArticle(); });
 var SB='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_hearts'; var SBK='sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
-function loadHeart(id){ fetch(SB+'?article_id=eq.'+encodeURIComponent(id)+'&select=count',{headers:{apikey:SBK,Authorization:'Bearer '+SBK}}).then(function(r){return r.json();}).then(function(d){ document.getElementById('heartCount').textContent=(d&&d[0]?d[0].count:0); }).catch(function(){}); }
-document.getElementById('heartBtn').addEventListener('click',function(){ var id=openSheetId; if(!id) return; var k='gardener-heart-'+id; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); var c=parseInt(document.getElementById('heartCount').textContent||'0')+1; document.getElementById('heartCount').textContent=c; fetch(SB,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({article_id:id,count:c})}); });
+function paintHeart(id){ var b=document.getElementById('heartBtn'); var on=!!localStorage.getItem('gardener-heart-'+id); if(b.firstChild) b.firstChild.nodeValue=on?'❤️':'🤍'; b.setAttribute('aria-pressed',on?'true':'false'); }
+function loadHeart(id){ paintHeart(id); fetch(SB+'?article_id=eq.'+encodeURIComponent(id)+'&select=count',{headers:{apikey:SBK,Authorization:'Bearer '+SBK}}).then(function(r){return r.json();}).then(function(d){ document.getElementById('heartCount').textContent=(d&&d[0]?d[0].count:0); }).catch(function(){}); }
+document.getElementById('heartBtn').addEventListener('click',function(){ var id=openSheetId; if(!id) return; var k='gardener-heart-'+id; if(localStorage.getItem(k)){ paintHeart(id); return; } localStorage.setItem(k,'1'); paintHeart(id); var c=parseInt(document.getElementById('heartCount').textContent||'0')+1; document.getElementById('heartCount').textContent=c; fetch(SB,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({article_id:id,count:c})}); });
 document.getElementById('copyUrl').addEventListener('click',function(){ navigator.clipboard.writeText(location.href).then(function(){ var b=document.getElementById('copyUrl'); b.textContent='✓'; setTimeout(function(){b.textContent='⤴';},1500); }); });
 
 function show404(){
@@ -4020,7 +4021,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-18-0720';
+const BUILD = '2026-12-18-1112';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
