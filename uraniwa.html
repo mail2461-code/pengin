@@ -80,29 +80,29 @@
   .retry-btn{border:1.5px solid var(--navy);color:var(--navy);font-weight:700;
     border-radius:999px;padding:8px 20px;min-height:42px;margin-left:10px}
 
-  /* カレンダー（主役） */
-  .cal{margin-top:20px;max-width:560px}
-  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .cal-title{font-family:var(--serif);font-weight:800;font-size:22px}
-  .cal-nav{width:46px;height:46px;border:1.5px solid var(--navy);border-radius:50%;
-    color:var(--navy);font-size:20px;font-weight:700;line-height:1;flex:none}
+  /* カレンダー（小さめ） */
+  .cal{margin-top:14px;max-width:280px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cal-title{font-family:var(--serif);font-weight:800;font-size:15px}
+  .cal-nav{width:30px;height:30px;border:1.5px solid var(--navy);border-radius:50%;
+    color:var(--navy);font-size:14px;font-weight:700;line-height:1;flex:none}
   .cal-nav:disabled{border-color:var(--line);color:#c4c4c4;cursor:default}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
-  .cal-dow{text-align:center;font-size:12.5px;font-weight:700;color:var(--grey);padding:2px 0}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+  .cal-dow{text-align:center;font-size:10.5px;font-weight:700;color:var(--grey);padding:1px 0}
   .cal-dow.sun{color:var(--red)} .cal-dow.sat{color:var(--navy)}
-  .cal-day{aspect-ratio:1/0.92;border-radius:10px;font-size:16px;position:relative;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .cal-day{aspect-ratio:1/0.92;border-radius:6px;font-size:12.5px;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
   .cal-day.blank{visibility:hidden}
   .cal-day.off{color:#c9c9c9;background:#fafafa;cursor:default}
   .cal-day.pub{background:#fff6cf;border:1.5px solid var(--navy);color:var(--navy-deep);
     font-weight:800;cursor:pointer}
   .cal-day.pub:hover{background:#ffef9e}
-  .cal-day.pub .dot{width:6px;height:6px;border-radius:50%;background:var(--red)}
+  .cal-day.pub .dot{width:4px;height:4px;border-radius:50%;background:var(--red)}
   .cal-day.sel{background:var(--navy);color:#fff}
   .cal-day.sel .dot{background:var(--yellow)}
-  .cal-legend{font-size:12.5px;color:var(--grey);margin-top:10px;line-height:1.7}
-  .cal-legend .sw{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;
-    background:#fff6cf;border:1.5px solid var(--navy);margin-right:5px}
+  .cal-legend{font-size:11px;color:var(--grey);margin-top:8px;line-height:1.6}
+  .cal-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;
+    background:#fff6cf;border:1.5px solid var(--navy);margin-right:4px}
 
   /* その日の新着 */
   .day-head{font-family:var(--serif);font-weight:800;font-size:21px;margin:30px 0 4px;
@@ -320,7 +320,7 @@
     <!-- 書庫パネル -->
     <section class="library" id="library" aria-label="書庫">
       <h2>書庫</h2>
-      <p class="sub">発行した日だけ光っている。日付を押すと、その日の新着記事が出る。</p>
+      <p class="sub">新着のある日だけ光っている。日付を押すと、その日の新着記事が出る。</p>
       <div class="lib-status" id="libStatus">書庫の鍵を開けてる…</div>
 
       <div id="libMain" hidden>
@@ -331,7 +331,7 @@
             <button class="cal-nav" id="calNext" type="button" aria-label="次月">›</button>
           </div>
           <div class="cal-grid" id="calGrid"></div>
-          <p class="cal-legend"><span class="sw"></span>発行した日（押せる）／薄い日は休刊日</p>
+          <p class="cal-legend"><span class="sw"></span>新着のある日（押せる）／薄い日は休刊日</p>
         </div>
 
         <div id="dayBox"></div>
@@ -357,7 +357,7 @@ var DB_ROW_ID = 'd38935f5-bb03-431a-98a4-527b1ce6405f';
 var DB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 
 var STATE = null;          // 紙面データ一式
-var EDITION_DATES = [];    // 発行日 "YYYY-MM-DD" 昇順
+var EDITION_DATES = [];    // 新着記事がある日 "YYYY-MM-DD" 昇順（カレンダーで光る日）
 var selectedDate = null;
 var calYear = 0, calMonth = 0; // 表示中の月（month は 1-12）
 
@@ -592,12 +592,20 @@ function openLibrary(){
   status.textContent = '書庫の鍵を開けてる…';
   loadState().then(function(st){
     STATE = st;
-    EDITION_DATES = Object.keys(st.editions).sort();
+    /* 光る日は editions の記録ではなく、その日の新着記事が
+       1本以上ある日（ago.ja がその日付の記事が存在する日）。 */
+    var dateSet = {};
+    Object.keys(st.articles).forEach(function(id){
+      var iso = agoIso(st.articles[id]);
+      if(iso) dateSet[iso] = true;
+    });
+    EDITION_DATES = Object.keys(dateSet).sort();
     libLoaded = true; libLoading = false;
     status.textContent = '発行日 ' + EDITION_DATES.length + '日分・記事 ' +
       Object.keys(st.articles).length + '本が入ってる。';
     document.getElementById('libMain').hidden = false;
     var latest = EDITION_DATES[EDITION_DATES.length - 1];
+    if(!latest) return;
     calYear = +latest.slice(0,4); calMonth = +latest.slice(5,7);
     renderAll();
     selectDate(latest);
