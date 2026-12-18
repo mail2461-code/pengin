@@ -67,6 +67,9 @@
   #shed:hover .shed-sign{fill:var(--yellow)}
   #shed:focus{outline:none}
   #shed:focus .shed-sign{fill:var(--yellow)}
+  #secret-door{cursor:pointer}
+  #secret-door:hover .secret-door-leaf,#secret-door:focus .secret-door-leaf{fill:#8a6a4a}
+  #secret-door:focus{outline:none}
   @media (prefers-reduced-motion:reduce){
     .penguin,.peki,.peki-body,.tree-top,.cloud-a,.cloud-b,.ball{animation:none}
   }
@@ -185,6 +188,19 @@
           <rect x="26" y="300" width="10" height="58" rx="4"/><rect x="86" y="300" width="10" height="58" rx="4"/>
           <rect x="146" y="300" width="10" height="58" rx="4"/><rect x="206" y="300" width="10" height="58" rx="4"/>
         </g>
+        <!-- 秘密の入り口（生け垣の中の小さい木の扉。ガーデン🪴へ） -->
+        <a id="secret-door" href="https://mail2461-code.github.io/pengin/keifuzu.html" aria-label="秘密の入り口">
+          <rect x="250" y="248" width="64" height="72" fill="transparent"/>
+          <path class="secret-door-leaf" d="M262 312 L262 282 Q262 262 282 262 Q302 262 302 282 L302 312 Z"
+            fill="#7d5f40" stroke="#5f4630" stroke-width="2.5"/>
+          <line x1="275" y1="266" x2="275" y2="312" stroke="#5f4630" stroke-width="2"/>
+          <line x1="289" y1="266" x2="289" y2="312" stroke="#5f4630" stroke-width="2"/>
+          <circle cx="296" cy="290" r="3" fill="#d8b25c"/>
+          <circle cx="260" cy="268" r="13" fill="#a9c79c"/>
+          <circle cx="304" cy="266" r="12" fill="#a9c79c"/>
+          <circle cx="282" cy="258" r="11" fill="#b9d2ae"/>
+          <ellipse cx="282" cy="320" rx="20" ry="6" fill="#e6e0d0"/>
+        </a>
         <!-- 石畳 -->
         <g fill="#e6e0d0">
           <ellipse cx="612" cy="398" rx="34" ry="10"/><ellipse cx="556" cy="414" rx="38" ry="11"/>
