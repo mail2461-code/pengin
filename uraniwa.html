@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>The Gardener🪴 裏庭（試作）</title>
+<style>
+  :root{
+    --navy:#052962; --navy-deep:#041f4a; --yellow:#ffe500; --red:#c70000;
+    --ink:#121212; --grey:#707070; --line:#dcdcdc; --paper:#ffffff;
+    --opinion:#e05e00; --culture:#866d4b; --lifestyle:#bb3b80; --garden:#2e7d4f;
+    --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+    --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f6f6;color:var(--ink);font-family:var(--sans);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),24px);-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:0}
+  a{color:inherit}
+  .wrap{max-width:980px;margin:0 auto;background:var(--paper);
+    border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh}
+  .pad{padding-left:20px;padding-right:20px}
+  @media(min-width:740px){.pad{padding-left:40px;padding-right:40px}}
+
+  /* ---- 上部 ---- */
+  header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+    padding-top:16px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+  .back{font-size:14px;font-weight:700;color:var(--navy);white-space:nowrap;min-height:36px;
+    display:inline-flex;align-items:center}
+  .back:hover{text-decoration:underline;text-underline-offset:4px}
+  .masthead{font-family:var(--serif);font-weight:800;font-size:clamp(19px,3.4vw,26px);text-align:right}
+  .masthead .ura{color:var(--garden)}
+  .proto-note{font-size:12px;color:var(--grey);text-align:right;margin-top:2px}
+
+  /* ---- 裏庭の情景 ---- */
+  .scene{margin-top:18px;border:1px solid var(--line)}
+  .scene svg{display:block;width:100%;height:auto}
+  .scene-hint{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding-top:12px;padding-bottom:4px;flex-wrap:wrap}
+  .scene-hint p{margin:0;font-size:14.5px;color:#444;line-height:1.7}
+  .open-btn{background:var(--navy);color:#fff;font-weight:700;font-size:15px;
+    border-radius:999px;padding:10px 22px;min-height:44px;flex:none}
+  .open-btn:hover{background:var(--navy-deep)}
+
+  /* 情景アニメーション（仕事してない感じ） */
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes hop{0%,55%,100%{transform:translateY(0)}65%{transform:translateY(-22px)}
+    75%{transform:translateY(0)}82%{transform:translateY(-9px)}90%{transform:translateY(0)}}
+  @keyframes sway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+  @keyframes drift{0%{transform:translateX(0)}100%{transform:translateX(46px)}}
+  @keyframes ballroll{0%,100%{transform:translateX(0) rotate(0deg)}
+    50%{transform:translateX(118px) rotate(300deg)}}
+  @keyframes bubbleIn{from{opacity:0}to{opacity:1}}
+  .penguin{animation:hop 3.4s ease-in-out infinite}
+  .peki{animation:hop 3.4s ease-in-out 1.15s infinite}
+  .peki-body{animation:bob 2.2s ease-in-out infinite}
+  .tree-top{transform-origin:118px 300px;animation:sway 7s ease-in-out infinite}
+  .cloud-a{animation:drift 26s ease-in-out infinite alternate}
+  .cloud-b{animation:drift 34s ease-in-out infinite alternate-reverse}
+  .ball{transform-origin:392px 372px;animation:ballroll 3.4s ease-in-out infinite}
+  .bubble{opacity:0;transition:opacity .45s ease}
+  .bubble.on{opacity:1}
+  .bubble text{font-family:var(--sans);font-size:16.5px;font-weight:700;fill:var(--navy-deep)}
+  #shed{cursor:pointer}
+  #shed:hover .shed-sign{fill:var(--yellow)}
+  #shed:focus{outline:none}
+  #shed:focus .shed-sign{fill:var(--yellow)}
+  @media (prefers-reduced-motion:reduce){
+    .penguin,.peki,.peki-body,.tree-top,.cloud-a,.cloud-b,.ball{animation:none}
+  }
+
+  /* ---- 書庫パネル ---- */
+  .library{display:none;margin-top:22px;border-top:3px solid var(--navy);padding-top:18px;padding-bottom:34px}
+  .library.on{display:block}
+  .library h2{font-family:var(--serif);font-weight:800;font-size:26px;margin:0}
+  .library .sub{color:var(--grey);font-size:13.5px;margin:6px 0 0;line-height:1.7}
+  .lib-status{margin:18px 0;font-size:15px;color:#444}
+  .retry-btn{border:1.5px solid var(--navy);color:var(--navy);font-weight:700;
+    border-radius:999px;padding:8px 20px;min-height:42px;margin-left:10px}
+
+  /* カレンダー（主役） */
+  .cal{margin-top:20px;max-width:560px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .cal-title{font-family:var(--serif);font-weight:800;font-size:22px}
+  .cal-nav{width:46px;height:46px;border:1.5px solid var(--navy);border-radius:50%;
+    color:var(--navy);font-size:20px;font-weight:700;line-height:1;flex:none}
+  .cal-nav:disabled{border-color:var(--line);color:#c4c4c4;cursor:default}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+  .cal-dow{text-align:center;font-size:12.5px;font-weight:700;color:var(--grey);padding:2px 0}
+  .cal-dow.sun{color:var(--red)} .cal-dow.sat{color:var(--navy)}
+  .cal-day{aspect-ratio:1/0.92;border-radius:10px;font-size:16px;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .cal-day.blank{visibility:hidden}
+  .cal-day.off{color:#c9c9c9;background:#fafafa;cursor:default}
+  .cal-day.pub{background:#fff6cf;border:1.5px solid var(--navy);color:var(--navy-deep);
+    font-weight:800;cursor:pointer}
+  .cal-day.pub:hover{background:#ffef9e}
+  .cal-day.pub .dot{width:6px;height:6px;border-radius:50%;background:var(--red)}
+  .cal-day.sel{background:var(--navy);color:#fff}
+  .cal-day.sel .dot{background:var(--yellow)}
+  .cal-legend{font-size:12.5px;color:var(--grey);margin-top:10px;line-height:1.7}
+  .cal-legend .sw{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;
+    background:#fff6cf;border:1.5px solid var(--navy);margin-right:5px}
+
+  /* その日の新着 */
+  .day-head{font-family:var(--serif);font-weight:800;font-size:21px;margin:30px 0 4px;
+    border-top:2px solid var(--ink);padding-top:14px}
+  .day-count{color:var(--grey);font-size:13px;margin:0 0 8px}
+  .head-row{display:block;width:100%;text-align:left;padding:13px 2px;
+    border-top:1px solid var(--line);cursor:pointer}
+  .head-row:hover .head-title{text-decoration:underline;text-underline-offset:4px}
+  .kick{font-size:13.5px;font-weight:700;display:block;margin-bottom:3px}
+  .kick.red{color:var(--red)} .kick.brown{color:var(--culture)} .kick.pink{color:var(--lifestyle)}
+  .kick.orange{color:var(--opinion)} .kick.green{color:var(--garden)}
+  .kick.teal{color:#0f766e} .kick.amber{color:#8a6d00} .kick.blue{color:var(--navy)}
+  .head-title{font-family:var(--serif);font-weight:800;font-size:19px;line-height:1.45;display:block}
+  .head-stand{color:#555;font-size:14px;line-height:1.75;display:block;margin-top:4px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .head-meta{color:var(--grey);font-size:12.5px;display:block;margin-top:5px}
+  .only-head{color:var(--opinion);font-weight:700}
+
+  /* 記事表示 */
+  .article{display:none;margin-top:30px;border-top:2px solid var(--ink);padding-top:16px}
+  .article.on{display:block}
+  .art-back{font-weight:700;color:var(--navy);font-size:14.5px;min-height:40px}
+  .art-back:hover{text-decoration:underline;text-underline-offset:4px}
+  .article .kick{font-size:15px;margin-top:8px}
+  .article h3{font-family:var(--serif);font-weight:800;font-size:clamp(26px,4.6vw,38px);
+    line-height:1.35;margin:4px 0 10px}
+  .art-by{color:var(--grey);font-size:13.5px;margin:0 0 14px}
+  .art-stand{font-size:16.5px;line-height:1.9;color:#333;margin:0 0 18px}
+  .art-body p{font-family:var(--serif);font-size:16.5px;line-height:2;margin:0 0 1.1em}
+  .art-body a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;word-break:break-all}
+  .art-src{font-size:13.5px;color:var(--grey);margin-top:22px}
+  .art-src a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+  .art-missing{background:#fdf6e3;border:1px solid #e8d9a8;border-radius:10px;
+    padding:16px 18px;font-size:15px;line-height:1.8}
+
+  /* 全記事 */
+  details.all{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+  details.all summary{font-family:var(--serif);font-weight:800;font-size:18px;cursor:pointer;
+    min-height:40px;display:flex;align-items:center}
+  .all-row{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;
+    padding:9px 2px;border-top:1px solid #eee;cursor:pointer}
+  .all-row:hover .all-title{text-decoration:underline;text-underline-offset:4px}
+  .all-date{color:var(--grey);font-size:12.5px;flex:none;width:118px}
+  .all-title{font-family:var(--serif);font-weight:700;font-size:15.5px;line-height:1.5}
+  @media(max-width:560px){.all-date{width:96px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top pad">
+    <a class="back" href="gardener.html">← 紙面にもどる</a>
+    <div>
+      <div class="masthead">The Gardener🪴 <span class="ura">裏庭</span></div>
+      <div class="proto-note">試作ページ</div>
+    </div>
+  </header>
+
+  <div class="pad">
+    <div class="scene" aria-label="裏庭で🐧とペキが遊んでいる情景">
+      <svg viewBox="0 0 960 430" role="img" aria-label="裏庭の絵。木と芝生と小さい書庫があり、ペンギンとペキが遊んでいる">
+        <!-- 空 -->
+        <rect x="0" y="0" width="960" height="430" fill="#edf3ee"/>
+        <circle cx="862" cy="62" r="34" fill="#ffeeb0"/>
+        <g class="cloud-a" fill="#ffffff" opacity="0.9">
+          <ellipse cx="210" cy="66" rx="58" ry="19"/><ellipse cx="248" cy="54" rx="40" ry="17"/>
+        </g>
+        <g class="cloud-b" fill="#ffffff" opacity="0.75">
+          <ellipse cx="560" cy="46" rx="46" ry="15"/><ellipse cx="592" cy="36" rx="30" ry="13"/>
+        </g>
+        <!-- 生け垣と芝生 -->
+        <rect x="0" y="262" width="960" height="46" fill="#b9d2ae"/>
+        <circle cx="60" cy="268" r="30" fill="#a9c79c"/><circle cx="300" cy="264" r="34" fill="#a9c79c"/>
+        <circle cx="540" cy="268" r="30" fill="#a9c79c"/><circle cx="920" cy="264" r="34" fill="#a9c79c"/>
+        <rect x="0" y="300" width="960" height="130" fill="#d8e8c9"/>
+        <!-- 柵 -->
+        <g stroke="#c9b18c" stroke-width="7" stroke-linecap="round">
+          <line x1="8" y1="318" x2="240" y2="318"/><line x1="8" y1="342" x2="240" y2="342"/>
+        </g>
+        <g fill="#bfa37e">
+          <rect x="26" y="300" width="10" height="58" rx="4"/><rect x="86" y="300" width="10" height="58" rx="4"/>
+          <rect x="146" y="300" width="10" height="58" rx="4"/><rect x="206" y="300" width="10" height="58" rx="4"/>
+        </g>
+        <!-- 石畳 -->
+        <g fill="#e6e0d0">
+          <ellipse cx="612" cy="398" rx="34" ry="10"/><ellipse cx="556" cy="414" rx="38" ry="11"/>
+          <ellipse cx="668" cy="416" rx="36" ry="10"/><ellipse cx="726" cy="400" rx="30" ry="9"/>
+        </g>
+        <!-- 木 -->
+        <path d="M108 392 L116 300 L126 300 L136 392 Z" fill="#8a6a4a"/>
+        <path d="M118 322 Q88 300 70 272" stroke="#8a6a4a" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <path d="M124 314 Q156 292 168 262" stroke="#8a6a4a" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <g class="tree-top">
+          <circle cx="118" cy="216" r="66" fill="#7fae72"/>
+          <circle cx="66" cy="252" r="44" fill="#8fbc80"/>
+          <circle cx="172" cy="250" r="46" fill="#749f66"/>
+          <circle cx="118" cy="176" r="42" fill="#93c184"/>
+          <circle cx="92" cy="228" r="6" fill="#c70000"/><circle cx="150" cy="204" r="6" fill="#c70000"/>
+          <circle cx="128" cy="258" r="6" fill="#e05e00"/>
+        </g>
+        <!-- 小さい木（書庫のうしろ） -->
+        <path d="M906 392 L912 322 L920 322 L926 392 Z" fill="#8a6a4a"/>
+        <circle cx="916" cy="282" r="44" fill="#8fbc80"/><circle cx="884" cy="306" r="30" fill="#7fae72"/>
+
+        <!-- 書庫（小屋） -->
+        <g id="shed" role="button" tabindex="0" aria-label="書庫をひらく">
+          <rect x="646" y="238" width="238" height="156" fill="#f7f1e0"/>
+          <rect x="646" y="238" width="238" height="156" fill="none" stroke="#d8c9a6" stroke-width="3"/>
+          <path d="M626 244 L765 172 L904 244 Z" fill="#052962"/>
+          <rect x="752" y="150" width="26" height="34" fill="#8a6a4a"/>
+          <!-- 開いた入口と本棚 -->
+          <rect x="700" y="272" width="128" height="122" fill="#3c3428"/>
+          <g>
+            <rect x="708" y="318" width="112" height="6" fill="#8a6a4a"/>
+            <rect x="708" y="356" width="112" height="6" fill="#8a6a4a"/>
+            <!-- 上段の本 -->
+            <rect x="712" y="288" width="11" height="30" fill="#c70000"/>
+            <rect x="725" y="284" width="10" height="34" fill="#052962"/>
+            <rect x="737" y="290" width="12" height="28" fill="#e05e00"/>
+            <rect x="751" y="286" width="10" height="32" fill="#2e7d4f"/>
+            <rect x="763" y="289" width="11" height="29" fill="#866d4b"/>
+            <rect x="776" y="285" width="10" height="33" fill="#bb3b80"/>
+            <rect x="788" y="291" width="12" height="27" fill="#0f766e"/>
+            <rect x="802" y="287" width="10" height="31" fill="#ffe500"/>
+            <!-- 下段の本 -->
+            <rect x="712" y="328" width="10" height="28" fill="#2e7d4f"/>
+            <rect x="724" y="325" width="12" height="31" fill="#e05e00"/>
+            <rect x="738" y="329" width="10" height="27" fill="#bb3b80"/>
+            <rect x="750" y="326" width="11" height="30" fill="#c70000"/>
+            <rect x="763" y="330" width="10" height="26" fill="#052962"/>
+            <rect x="775" y="327" width="12" height="29" fill="#866d4b"/>
+            <rect x="789" y="324" width="10" height="32" fill="#0f766e"/>
+            <rect x="801" y="328" width="11" height="28" fill="#e05e00"/>
+            <!-- 床の本の山 -->
+            <rect x="716" y="380" width="34" height="8" fill="#052962"/>
+            <rect x="720" y="372" width="28" height="8" fill="#c70000"/>
+            <rect x="778" y="380" width="32" height="8" fill="#2e7d4f"/>
+          </g>
+          <!-- 開いた扉 -->
+          <path d="M700 272 L664 288 L664 394 L700 394 Z" fill="#a97e52"/>
+          <circle cx="690" cy="338" r="4.5" fill="#052962"/>
+          <!-- 窓 -->
+          <rect x="838" y="282" width="34" height="40" fill="#dcebf2" stroke="#8a6a4a" stroke-width="4"/>
+          <line x1="855" y1="282" x2="855" y2="322" stroke="#8a6a4a" stroke-width="3"/>
+          <!-- 看板 -->
+          <rect class="shed-sign" x="724" y="246" width="82" height="30" rx="6" fill="#fff6cf" stroke="#8a6a4a" stroke-width="2.5"/>
+          <text x="765" y="268" text-anchor="middle" font-size="19" font-weight="800" fill="#041f4a"
+            font-family="'Hiragino Mincho ProN','Yu Mincho',serif">書庫</text>
+        </g>
+
+        <!-- ボール -->
+        <g class="ball">
+          <circle cx="392" cy="372" r="15" fill="#c70000"/>
+          <path d="M380 362 Q392 372 404 362" stroke="#ffffff" stroke-width="3.5" fill="none"/>
+        </g>
+
+        <!-- 🐧 ペンギン -->
+        <g class="penguin">
+          <ellipse cx="322" cy="392" rx="17" ry="6" fill="#e08a00"/>
+          <ellipse cx="352" cy="392" rx="17" ry="6" fill="#e08a00"/>
+          <ellipse cx="337" cy="338" rx="42" ry="56" fill="#22303e"/>
+          <ellipse cx="337" cy="352" rx="28" ry="42" fill="#ffffff"/>
+          <path d="M298 322 Q272 344 282 372 Q300 360 304 338 Z" fill="#22303e"/>
+          <path d="M376 322 Q402 344 392 372 Q374 360 370 338 Z" fill="#22303e"/>
+          <circle cx="323" cy="306" r="5" fill="#121212"/>
+          <circle cx="351" cy="306" r="5" fill="#121212"/>
+          <path d="M328 318 L346 318 L337 330 Z" fill="#e08a00"/>
+          <circle cx="310" cy="320" r="6" fill="#f4b8c1" opacity="0.8"/>
+          <circle cx="364" cy="320" r="6" fill="#f4b8c1" opacity="0.8"/>
+        </g>
+
+        <!-- ペキ（クリーム色のもふもふ＋紺バッジ。ペンギンではない） -->
+        <g class="peki">
+          <g class="peki-body">
+            <ellipse cx="508" cy="394" rx="15" ry="6" fill="#e3d3ae"/>
+            <ellipse cx="538" cy="394" rx="15" ry="6" fill="#e3d3ae"/>
+            <!-- もふもふの輪郭 -->
+            <g fill="#f6ecd4">
+              <circle cx="523" cy="336" r="50"/>
+              <circle cx="482" cy="312" r="24"/><circle cx="564" cy="312" r="24"/>
+              <circle cx="478" cy="350" r="24"/><circle cx="568" cy="350" r="24"/>
+              <circle cx="498" cy="292" r="24"/><circle cx="548" cy="292" r="24"/>
+              <circle cx="523" cy="286" r="26"/>
+            </g>
+            <circle cx="505" cy="322" r="5" fill="#121212"/>
+            <circle cx="541" cy="322" r="5" fill="#121212"/>
+            <path d="M516 336 Q523 342 530 336" stroke="#121212" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="490" cy="336" r="7" fill="#f4b8c1" opacity="0.85"/>
+            <circle cx="556" cy="336" r="7" fill="#f4b8c1" opacity="0.85"/>
+            <!-- お腹の紺バッジ -->
+            <circle cx="523" cy="366" r="17" fill="#052962"/>
+            <path d="M523 355 L533 372 L513 372 Z" fill="none" stroke="#f6ecd4" stroke-width="2.4"/>
+            <path d="M523 377 L515 363 L531 363 Z" fill="#e8a05c" opacity="0.9"/>
+          </g>
+        </g>
+
+        <!-- 吹き出し -->
+        <g class="bubble" id="bubblePenguin">
+          <rect x="238" y="196" width="198" height="44" rx="16" fill="#ffffff" stroke="#d8c9a6" stroke-width="2"/>
+          <path d="M322 240 L334 262 L344 240 Z" fill="#ffffff" stroke="#d8c9a6" stroke-width="2"/>
+          <text id="bubblePenguinText" x="337" y="225" text-anchor="middle"></text>
+        </g>
+        <g class="bubble" id="bubblePeki">
+          <rect x="428" y="182" width="198" height="44" rx="16" fill="#ffffff" stroke="#d8c9a6" stroke-width="2"/>
+          <path d="M512 226 L524 250 L534 226 Z" fill="#ffffff" stroke="#d8c9a6" stroke-width="2"/>
+          <text id="bubblePekiText" x="527" y="211" text-anchor="middle"></text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="scene-hint">
+      <p>🐧とペキは遊んでいて、実は仕事していない。<br>過去の紙面は、小さい書庫の中。</p>
+      <button class="open-btn" id="openBtn" type="button">書庫をひらく</button>
+    </div>
+
+    <!-- 書庫パネル -->
+    <section class="library" id="library" aria-label="書庫">
+      <h2>書庫</h2>
+      <p class="sub">発行した日だけ光っている。日付を押すと、その日の新着記事が出る。</p>
+      <div class="lib-status" id="libStatus">書庫の鍵を開けてる…</div>
+
+      <div id="libMain" hidden>
+        <div class="cal" aria-label="発行日カレンダー">
+          <div class="cal-head">
+            <button class="cal-nav" id="calPrev" type="button" aria-label="前月">‹</button>
+            <div class="cal-title" id="calTitle"></div>
+            <button class="cal-nav" id="calNext" type="button" aria-label="次月">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <p class="cal-legend"><span class="sw"></span>発行した日（押せる）／薄い日は休刊日</p>
+        </div>
+
+        <div id="dayBox"></div>
+        <div class="article" id="articleBox"></div>
+
+        <details class="all" id="allBox">
+          <summary id="allSummary">全記事</summary>
+          <div id="allList"></div>
+        </details>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= 裏庭・書庫（試作） =================
+   紙面データは本体 gardener.html と同じ取り方:
+   Supabase wiki_pages の「ガーデナー・データ」行を REST で GET し、
+   content の状態JSON（articles / editions ほか）を描く。 */
+var DB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/wiki_pages';
+var DB_ROW_ID = 'd38935f5-bb03-431a-98a4-527b1ce6405f';
+var DB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
+
+var STATE = null;          // 紙面データ一式
+var EDITION_DATES = [];    // 発行日 "YYYY-MM-DD" 昇順
+var selectedDate = null;
+var calYear = 0, calMonth = 0; // 表示中の月（month は 1-12）
+
+/* ---------- 小道具 ---------- */
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function linkify(escaped){
+  return escaped.replace(/(https?:\/\/[^\s<]+)/g,
+    '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+function agoText(a){
+  if(!a || !a.ago) return '';
+  return (typeof a.ago === 'string') ? a.ago : (a.ago.ja || a.ago.en || '');
+}
+function fmtDate(iso){ // "2026-12-19" -> "2026年12月19日"
+  var p = iso.split('-');
+  return p[0] + '年' + parseInt(p[1],10) + '月' + parseInt(p[2],10) + '日';
+}
+
+/* ---------- 記事の取り出し ----------
+   今は紙面データ（state.articles）の中だけを探す。
+   将来、古い記事を月ごとの倉庫行へ移したら、ここで
+   倉庫行を fetch して取りに行く形に差し替える。 */
+function ensureArticle(id){
+  if(STATE && STATE.articles && STATE.articles[id]){
+    return Promise.resolve(STATE.articles[id]);
+  }
+  // TODO(倉庫): id の月から倉庫行（wiki_pages の別行）を fetch し、
+  // 見つかった記事を STATE.articles へ入れて返す。
+  return Promise.resolve(null);
+}
+
+/* ---------- データ取得（本体 dbGet と同じ形） ---------- */
+function loadState(){
+  return fetch(DB_URL + '?id=eq.' + DB_ROW_ID + '&select=content,updated_at', {
+    headers: { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY },
+    cache: 'no-store'
+  }).then(function(res){
+    if(!res.ok) throw new Error('GET ' + res.status);
+    return res.json();
+  }).then(function(rows){
+    if(!rows || !rows.length) throw new Error('row not found');
+    var row = rows[0];
+    var st = (typeof row.content === 'string') ? JSON.parse(row.content) : row.content;
+    if(!st || !st.articles || !st.editions) throw new Error('bad state');
+    return st;
+  });
+}
+
+/* ---------- カレンダー ---------- */
+function monthKey(y, m){ return y * 12 + (m - 1); }
+function renderCalendar(){
+  var grid = document.getElementById('calGrid');
+  document.getElementById('calTitle').textContent = calYear + '年' + calMonth + '月';
+  var minD = EDITION_DATES[0], maxD = EDITION_DATES[EDITION_DATES.length - 1];
+  var minK = monthKey(+minD.slice(0,4), +minD.slice(5,7));
+  var maxK = monthKey(+maxD.slice(0,4), +maxD.slice(5,7));
+  var curK = monthKey(calYear, calMonth);
+  document.getElementById('calPrev').disabled = (curK <= minK);
+  document.getElementById('calNext').disabled = (curK >= maxK);
+
+  var pub = {};
+  EDITION_DATES.forEach(function(d){ pub[d] = true; });
+  var firstDow = new Date(calYear, calMonth - 1, 1).getDay();
+  var days = new Date(calYear, calMonth, 0).getDate();
+  var html = '';
+  ['日','月','火','水','木','金','土'].forEach(function(w, i){
+    html += '<div class="cal-dow' + (i===0?' sun':i===6?' sat':'') + '">' + w + '</div>';
+  });
+  for(var i = 0; i < firstDow; i++) html += '<div class="cal-day blank"></div>';
+  for(var d = 1; d <= days; d++){
+    var iso = calYear + '-' + ('0'+calMonth).slice(-2) + '-' + ('0'+d).slice(-2);
+    if(pub[iso]){
+      html += '<button type="button" class="cal-day pub' + (iso===selectedDate?' sel':'') +
+        '" data-date="' + iso + '" aria-label="' + fmtDate(iso) + 'の新着">' +
+        '<span>' + d + '</span><span class="dot"></span></button>';
+    } else {
+      html += '<div class="cal-day off" aria-hidden="true"><span>' + d + '</span></div>';
+    }
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll('.cal-day.pub').forEach(function(btn){
+    btn.addEventListener('click', function(){ selectDate(btn.getAttribute('data-date')); });
+  });
+}
+function moveMonth(delta){
+  var k = monthKey(calYear, calMonth) + delta;
+  calYear = Math.floor(k / 12); calMonth = (k % 12) + 1;
+  renderCalendar();
+}
+
+/* ---------- その日の新着 ---------- */
+function tabLabels(edition){
+  var map = {};
+  var parents = (edition && edition.parents) || STATE.parents || [];
+  parents.forEach(function(p){
+    (p.children || []).forEach(function(c){ map[c.id] = c.label; });
+  });
+  return map;
+}
+var SIZE_RANK = { large:0, mid:1, tall:2, small:3 };
+/* ago.ja「2026年12月19日」を YYYY-MM-DD に直す。読めなければ '' */
+function agoIso(a){
+  var ja = a && a.ago && (typeof a.ago === 'string' ? a.ago : a.ago.ja);
+  var m = /^(\d{4})年(\d{1,2})月(\d{1,2})日$/.exec(String(ja || '').trim());
+  if(!m) return '';
+  return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+}
+/* その日に新しく出た記事だけ（place の累積配置は使わない）。
+   ago が無い・読めない記事はその日の一覧に出さない（全記事一覧には残る）。
+   並びはその日の紙面での大きさ順、配置が無いものは後ろ。 */
+function dayArticleIds(edition, iso){
+  var place = (edition && edition.place) || {};
+  return Object.keys(STATE.articles).filter(function(id){
+    return agoIso(STATE.articles[id]) === iso;
+  }).sort(function(a, b){
+    var pa = place[a] || {}, pb = place[b] || {};
+    var ra = (SIZE_RANK[pa.size] != null ? SIZE_RANK[pa.size] : 9);
+    var rb = (SIZE_RANK[pb.size] != null ? SIZE_RANK[pb.size] : 9);
+    if(ra !== rb) return ra - rb;
+    return (pa.order || 0) - (pb.order || 0);
+  });
+}
+function selectDate(iso){
+  selectedDate = iso;
+  renderCalendar();
+  hideArticle();
+  var edition = STATE.editions[iso] || {};
+  var heads = edition.heads || {};
+  var labels = tabLabels(edition);
+  var ids = dayArticleIds(edition, iso);
+  var html = '<h3 class="day-head">' + esc(fmtDate(iso)) + 'の新着</h3>' +
+    '<p class="day-count">新着 ' + ids.length + '本</p>';
+  ids.forEach(function(id){
+    var a = STATE.articles[id];
+    var head = heads[id] || {};
+    var title = head.title || (a && a.title) || id;
+    var stand = head.stand || (a && a.stand) || '';
+    var kick = a ? (a.kick || '') : '';
+    var kickClass = a ? (a.kickClass || 'red') : 'red';
+    var tab = labels[((edition.place || {})[id] || {}).tab] || '';
+    html += '<button type="button" class="head-row" data-id="' + esc(id) + '">' +
+      (kick ? '<span class="kick ' + esc(kickClass) + '">' + esc(kick) + '</span>' : '') +
+      '<span class="head-title">' + esc(title) + '</span>' +
+      (stand ? '<span class="head-stand">' + esc(stand) + '</span>' : '') +
+      '<span class="head-meta">' + esc(tab) +
+        (a ? '' : '　<span class="only-head">見出しだけ残ってる</span>') + '</span>' +
+      '</button>';
+  });
+  var box = document.getElementById('dayBox');
+  box.innerHTML = html;
+  box.querySelectorAll('.head-row').forEach(function(btn){
+    btn.addEventListener('click', function(){ openArticle(btn.getAttribute('data-id')); });
+  });
+}
+
+/* ---------- 記事表示 ---------- */
+function hideArticle(){
+  var box = document.getElementById('articleBox');
+  box.className = 'article'; box.innerHTML = '';
+}
+function openArticle(id){
+  ensureArticle(id).then(function(a){
+    var box = document.getElementById('articleBox');
+    var head = (selectedDate && STATE.editions[selectedDate] &&
+      STATE.editions[selectedDate].heads || {})[id] || {};
+    var html = '<button type="button" class="art-back" id="artBack">← その日の新着へ</button>';
+    if(!a){
+      html += '<h3>' + esc(head.title || id) + '</h3>' +
+        (head.stand ? '<p class="art-stand">' + esc(head.stand) + '</p>' : '') +
+        '<div class="art-missing">本文は倉庫に見つからなかった。見出しだけ残ってるよ。</div>';
+    } else {
+      var paras = Array.isArray(a.body) ? a.body
+        : String(a.body || '').split(/\n+/).filter(Boolean);
+      html += '<span class="kick ' + esc(a.kickClass || 'red') + '">' + esc(a.kick || '') + '</span>' +
+        '<h3>' + esc(a.title || '') + '</h3>' +
+        '<p class="art-by">' + esc(a.by || agoText(a)) + '</p>' +
+        (a.stand ? '<p class="art-stand">' + esc(a.stand) + '</p>' : '') +
+        '<div class="art-body">' + paras.map(function(p){
+          return '<p>' + linkify(esc(p)) + '</p>';
+        }).join('') + '</div>';
+      if(a.src && a.src.url){
+        html += '<p class="art-src">出典: <a href="' + esc(a.src.url) +
+          '" target="_blank" rel="noopener">' + esc(a.src.label || a.src.url) + '</a></p>';
+      }
+    }
+    box.innerHTML = html;
+    box.className = 'article on';
+    document.getElementById('artBack').addEventListener('click', function(){
+      hideArticle();
+      document.getElementById('dayBox').scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+    box.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+}
+
+/* ---------- 全記事 ---------- */
+function renderAll(){
+  var ids = Object.keys(STATE.articles).sort(function(a, b){
+    var da = agoText(STATE.articles[a]), db = agoText(STATE.articles[b]);
+    if(da !== db) return da < db ? 1 : -1;
+    return String(STATE.articles[a].title || '') < String(STATE.articles[b].title || '') ? -1 : 1;
+  });
+  document.getElementById('allSummary').textContent = '全記事（' + ids.length + '本）';
+  var html = '';
+  ids.forEach(function(id){
+    var a = STATE.articles[id];
+    html += '<button type="button" class="all-row" data-id="' + esc(id) + '">' +
+      '<span class="all-date">' + esc(agoText(a)) + '</span>' +
+      '<span class="all-title">' + esc(a.title || id) + '</span></button>';
+  });
+  var list = document.getElementById('allList');
+  list.innerHTML = html;
+  list.querySelectorAll('.all-row').forEach(function(btn){
+    btn.addEventListener('click', function(){ openArticle(btn.getAttribute('data-id')); });
+  });
+}
+
+/* ---------- 書庫をひらく ---------- */
+var libLoaded = false, libLoading = false;
+function openLibrary(){
+  var lib = document.getElementById('library');
+  lib.className = 'library on';
+  document.getElementById('openBtn').textContent = '書庫は開いてるよ';
+  lib.scrollIntoView({ behavior:'smooth', block:'start' });
+  if(libLoaded || libLoading) return;
+  libLoading = true;
+  var status = document.getElementById('libStatus');
+  status.textContent = '書庫の鍵を開けてる…';
+  loadState().then(function(st){
+    STATE = st;
+    EDITION_DATES = Object.keys(st.editions).sort();
+    libLoaded = true; libLoading = false;
+    status.textContent = '発行日 ' + EDITION_DATES.length + '日分・記事 ' +
+      Object.keys(st.articles).length + '本が入ってる。';
+    document.getElementById('libMain').hidden = false;
+    var latest = EDITION_DATES[EDITION_DATES.length - 1];
+    calYear = +latest.slice(0,4); calMonth = +latest.slice(5,7);
+    renderAll();
+    selectDate(latest);
+  }).catch(function(){
+    libLoading = false;
+    status.innerHTML = '読み込めなかった。少し待って、もう一度どうぞ。' +
+      '<button type="button" class="retry-btn" id="retryBtn">もう一度</button>';
+    document.getElementById('retryBtn').addEventListener('click', openLibrary);
+  });
+}
+document.getElementById('openBtn').addEventListener('click', openLibrary);
+document.getElementById('shed').addEventListener('click', openLibrary);
+document.getElementById('shed').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLibrary(); }
+});
+document.getElementById('calPrev').addEventListener('click', function(){ moveMonth(-1); });
+document.getElementById('calNext').addEventListener('click', function(){ moveMonth(1); });
+
+/* ---------- 吹き出し（仕事してない感じ） ---------- */
+var LINES = [
+  { who:'penguin', text:'今日は休刊日' },
+  { who:'peki',    text:'仕事してないよ' },
+  { who:'penguin', text:'書庫はあっち' },
+  { who:'peki',    text:'ωは休ませる' },
+  { who:'penguin', text:'紙面は向こう' },
+  { who:'peki',    text:'ぼーっとする日' },
+  { who:'penguin', text:'過去記事、あるよ' },
+  { who:'peki',    text:'TGは横ばい' }
+];
+var lineIdx = 0;
+function showLine(){
+  var line = LINES[lineIdx % LINES.length]; lineIdx++;
+  var bp = document.getElementById('bubblePenguin');
+  var bk = document.getElementById('bubblePeki');
+  bp.classList.remove('on'); bk.classList.remove('on');
+  if(line.who === 'penguin'){
+    document.getElementById('bubblePenguinText').textContent = line.text;
+    bp.classList.add('on');
+  } else {
+    document.getElementById('bubblePekiText').textContent = line.text;
+    bk.classList.add('on');
+  }
+}
+showLine();
+setInterval(showLine, 4200);
+</script>
+</body>
+</html>
