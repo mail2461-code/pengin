@@ -414,6 +414,10 @@
   @media(min-width:740px){.sheet-in{padding:34px 52px 56px}}
   .sheet .close{position:sticky;top:0;float:right;width:46px;height:46px;border-radius:50%;
     background:var(--navy);color:#fff;font-size:20px;line-height:1;z-index:3}
+  /* ハート（2026-12-18）：濃いめピンクの平坦なデザイン、文字は白 */
+  #heartBtn{background:#e84393}
+  #heartBtn.off{background:#f3c6da}
+  #heartBtn svg{display:block;margin:0 auto}
   .sheet h2{font-family:var(--serif);font-weight:800;font-size:clamp(28px,4.6vw,42px);line-height:1.3;margin:8px 0 14px}
   body.lang-en .sheet h2{line-height:1.12}
   .sheet .stand{color:#555;font-size:17px;line-height:1.8;border-bottom:1px solid var(--line);padding-bottom:18px;margin:0 0 20px}
@@ -792,7 +796,7 @@
   <div class="sheet-in">
     <button class="close" id="sheetClose" aria-label="閉じる" style="margin-left:8px;">✕</button>
     <button class="close" id="copyUrl" aria-label="URLをコピー" style="margin-left:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
-<button class="close" id="heartBtn" aria-label="いいね" style="margin-left:8px;position:relative;">🤍<span id="heartCount" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#12284b;font-weight:700;">0</span></button>
+<button class="close off" id="heartBtn" aria-label="いいね" style="margin-left:8px;position:relative;"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="heartCount" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#12284b;font-weight:700;padding-bottom:3px;">0</span></button>
     <span class="kick red" id="sheetKick"></span>
     <h2 id="sheetTitle"></h2>
     <p class="stand" id="sheetStand"></p>
@@ -3257,7 +3261,7 @@ document.getElementById('sheetClose').addEventListener('click', closeArticle);
 back.addEventListener('click', closeArticle);
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeArticle(); });
 var SB='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_hearts'; var SBK='sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
-function paintHeart(id){ var b=document.getElementById('heartBtn'); var on=!!localStorage.getItem('gardener-heart-'+id); if(b.firstChild) b.firstChild.nodeValue=on?'❤️':'🤍'; b.setAttribute('aria-pressed',on?'true':'false'); }
+function paintHeart(id){ var b=document.getElementById('heartBtn'); var on=!!localStorage.getItem('gardener-heart-'+id); b.classList.toggle('off',!on); b.setAttribute('aria-pressed',on?'true':'false'); }
 function loadHeart(id){ paintHeart(id); fetch(SB+'?article_id=eq.'+encodeURIComponent(id)+'&select=count',{headers:{apikey:SBK,Authorization:'Bearer '+SBK}}).then(function(r){return r.json();}).then(function(d){ document.getElementById('heartCount').textContent=(d&&d[0]?d[0].count:0); }).catch(function(){}); }
 document.getElementById('heartBtn').addEventListener('click',function(){ var id=openSheetId; if(!id) return; var k='gardener-heart-'+id; var on=!!localStorage.getItem(k); if(on){ localStorage.removeItem(k); } else { localStorage.setItem(k,'1'); } paintHeart(id); var c=Math.max(0,parseInt(document.getElementById('heartCount').textContent||'0')+(on?-1:1)); document.getElementById('heartCount').textContent=c; fetch(SB,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({article_id:id,count:c})}); });
 document.getElementById('copyUrl').addEventListener('click',function(){ navigator.clipboard.writeText(location.href).then(function(){ var b=document.getElementById('copyUrl'); b.textContent='✓'; setTimeout(function(){b.textContent='⤴';},1500); }); });
@@ -4031,7 +4035,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-18-1840';
+const BUILD = '2026-12-18-2048';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
