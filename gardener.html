@@ -2286,8 +2286,9 @@ function articlesInChild(childId){
       return dateNum(a.ago && (a.ago.ja || a.ago)) === latest;
     });
     ids.sort(function(a,b){
-      if(a === 'lead') return -1;
-      if(b === 'lead') return 1;
+      var la = placeOf(a).size === 'large', lb = placeOf(b).size === 'large';
+      if(la && !lb) return -1;
+      if(lb && !la) return 1;
       return 0;
     });
     return ids;
@@ -2674,18 +2675,6 @@ function renderFlow(inner, parent, ids){
 
   inner.appendChild(flow);
 }
-function compactList(parent, ids){
-  var wrap = h('div', 'compact-list');
-  ids.forEach(function(id){
-    var a = artOf(id);
-    var card = cardBtn('compact-card', id);
-    card.appendChild(kickSpan(a, parent, id));
-    card.appendChild(headlineEl('span', 'head', a.title));
-    wrap.appendChild(card);
-  });
-  return wrap;
-}
-
 /* 大中小の流れ：型をやめて、大きさだけが並びを作る（2026-12-17）。
    先頭は大、残りは place の size。同じ大きさが3つ続いたら次を一段ずらして雑多さを出す。 */
 function renderOpinion(inner, parent, ids){
@@ -4036,7 +4025,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-18-2108';
+const BUILD = '2026-12-19-0714';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
