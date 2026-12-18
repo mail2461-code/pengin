@@ -353,8 +353,12 @@
 
 
   /* ---- 大中小の流れ（2026-12-17 型をやめて大きさだけ） ---- */
-  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:28px 24px;grid-auto-flow:dense;align-items:start}
-  .flow .fcard{text-align:left;width:100%;padding:0;background:none;border:none;cursor:pointer;font:inherit;color:inherit}
+  .flow{display:grid;grid-template-columns:repeat(6,1fr);gap:0 24px;grid-auto-flow:dense;align-items:stretch}
+  .flow .fcard{text-align:left;width:100%;padding:18px 0 22px;background:none;border:none;cursor:pointer;font:inherit;color:inherit;position:relative}
+  /* 罫線（2026-12-18）：横線はカードの上、縦線は間の真ん中。左右の端には線が来ない */
+  .flow .fcard::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--line)}
+  .flow .fcard.vline::after{content:"";position:absolute;top:18px;bottom:22px;left:-12px;width:1px;background:var(--line)}
+  @media(max-width:699px){.flow .fcard.vline::after{display:none}}
   .flow .fcard.size-large{grid-column:1/-1}
   .flow .fcard.size-mid{grid-column:span 3}
   .flow .fcard.size-small{grid-column:span 2}
@@ -2645,6 +2649,12 @@ function renderFlow(inner, parent, ids){
     card.appendChild(txt);
     flow.appendChild(card);
   });
+  /* 左端のカードには縦線を付けない（位置を測って判定） */
+  requestAnimationFrame(function(){
+    var cards = flow.children; if(!cards.length) return;
+    var left = Math.min.apply(null, Array.prototype.map.call(cards, function(c){ return c.offsetLeft; }));
+    Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('vline', c.offsetLeft > left + 2); });
+  });
   if(RELATED && ids[0] === RELATED.articleId && ARTICLES[RELATED.articleId]){
     var targetId = (RELATED.targetId && ARTICLES[RELATED.targetId]) ? RELATED.targetId : RELATED.articleId;
     var rel = cardBtn('related' + (RELATED.correction ? ' correction' : ''), targetId);
@@ -4021,7 +4031,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-18-1120';
+const BUILD = '2026-12-18-1830';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
