@@ -15,6 +15,7 @@
     --ink:#121212; --grey:#707070; --line:#dcdcdc; --paper:#ffffff;
     --opinion:#e05e00; --culture:#866d4b; --culture-bg:#f5f0e8;
     --lifestyle:#bb3b80; --lifestyle-bg:#fdf2f8; --garden:#2e7d4f; --garden-bg:#fdf2f2;
+    --ranobe:#8a76c9; --ranobe-bg:#f4f1fb;
     /* フォント（2026-12-11）: しっぽり明朝B1=親タブ・セクション名など大きな見出し（縦長 scaleY）・俳句・本文 / Zen Kaku Gothic New=子タブ・ボタン・キッカー等小さなUI（700中心）。WebフォントなのでiOS/Android共通。戻すときはここと各指定を見る */
     --round:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
     --serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
@@ -217,7 +218,7 @@
   .sec-title{font-family:var(--serif);font-weight:800;font-size:clamp(36px,4.5vw,48px);margin:2px 0 20px;line-height:1.15;transform:scaleY(1.08);transform-origin:left center;letter-spacing:.01em}
   .kick{font-size:15px;font-weight:500}
   .kick.red{color:var(--red)} .kick.brown{color:var(--culture)} .kick.pink{color:var(--lifestyle)}
-  .kick.orange{color:var(--opinion)} .kick.green{color:var(--garden)} .kick.teal{color:#0f766e} .kick.amber{color:#8a6d00}
+  .kick.orange{color:var(--opinion)} .kick.green{color:var(--garden)} .kick.teal{color:#0f766e} .kick.amber{color:#8a6d00} .kick.lavender{color:var(--ranobe)}
   .card{text-align:left;width:100%;display:block}
   .card:hover .head{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
   /* 見出しの改行：俳句は3行。日本語版は文節を束ねて、必ず3行に収める
@@ -1689,8 +1690,16 @@ var PARENTS = [
     ]},
   { id:'culture', label:'カルチャー', labelEn:'Culture', color:'#866d4b', kickColor:'#866d4b', type:'photo',
     children:[
-      { id:'books', label:'製本', labelEn:'Bookbinding', type:'photo' },
       { id:'coffee-sec', label:'コーヒー', labelEn:'Coffee', type:'photo' }
+    ]},
+  { id:'ranobe', label:'ラノベ', labelEn:'Light Novels', color:'#a78bda', kickColor:'#8a76c9', type:'photo',
+    children:[
+      { id:'paper-sec', label:'論文', labelEn:'Papers', type:'photo' },
+      { id:'religion-sec', label:'宗教', labelEn:'Religion', type:'photo' },
+      { id:'thought-sec', label:'思想', labelEn:'Thought', type:'photo' },
+      { id:'macross-delta', label:'マクロスΔ各話解説', labelEn:'Macross Δ, episode by episode', type:'photo' },
+      { id:'movie-sec', label:'映画', labelEn:'Film', type:'photo' },
+      { id:'books', label:'製本', labelEn:'Bookbinding', type:'photo' }
     ]},
   { id:'gunpla', label:'ガンプラ', labelEn:'Gunpla', color:'#0072bc', kickColor:'#0072bc', type:'photo',
     children:[
@@ -2212,7 +2221,7 @@ function artOf(id){
   if(lang === 'en' && a.en){
     return { kick:a.en.kick || a.kick, kickClass:a.kickClass,
       title:a.en.title || a.title, stand:a.en.stand || a.stand,
-      by:a.en.by || a.by, img:a.img, alt:a.en.alt != null ? a.en.alt : a.alt, src:a.src, ago:a.ago,
+      by:a.en.by || a.by, img:a.img, alt:a.en.alt != null ? a.en.alt : a.alt, src:a.src, ago:a.ago, bodyUrl:a.bodyUrl,
       body:(a.en.body && a.en.body.length) ? a.en.body : a.body };
   }
   return a;
@@ -3205,6 +3214,7 @@ else { img.removeAttribute('src'); img.style.display = 'none';}
 var body = document.getElementById('sheetBody');
 body.innerHTML = '';
 a.body.forEach(function(p){ body.appendChild(h('p', null, p));});
+if(a.bodyUrl) loadExternalBody(id, a.bodyUrl, body);
 var srcEl = document.getElementById('sheetSrc');
 if(a.src){
 srcEl.innerHTML = '';
@@ -3218,6 +3228,48 @@ srcEl.style.display = 'block';
 } else {
 srcEl.style.display = 'none';
 }
+}
+/* 全文外出し（ラノベ＞論文など）: 紙面データには入れず、記事を開いたときだけ
+   出典ページから本文段落を取りに行く。原文の畳み（details）は除き、訳文だけを並べる。
+   取れなければ本文中のリンクから読める（フォールバック）。 */
+var BODY_URL_CACHE = {};
+function loadExternalBody(id, url, bodyEl){
+  var note = h('p', null, '全文を読み込んでいる…');
+  bodyEl.appendChild(note);
+  function show(paras){
+    if(openSheetId !== id) return;
+    note.remove();
+    paras.forEach(function(p){ bodyEl.appendChild(h('p', null, p)); });
+  }
+  if(BODY_URL_CACHE[url]){ show(BODY_URL_CACHE[url]); return; }
+  fetch(url).then(function(r){ return r.text(); }).then(function(html){
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var nodes = doc.querySelectorAll('h2, h3, p, li');
+    var paras = [], started = false, pending = '';
+    nodes.forEach(function(el){
+      if(el.closest('details')) return;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if(!txt) return;
+      if(!started){
+        if(el.tagName === 'H2' && txt.indexOf('送り状') >= 0){ started = true; paras.push(txt); }
+        return;
+      }
+      if(el.tagName === 'H2' || el.tagName === 'H3'){
+        if(txt.indexOf('脚注') >= 0){ started = false; return; }
+        paras.push(txt); return;
+      }
+      if(/^¶\d+/.test(txt)){ pending = txt; return; }
+      if(txt.indexOf('原文（') === 0) return;
+      paras.push(pending ? pending + '　' + txt : txt);
+      pending = '';
+    });
+    if(paras.length < 10) throw new Error('too few');
+    BODY_URL_CACHE[url] = paras;
+    show(paras);
+  }).catch(function(){
+    if(openSheetId !== id) return;
+    note.textContent = '全文の読み込みに失敗した。下の出典リンクから読んでね。';
+  });
 }
 function openArticle(id){
 if(!ARTICLES[id]){ show404(); return; }
@@ -3947,7 +3999,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-19-1315';
+const BUILD = '2026-12-19-2225';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
