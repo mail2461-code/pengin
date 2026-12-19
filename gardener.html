@@ -1680,15 +1680,6 @@ var PARENTS = [
       { id:'tl-netanyahu', label:'ネタニヤフ19年', labelEn:'Netanyahu’s 19 years', type:'timeline' },
       { id:'tl-palantir', label:'パランティア23年', labelEn:'Palantir’s 23 years', type:'timeline' }
     ]},
-  { id:'garden', label:'ガーデン', labelEn:'Garden', color:'#2e7d4f', kickColor:'#2e7d4f', type:'list', forecast:true,
-    children:[
-      { id:'tg-sec', label:'TG', labelEn:'TG', type:'list' },
-      { id:'omega-sec', label:'ω・△t', labelEn:'ω & △t', type:'list' }
-    ]},
-  { id:'culture', label:'カルチャー', labelEn:'Culture', color:'#866d4b', kickColor:'#866d4b', type:'photo',
-    children:[
-      { id:'coffee-sec', label:'コーヒー', labelEn:'Coffee', type:'photo' }
-    ]},
   { id:'ranobe', label:'ラノベ', labelEn:'Light Novels', color:'#a78bda', kickColor:'#8a76c9', type:'photo',
     children:[
       { id:'paper-sec', label:'論文', labelEn:'Papers', type:'photo' },
@@ -1699,6 +1690,15 @@ var PARENTS = [
       { id:'macross-delta', label:'マクロスΔ各話解説', labelEn:'Macross Δ, episode by episode', type:'photo' },
       { id:'movie-sec', label:'映画', labelEn:'Film', type:'photo' },
       { id:'books', label:'製本', labelEn:'Bookbinding', type:'photo' }
+    ]},
+  { id:'garden', label:'ガーデン', labelEn:'Garden', color:'#2e7d4f', kickColor:'#2e7d4f', type:'list', forecast:true,
+    children:[
+      { id:'tg-sec', label:'TG', labelEn:'TG', type:'list' },
+      { id:'omega-sec', label:'ω・△t', labelEn:'ω & △t', type:'list' }
+    ]},
+  { id:'culture', label:'カルチャー', labelEn:'Culture', color:'#866d4b', kickColor:'#866d4b', type:'photo',
+    children:[
+      { id:'coffee-sec', label:'コーヒー', labelEn:'Coffee', type:'photo' }
     ]},
   { id:'gunpla', label:'ガンプラ', labelEn:'Gunpla', color:'#0072bc', kickColor:'#0072bc', type:'photo',
     children:[
@@ -3983,7 +3983,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-19-2244';
+const BUILD = '2026-12-19-2257';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
