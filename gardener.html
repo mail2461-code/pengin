@@ -417,6 +417,7 @@
   .sheet img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:20px}
   .sheet img.contain{aspect-ratio:auto;max-height:70vh;object-fit:contain;background:#f4f1ea}
   .sheet .body p{font-family:var(--serif);font-size:17.5px;line-height:2.05;margin:0 0 1.2em}
+  .sheet .body p.pdf-link a{display:inline-block;padding:.45em 1em;border:1.5px solid #8a76c9;border-radius:999px;color:#6b5c9e;text-decoration:none;font-family:var(--sans,sans-serif);font-size:15px;line-height:1.4}
   body.lang-en .sheet .body p{font-family:Georgia,"Shippori Mincho B1",serif;font-size:18px;line-height:1.75}
   .sheet .byline{color:var(--grey);font-size:13.5px;margin-bottom:18px}
 
@@ -2219,7 +2220,7 @@ function artOf(id){
   if(lang === 'en' && a.en){
     return { kick:a.en.kick || a.kick, kickClass:a.kickClass,
       title:a.en.title || a.title, stand:a.en.stand || a.stand,
-      by:a.en.by || a.by, img:a.img, alt:a.en.alt != null ? a.en.alt : a.alt, src:a.src, ago:a.ago, bodyUrl:a.bodyUrl,
+      by:a.en.by || a.by, img:a.img, alt:a.en.alt != null ? a.en.alt : a.alt, src:a.src, ago:a.ago, pdf:a.pdf,
       body:(a.en.body && a.en.body.length) ? a.en.body : a.body };
   }
   return a;
@@ -3197,6 +3198,33 @@ function renderTimeline(inner, parent, child){
 /* ================= 記事シート ================= */
 var sheet = document.getElementById('sheet');
 var back = document.getElementById('sheetBack');
+var PDF_DB_CACHE = {};
+function openDbPdf(id, linkEl){
+  if(PDF_DB_CACHE[id]){ window.open(PDF_DB_CACHE[id], '_blank'); return; }
+  var win = window.open('', '_blank');
+  var origText = linkEl.textContent;
+  linkEl.textContent = lang === 'en' ? '📄 Loading…' : '📄 読み込み中…';
+  fetch('https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_images?article_id=eq.' + encodeURIComponent(id) + '&select=img', {headers:{apikey:DB_KEY,Authorization:'Bearer '+DB_KEY}})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d || !d[0] || !d[0].img) throw new Error('no pdf');
+      var dataUri = d[0].img;
+      var comma = dataUri.indexOf(',');
+      var mime = 'application/pdf';
+      var b64 = comma >= 0 ? dataUri.slice(comma + 1) : dataUri;
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([bytes], {type:mime}));
+      PDF_DB_CACHE[id] = url;
+      linkEl.textContent = origText;
+      if(win) win.location.href = url; else window.location.href = url;
+    })
+    .catch(function(){
+      linkEl.textContent = origText;
+      if(win) win.close();
+    });
+}
 function fillSheet(id){
 var a = artOf(id);
 var kick = document.getElementById('sheetKick');
@@ -3212,7 +3240,7 @@ else { img.removeAttribute('src'); img.style.display = 'none';}
 var body = document.getElementById('sheetBody');
 body.innerHTML = '';
 a.body.forEach(function(p){ body.appendChild(h('p', null, p));});
-if(a.bodyUrl) loadExternalBody(id, a.bodyUrl, body);
+if(a.pdf){ var pp=h('p','pdf-link'); var pl=h('a',null, lang==='en' ? '📄 Read the full text (PDF)' : '📄 全文をPDFで読む'); if(a.pdf.indexOf('db:') === 0){ pl.href='#'; pl.addEventListener('click', function(ev){ ev.preventDefault(); openDbPdf(a.pdf.slice(3), pl); }); } else { pl.href=a.pdf; pl.target='_blank'; pl.rel='noopener noreferrer'; } pp.appendChild(pl); body.appendChild(pp); }
 var srcEl = document.getElementById('sheetSrc');
 if(a.src){
 srcEl.innerHTML = '';
@@ -3226,48 +3254,6 @@ srcEl.style.display = 'block';
 } else {
 srcEl.style.display = 'none';
 }
-}
-/* 全文外出し（ラノベ＞論文など）: 紙面データには入れず、記事を開いたときだけ
-   出典ページから本文段落を取りに行く。原文の畳み（details）は除き、訳文だけを並べる。
-   取れなければ本文中のリンクから読める（フォールバック）。 */
-var BODY_URL_CACHE = {};
-function loadExternalBody(id, url, bodyEl){
-  var note = h('p', null, '全文を読み込んでいる…');
-  bodyEl.appendChild(note);
-  function show(paras){
-    if(openSheetId !== id) return;
-    note.remove();
-    paras.forEach(function(p){ bodyEl.appendChild(h('p', null, p)); });
-  }
-  if(BODY_URL_CACHE[url]){ show(BODY_URL_CACHE[url]); return; }
-  fetch(url).then(function(r){ return r.text(); }).then(function(html){
-    var doc = new DOMParser().parseFromString(html, 'text/html');
-    var nodes = doc.querySelectorAll('h2, h3, p, li');
-    var paras = [], started = false, pending = '';
-    nodes.forEach(function(el){
-      if(el.closest('details')) return;
-      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if(!txt) return;
-      if(!started){
-        if(el.tagName === 'H2' && txt.indexOf('送り状') >= 0){ started = true; paras.push(txt); }
-        return;
-      }
-      if(el.tagName === 'H2' || el.tagName === 'H3'){
-        if(txt.indexOf('脚注') >= 0){ started = false; return; }
-        paras.push(txt); return;
-      }
-      if(/^¶\d+/.test(txt)){ pending = txt; return; }
-      if(txt.indexOf('原文（') === 0) return;
-      paras.push(pending ? pending + '　' + txt : txt);
-      pending = '';
-    });
-    if(paras.length < 10) throw new Error('too few');
-    BODY_URL_CACHE[url] = paras;
-    show(paras);
-  }).catch(function(){
-    if(openSheetId !== id) return;
-    note.textContent = '全文の読み込みに失敗した。下の出典リンクから読んでね。';
-  });
 }
 function openArticle(id){
 if(!ARTICLES[id]){ show404(); return; }
@@ -3997,7 +3983,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-19-2232';
+const BUILD = '2026-12-19-2244';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
