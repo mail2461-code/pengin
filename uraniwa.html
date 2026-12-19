@@ -2744,6 +2744,24 @@ function tabLabels(edition){
   });
   return map;
 }
+/* 札の色は紙面（gardener.html）と同じ決め方:
+   記事の家の親タブの kickColor を使い、無ければ kickClass の色定義に落とす。
+   新しい記事は kickClass が空のことがあるので、kickClass だけ見ると全部赤になる。 */
+function kickSpan(id, a, edition){
+  if(!a || !a.kick) return '';
+  var tab = (((edition && edition.place) || {})[id] || {}).tab ||
+    ((STATE.place || {})[id] || {}).tab;
+  var parents = (edition && edition.parents) || STATE.parents || [];
+  var col = '';
+  parents.forEach(function(p){
+    if(p.id === tab) col = p.kickColor || col;
+    (p.children || []).forEach(function(c){
+      if(c.id === tab) col = p.kickColor || col;
+    });
+  });
+  if(col) return '<span class="kick" style="color:' + esc(col) + '">' + esc(a.kick) + '</span>';
+  return '<span class="kick ' + esc(a.kickClass || 'red') + '">' + esc(a.kick) + '</span>';
+}
 var SIZE_RANK = { large:0, mid:1, tall:2, small:3 };
 /* ago.ja「2026年12月19日」を YYYY-MM-DD に直す。読めなければ '' */
 function agoIso(a){
@@ -2782,11 +2800,9 @@ function selectDate(iso){
     var head = heads[id] || {};
     var title = head.title || (a && a.title) || id;
     var stand = head.stand || (a && a.stand) || '';
-    var kick = a ? (a.kick || '') : '';
-    var kickClass = a ? (a.kickClass || 'red') : 'red';
     var tab = labels[((edition.place || {})[id] || {}).tab] || '';
     html += '<button type="button" class="head-row" data-id="' + esc(id) + '">' +
-      (kick ? '<span class="kick ' + esc(kickClass) + '">' + esc(kick) + '</span>' : '') +
+      kickSpan(id, a, edition) +
       '<span class="head-title">' + esc(title) + '</span>' +
       (stand ? '<span class="head-stand">' + esc(stand) + '</span>' : '') +
       '<span class="head-meta">' + esc(tab) +
@@ -2818,7 +2834,7 @@ function openArticle(id){
     } else {
       var paras = Array.isArray(a.body) ? a.body
         : String(a.body || '').split(/\n+/).filter(Boolean);
-      html += '<span class="kick ' + esc(a.kickClass || 'red') + '">' + esc(a.kick || '') + '</span>' +
+      html += kickSpan(id, a, selectedDate && STATE.editions[selectedDate]) +
         '<h3>' + esc(a.title || '') + '</h3>' +
         '<p class="art-by">' + esc(a.by || agoText(a)) + '</p>' +
         (a.stand ? '<p class="art-stand">' + esc(a.stand) + '</p>' : '') +
