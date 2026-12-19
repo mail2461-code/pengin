@@ -1672,7 +1672,7 @@ var PARENTS = [
       { id:'science-sec', label:'科学', labelEn:'Science', type:'front' },
       { id:'radio-sec', label:'ラジオ', labelEn:'Radio', type:'photo' }
     ]},
-  { id:'timeline', label:'時系列', labelEn:'Timeline', color:'#6b21a8', kickColor:'#6b21a8', type:'timeline',
+  { id:'timeline', label:'ケイゾク', labelEn:'Timeline', color:'#6b21a8', kickColor:'#6b21a8', type:'timeline',
     children:[
       { id:'tl-garden', label:'枯れの山', labelEn:'The withering mountain', type:'timeline' },
       { id:'tl-koma', label:'独楽シリーズ', labelEn:'Spinning top series', type:'timeline' },
@@ -1898,7 +1898,7 @@ var STR = {
     tlIntro:'ニュースは断片になりがちだ。ここでは出来事をスレッドに束ねて、時系列で追う。冒頭に「いま何が起きてるか」、縦の線に沿って経緯を積み、最後に「次に見るポイント」。各出来事から、元の記事へも飛べる。',
     tlNow:'いま何が起きてるか', tlNext:'次に見るポイント',
     tlLatest:'最新', tlScheduled:'予定', tlRead:'記事を読む', tlSource:'出典', tlEmpty:'このスレッドにはまだ出来事が積まれていない。',
-    tlEdTitle:'時系列に出来事を足す',
+    tlEdTitle:'ケイゾクに出来事を足す',
     tlEdNote:'選んだスレッドの末尾に出来事が積まれる。元の記事を選ぶと、出来事からその記事へ飛べる。English欄が空なら日本語のまま出る。',
     tlEdThread:'スレッド', tlEdWhen:'日付・時刻', tlEdWhenPh:'例：12月12日 12:00',
     tlEdHead:'出来事の見出し', tlEdText:'出来事の説明', tlEdArticle:'元の記事（任意）',
@@ -3983,7 +3983,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-19-2257';
+const BUILD = '2026-12-19-2313';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
