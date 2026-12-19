@@ -51,9 +51,7 @@
   .scene-hint{display:flex;align-items:center;justify-content:space-between;gap:14px;
     padding-top:12px;padding-bottom:4px;flex-wrap:wrap}
   .scene-hint p{margin:0;font-size:14.5px;color:#444;line-height:1.7}
-  .open-btn{background:var(--navy);color:#fff;font-weight:700;font-size:15px;
     border-radius:999px;padding:10px 22px;min-height:44px;flex:none}
-  .open-btn:hover{background:var(--navy-deep)}
 
   /* ---- 大きめポップアップ（書庫／ガーデン） ---- */
   .popup-back{position:fixed;inset:0;background:rgba(4,25,58,.55);display:none;z-index:60}
@@ -169,7 +167,6 @@
 
     <div class="scene-hint">
       <p>🐧とペキは遊んでいて、実は仕事していない。<br>過去の紙面は、小さい書庫の中。</p>
-      <button class="open-btn" id="openBtn" type="button">書庫をひらく</button>
     </div>
 
   </div>
@@ -785,9 +782,9 @@ function createOutdoorEngine(canvas, opts) {
        ============================================================ */
     var OTW = 48, OTH = 24, ONI = 20, ONJ = 18, OOX = 420, OOY = 120, TERR = 16, HILLH = 10;
     var OW = 940, OH = 600;
-    /* ズームして、世界の端が3マス程度ザクっと画面から切れる構図。
+    /* ズームして、世界の端が1マス程度画面から切れる構図。
        中心は書庫・丘の扉・独楽アスレチックが収まる位置にずらす */
-    var VIEW_ZOOM = 1.55, VIEW_CX = 475, VIEW_CY = 355;
+    var VIEW_ZOOM = 1.2, VIEW_CX = 475, VIEW_CY = 355;
     var outStaticC = document.createElement('canvas');
     outStaticC.width = OW; outStaticC.height = OH;
     var waterTiles = [];
@@ -1804,7 +1801,7 @@ function createOutdoorEngine(canvas, opts) {
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, OW, OH);
       drawBackground();
-      /* 世界をズーム（端が3マス程度ザクっと切れる） */
+      /* 世界をズーム（端が1マス程度切れる） */
       ctx.translate(VIEW_CX, VIEW_CY);
       ctx.scale(VIEW_ZOOM, VIEW_ZOOM);
       ctx.translate(-VIEW_CX, -VIEW_CY);
@@ -2867,12 +2864,11 @@ function renderAll(){
   });
 }
 
-/* ---------- 書庫をひらく ---------- */
+/* ---------- 書庫ポップアップ ---------- */
 var libLoaded = false, libLoading = false;
 function openLibrary(){
   document.getElementById('libBack').className = 'popup-back on';
   document.getElementById('libPopup').className = 'popup on';
-  document.getElementById('openBtn').textContent = '書庫は開いてるよ';
   if(libLoaded || libLoading) return;
   libLoading = true;
   var status = document.getElementById('libStatus');
@@ -2906,7 +2902,6 @@ function openLibrary(){
 function closeLibrary(){
   document.getElementById('libBack').className = 'popup-back';
   document.getElementById('libPopup').className = 'popup';
-  document.getElementById('openBtn').textContent = '書庫をひらく';
 }
 /* ガーデンは扉を開いたときに初めて iframe を読み込む */
 var gardenLoaded = false;
@@ -2923,7 +2918,6 @@ function closeGarden(){
   document.getElementById('gardenBack').className = 'popup-back';
   document.getElementById('gardenPopup').className = 'popup';
 }
-document.getElementById('openBtn').addEventListener('click', openLibrary);
 document.getElementById('libClose').addEventListener('click', closeLibrary);
 document.getElementById('libBack').addEventListener('click', closeLibrary);
 document.getElementById('gardenClose').addEventListener('click', closeGarden);
