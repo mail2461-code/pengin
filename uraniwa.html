@@ -785,8 +785,9 @@ function createOutdoorEngine(canvas, opts) {
        ============================================================ */
     var OTW = 48, OTH = 24, ONI = 20, ONJ = 18, OOX = 420, OOY = 120, TERR = 16, HILLH = 10;
     var OW = 940, OH = 600;
-    /* 少しズームして、世界の上下左右がちょっと画面から切れる構図 */
-    var VIEW_ZOOM = 1.11, VIEW_CX = 470, VIEW_CY = 302;
+    /* ズームして、世界の端が3マス程度ザクっと画面から切れる構図。
+       中心は書庫・丘の扉・独楽アスレチックが収まる位置にずらす */
+    var VIEW_ZOOM = 1.55, VIEW_CX = 475, VIEW_CY = 355;
     var outStaticC = document.createElement('canvas');
     outStaticC.width = OW; outStaticC.height = OH;
     var waterTiles = [];
@@ -1590,58 +1591,210 @@ function createOutdoorEngine(canvas, opts) {
       }
     }
 
-    /* マップの背景：空・遠くの山並み・木々のシルエット。
-       昼は青空と太陽、夜は星空と月。画面座標で描く（ズームの外）。 */
+    /* マップの背景：古文書みたいなオサレな感じ。
+       羊皮紙の色味に、銅版画風の線画の山並み・木々・渦巻き雲。
+       昼は顔のある太陽、夜は横顔の月と星。画面座標で描く（ズームの外）。
+       毎フレーム描くと重いので、昼／夜ごとに1枚だけ描いて使い回す。 */
+    var bgCache = {};
     function drawBackground() {
-      var night = (mode === 'night');
-      var sky = ctx.createLinearGradient(0, 0, 0, OH);
-      if (night) { sky.addColorStop(0, '#0b1430'); sky.addColorStop(0.55, '#16264d'); sky.addColorStop(1, '#24365c'); }
-      else { sky.addColorStop(0, '#8fc0ea'); sky.addColorStop(0.55, '#c4def2'); sky.addColorStop(1, '#eef3e2'); }
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, OW, OH);
+      var key = (mode === 'night') ? 'night' : 'day';
+      if (!bgCache[key]) {
+        var bc = document.createElement('canvas');
+        bc.width = OW; bc.height = OH;
+        drawBackgroundTo(bc.getContext('2d'), key === 'night');
+        bgCache[key] = bc;
+      }
+      ctx.drawImage(bgCache[key], 0, 0);
+    }
+    function drawBackgroundTo(c, night) {
+      var ink = night ? 'rgba(216,196,150,0.85)' : 'rgba(107,84,58,0.85)';
+      var inkSoft = night ? 'rgba(216,196,150,0.45)' : 'rgba(107,84,58,0.45)';
       var k, x, y;
-      if (night) {
-        /* 星（決定的な配置） */
-        for (k = 0; k < 90; k++) {
-          x = (k * 137.5) % OW; y = (k * 61.3) % 300;
-          ctx.fillStyle = 'rgba(255,246,214,' + (0.35 + ((k * 29) % 60) / 100) + ')';
-          ctx.fillRect(x, y, k % 7 === 0 ? 2.2 : 1.4, k % 7 === 0 ? 2.2 : 1.4);
+      /* 羊皮紙 */
+      var sky = c.createLinearGradient(0, 0, 0, OH);
+      if (night) { sky.addColorStop(0, '#1b2140'); sky.addColorStop(0.55, '#232a4a'); sky.addColorStop(1, '#2c2c44'); }
+      else { sky.addColorStop(0, '#e9dcb4'); sky.addColorStop(0.55, '#efe3c0'); sky.addColorStop(1, '#e3d3a4'); }
+      c.fillStyle = sky;
+      c.fillRect(0, 0, OW, OH);
+      /* 紙の染みと繊維（決定的な配置） */
+      for (k = 0; k < 26; k++) {
+        x = (k * 173.3) % OW; y = (k * 97.7) % OH;
+        ellipse(c, x, y, 24 + ((k * 41) % 60), 10 + ((k * 29) % 26),
+          night ? 'rgba(120,110,160,0.05)' : 'rgba(160,128,72,0.07)');
+      }
+      for (k = 0; k < 220; k++) {
+        x = (k * 137.5) % OW; y = (k * 61.3) % OH;
+        c.fillStyle = night ? 'rgba(216,196,150,0.10)' : 'rgba(122,96,58,0.13)';
+        c.fillRect(x, y, 1.6, 1.6);
+      }
+      /* 銅版画のハッチング（空の上部に薄く） */
+      c.strokeStyle = inkSoft; c.lineWidth = 1;
+      for (k = 0; k < 26; k++) {
+        y = 14 + k * 7;
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(OW, y - 8);
+        c.globalAlpha = Math.max(0, 0.16 - k * 0.006);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+
+      function spiralCloud(cx, cy, s) {
+        /* 渦巻き雲：弧と渦でできた古い銅版画風の雲 */
+        c.strokeStyle = ink; c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(cx - 52 * s, cy + 10 * s);
+        c.quadraticCurveTo(cx - 54 * s, cy - 12 * s, cx - 30 * s, cy - 14 * s);
+        c.quadraticCurveTo(cx - 22 * s, cy - 30 * s, cx - 2 * s, cy - 26 * s);
+        c.quadraticCurveTo(cx + 16 * s, cy - 34 * s, cx + 30 * s, cy - 18 * s);
+        c.quadraticCurveTo(cx + 54 * s, cy - 14 * s, cx + 52 * s, cy + 10 * s);
+        c.stroke();
+        line(c, cx - 52 * s, cy + 10 * s, cx + 52 * s, cy + 10 * s, ink, 1.6);
+        /* 中の渦 */
+        [[-26, -6], [4, -12], [30, -4]].forEach(function (o) {
+          c.beginPath();
+          for (var a = 0; a < Math.PI * 4.2; a += 0.35) {
+            var r = (1 - a / (Math.PI * 4.6)) * 9 * s;
+            var px = cx + o[0] * s + Math.cos(a) * r;
+            var py = cy + o[1] * s + Math.sin(a) * r * 0.72;
+            if (a === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.strokeStyle = inkSoft; c.lineWidth = 1.3; c.stroke();
+        });
+        /* 下の影ハッチ */
+        for (var hx = -44; hx <= 44; hx += 11) {
+          line(c, cx + hx * s, cy + 14 * s, cx + (hx - 6) * s, cy + 20 * s, inkSoft, 1.1);
         }
-        /* 月 */
-        ellipse(ctx, 822, 74, 25, 25, '#f2e7c8');
-        ellipse(ctx, 812, 66, 21, 21, '#16264d');
+      }
+
+      if (night) {
+        /* 星：十字のきらめき（古文書風） */
+        for (k = 0; k < 70; k++) {
+          x = (k * 137.5) % OW; y = (k * 61.3) % 290;
+          var sr = (k % 7 === 0) ? 5 : 3;
+          c.strokeStyle = 'rgba(240,226,180,' + (0.45 + ((k * 29) % 50) / 100) + ')';
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(x - sr, y); c.lineTo(x + sr, y);
+          c.moveTo(x, y - sr); c.lineTo(x, y + sr);
+          c.stroke();
+          c.fillStyle = 'rgba(240,226,180,0.9)';
+          c.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+        }
+        /* 横顔の月 */
+        var mx = 818, my = 82;
+        c.beginPath();
+        c.arc(mx, my, 34, Math.PI * 0.42, Math.PI * 1.58, false);
+        c.quadraticCurveTo(mx + 26, my, mx + Math.cos(Math.PI * 0.42) * 34, my + Math.sin(Math.PI * 0.42) * 34);
+        c.closePath();
+        c.fillStyle = '#e9dcb4'; c.fill();
+        c.strokeStyle = ink; c.lineWidth = 1.8; c.stroke();
+        /* 顔：閉じた目・鼻・口（内側の弧に沿って） */
+        c.strokeStyle = 'rgba(107,84,58,0.9)'; c.lineWidth = 1.7;
+        c.beginPath(); c.arc(mx - 12, my - 10, 6, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+        c.beginPath();
+        c.moveTo(mx + 2, my - 4);
+        c.quadraticCurveTo(mx + 10, my + 3, mx + 1, my + 7);
+        c.stroke();
+        c.beginPath(); c.arc(mx - 4, my + 15, 5, Math.PI * 0.1, Math.PI * 0.75); c.stroke();
+        ellipse(c, mx - 16, my + 6, 4.5, 3, 'rgba(190,130,90,0.35)');
+        spiralCloud(180, 84, 0.9);
+        spiralCloud(500, 58, 0.7);
       } else {
-        /* 太陽と雲 */
-        ellipse(ctx, 824, 72, 34, 34, 'rgba(255,236,160,0.55)');
-        ellipse(ctx, 824, 72, 24, 24, '#ffe98a');
-        [[150, 62, 46], [205, 52, 34], [430, 44, 40], [640, 84, 36], [700, 74, 26]].forEach(function (cl) {
-          ellipse(ctx, cl[0], cl[1], cl[2], cl[2] * 0.34, 'rgba(255,255,255,0.92)');
-          ellipse(ctx, cl[0] + cl[2] * 0.5, cl[1] + 5, cl[2] * 0.7, cl[2] * 0.28, 'rgba(255,255,255,0.85)');
-        });
+        /* 顔のある太陽 */
+        var sx = 818, sy = 82;
+        c.strokeStyle = ink; c.lineWidth = 1.8;
+        for (k = 0; k < 16; k++) {
+          var ang = k * Math.PI / 8;
+          var r1 = 38, r2 = (k % 2 === 0) ? 58 : 48;
+          var bend = (k % 2 === 0) ? 0.14 : -0.1;
+          c.beginPath();
+          c.moveTo(sx + Math.cos(ang) * r1, sy + Math.sin(ang) * r1);
+          c.quadraticCurveTo(
+            sx + Math.cos(ang + bend) * (r1 + r2) / 2, sy + Math.sin(ang + bend) * (r1 + r2) / 2,
+            sx + Math.cos(ang) * r2, sy + Math.sin(ang) * r2);
+          c.stroke();
+        }
+        ellipse(c, sx, sy, 34, 34, '#f0d488');
+        c.beginPath(); c.arc(sx, sy, 34, 0, Math.PI * 2);
+        c.strokeStyle = ink; c.lineWidth = 1.8; c.stroke();
+        c.beginPath(); c.arc(sx, sy, 29, 0, Math.PI * 2);
+        c.strokeStyle = inkSoft; c.lineWidth = 1.1; c.stroke();
+        /* 顔 */
+        c.strokeStyle = 'rgba(107,84,58,0.95)'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(sx - 12, sy - 6, 5.5, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+        c.beginPath(); c.arc(sx + 12, sy - 6, 5.5, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+        c.beginPath();
+        c.moveTo(sx, sy - 2);
+        c.quadraticCurveTo(sx + 5, sy + 6, sx, sy + 9);
+        c.stroke();
+        c.beginPath(); c.arc(sx, sy + 11, 8, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+        ellipse(c, sx - 19, sy + 7, 5, 3.2, 'rgba(190,130,90,0.4)');
+        ellipse(c, sx + 19, sy + 7, 5, 3.2, 'rgba(190,130,90,0.4)');
+        spiralCloud(170, 86, 1);
+        spiralCloud(430, 56, 0.75);
+        spiralCloud(640, 104, 0.6);
       }
-      /* 遠くの山並み（2層） */
-      poly(ctx, [[-20, 360], [90, 238], [190, 322], [300, 214], [420, 330], [540, 232], [660, 338], [780, 226], [880, 320], [960, 258], [960, 600], [-20, 600]],
-        night ? '#1c2c4e' : '#8fb0c9');
-      poly(ctx, [[-20, 420], [120, 316], [250, 398], [380, 300], [520, 406], [650, 314], [790, 404], [900, 330], [960, 386], [960, 600], [-20, 600]],
-        night ? '#16263e' : '#6f9a72');
-      /* 山の雪／稜線の光 */
-      if (!night) {
-        [[300, 214], [780, 226], [90, 238]].forEach(function (pk) {
-          poly(ctx, [[pk[0] - 17, pk[1] + 26], [pk[0], pk[1]], [pk[0] + 17, pk[1] + 26], [pk[0] + 6, pk[1] + 18], [pk[0], pk[1] + 24], [pk[0] - 7, pk[1] + 17]], 'rgba(255,255,255,0.9)');
-        });
+
+      /* 遠くの山並み（線画＋ハッチング、2層） */
+      function mountainLayer(pts, fill) {
+        poly(c, pts.concat([[960, 600], [-20, 600]]), fill, ink, 1.7);
+        /* 斜面のハッチ */
+        c.strokeStyle = inkSoft; c.lineWidth = 1.1;
+        for (var s2 = 0; s2 < pts.length - 1; s2++) {
+          var p1 = pts[s2], p2 = pts[s2 + 1];
+          if (p2[1] >= p1[1]) continue; /* 上り斜面だけ */
+          for (var t2 = 0.18; t2 < 0.95; t2 += 0.16) {
+            var hx2 = p1[0] + (p2[0] - p1[0]) * t2;
+            var hy2 = p1[1] + (p2[1] - p1[1]) * t2;
+            c.beginPath();
+            c.moveTo(hx2, hy2 + 3);
+            c.lineTo(hx2 - 7, hy2 + 17);
+            c.stroke();
+          }
+        }
       }
-      /* 遠くの木々のシルエット（地平線沿い） */
-      var treeCol = night ? '#101f30' : '#4e7a4a';
+      mountainLayer([[-20, 360], [90, 238], [190, 322], [300, 214], [420, 330], [540, 232], [660, 338], [780, 226], [880, 320], [960, 258]],
+        night ? 'rgba(52,60,96,0.55)' : 'rgba(196,178,128,0.5)');
+      mountainLayer([[-20, 420], [120, 316], [250, 398], [380, 300], [520, 406], [650, 314], [790, 404], [900, 330], [960, 386]],
+        night ? 'rgba(38,48,80,0.65)' : 'rgba(168,152,104,0.55)');
+      /* 峰の雪（線画） */
+      [[300, 214], [780, 226], [90, 238]].forEach(function (pk) {
+        poly(c, [[pk[0] - 17, pk[1] + 26], [pk[0], pk[1]], [pk[0] + 17, pk[1] + 26], [pk[0] + 6, pk[1] + 18], [pk[0], pk[1] + 24], [pk[0] - 7, pk[1] + 17]],
+          night ? 'rgba(233,220,180,0.75)' : 'rgba(250,244,220,0.9)', inkSoft, 1.1);
+      });
+      /* 遠くの木々（線画のシルエット、地平線沿い） */
       for (k = 0; k < 46; k++) {
         x = -10 + k * 21 + ((k * 37) % 9);
         y = 428 + ((k * 53) % 26);
         var th = 20 + ((k * 31) % 18);
-        poly(ctx, [[x - 8, y], [x, y - th], [x + 8, y]], treeCol);
-        rect(ctx, x - 1.2, y - 3, 2.4, 5, night ? '#0c1826' : '#5d4a36');
+        poly(c, [[x - 8, y], [x, y - th], [x + 8, y]], night ? 'rgba(30,40,66,0.8)' : 'rgba(110,124,78,0.75)', inkSoft, 1);
+        line(c, x, y - th + 5, x, y - 2, inkSoft, 1);
+        rect(c, x - 1.2, y - 3, 2.4, 5, night ? '#141c30' : '#6b543a');
       }
-      /* 地面の続き（マップの外側の草地） */
-      rect(ctx, 0, 452, OW, OH - 452, night ? '#14261c' : '#7aa95c');
-      rect(ctx, 0, 452, OW, 5, night ? '#1a3022' : '#8fbc6e');
+      /* 地面の続き（羊皮紙色の草地＋ハッチ） */
+      rect(c, 0, 452, OW, OH - 452, night ? '#1e2a3a' : '#c9bd8e');
+      line(c, 0, 452, OW, 452, ink, 1.6);
+      c.strokeStyle = inkSoft; c.lineWidth = 1;
+      for (k = 0; k < 90; k++) {
+        x = (k * 113.7) % OW; y = 462 + ((k * 47.3) % 128);
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x - 6, y + 5); c.stroke();
+      }
+      /* 古文書の枠（二重の罫＋隅の飾り） */
+      c.strokeStyle = ink; c.lineWidth = 2;
+      c.strokeRect(10, 10, OW - 20, OH - 20);
+      c.lineWidth = 1;
+      c.strokeRect(16, 16, OW - 32, OH - 32);
+      [[16, 16, 1, 1], [OW - 16, 16, -1, 1], [16, OH - 16, 1, -1], [OW - 16, OH - 16, -1, -1]].forEach(function (cn) {
+        c.beginPath();
+        for (var a2 = 0; a2 < Math.PI * 3.4; a2 += 0.35) {
+          var r3 = (1 - a2 / (Math.PI * 3.8)) * 13;
+          var px2 = cn[0] + cn[2] * (10 + Math.cos(a2) * r3);
+          var py2 = cn[1] + cn[3] * (10 + Math.sin(a2) * r3);
+          if (a2 === 0) c.moveTo(px2, py2); else c.lineTo(px2, py2);
+        }
+        c.strokeStyle = ink; c.lineWidth = 1.4; c.stroke();
+      });
     }
 
     function renderOutFrame(now) {
@@ -1651,7 +1804,7 @@ function createOutdoorEngine(canvas, opts) {
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, OW, OH);
       drawBackground();
-      /* 世界を少しズーム（上下左右がちょっと切れる） */
+      /* 世界をズーム（端が3マス程度ザクっと切れる） */
       ctx.translate(VIEW_CX, VIEW_CY);
       ctx.scale(VIEW_ZOOM, VIEW_ZOOM);
       ctx.translate(-VIEW_CX, -VIEW_CY);
