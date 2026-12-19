@@ -125,11 +125,11 @@
   .mast-left .mno{font-family:var(--latin);font-weight:900;font-size:clamp(20px,2.6vw,28px);letter-spacing:.04em;line-height:1.1;color:var(--yellow)}
   .mast-left .mno small{font-size:.52em;font-weight:700;letter-spacing:.18em;margin-right:.35em;color:#fff}
   @media(max-width:739px){.mast-left{bottom:8px}.mast-left .mdate{font-size:12px}.mast-left .mno{font-size:19px}}
-  /* 裏庭ボタン：柵と草の小さい絵＋「裏庭」。題字を圧迫しない大きさ */
+  /* 裏庭ボタン：🌱＋「裏庭」。題字を圧迫しない大きさ */
   .uraniwa-btn{display:inline-flex;align-items:center;gap:4px;color:#fff;font-family:var(--serif);
     font-size:12.5px;font-weight:700;letter-spacing:.06em;line-height:1;padding:5px 4px;min-height:28px;
     opacity:.92;text-decoration:none;white-space:nowrap}
-  .uraniwa-btn svg{flex:none;display:block}
+  .uraniwa-btn .uraniwa-ico{flex:none;font-size:15px;line-height:1}
   .uraniwa-btn:hover{opacity:1;color:var(--yellow)}
   .uraniwa-btn:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
   .edition-bar{display:none;background:var(--yellow);color:var(--navy-deep);font-size:13.5px;padding:7px 14px;text-align:center}
@@ -712,7 +712,7 @@
           <div class="mno" id="mastNo"></div>
         </div>
         <div class="uraniwa-menu">
-          <a class="uraniwa-btn" href="uraniwa.html" aria-label="裏庭へ / Backyard" title="裏庭"><svg width="24" height="17" viewBox="0 0 24 17" aria-hidden="true" focusable="false"><g fill="#d9b380"><rect x="2" y="3" width="2.6" height="10" rx="1"/><rect x="8" y="2" width="2.6" height="11" rx="1"/><rect x="14" y="3" width="2.6" height="10" rx="1"/><rect x="20" y="2" width="2.6" height="11" rx="1"/></g><rect x="0.5" y="5.2" width="23" height="1.8" rx="0.9" fill="#b98d57"/><rect x="0.5" y="9.2" width="23" height="1.8" rx="0.9" fill="#b98d57"/><g stroke="#8fce6e" stroke-width="1.5" stroke-linecap="round" fill="none"><path d="M3 16c0-2.4.6-3.8 1.8-5"/><path d="M6.5 16c.2-2.8-.4-4.4-1.6-5.8"/><path d="M11 16c0-2.6.7-4 2-5.2"/><path d="M15.5 16c.2-3-.5-4.6-1.8-6"/><path d="M20 16c0-2.4.6-3.8 1.8-5"/></g></svg><span>裏庭</span></a>
+          <a class="uraniwa-btn" href="uraniwa.html" aria-label="裏庭へ / Backyard" title="裏庭"><span class="uraniwa-ico" aria-hidden="true">🌱</span><span>裏庭</span></a>
         </div>
         <div class="mast-right">
           <div class="lang-menu">
@@ -3983,7 +3983,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-19-2313';
+const BUILD = '2026-12-19-2345';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
