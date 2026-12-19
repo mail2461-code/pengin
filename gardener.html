@@ -467,6 +467,7 @@
   .dyn-opinion .op-card{border-top-color:color-mix(in srgb,var(--tab,#e05e00) 28%,#fff)}
   .dyn-opinion .op-card .q,.dyn-opinion .op-card .by{color:var(--tab,#e05e00)}
   @media(min-width:700px){.dyn-opinion .op-card:nth-child(even){border-left-color:color-mix(in srgb,var(--tab,#e05e00) 28%,#fff)}}
+  @media(min-width:1100px){.dyn-opinion .op-card:nth-child(3n+2),.dyn-opinion .op-card:nth-child(3n){border-left-color:color-mix(in srgb,var(--tab,#e05e00) 28%,#fff)}}
   .op-card.size-large .head{font-size:clamp(27px,3.4vw,36px)}
   .op-card.size-small .head{font-size:20px}
   .empty-note{color:var(--grey);font-size:15px;line-height:1.8;border:1px dashed var(--line);
@@ -923,7 +924,7 @@ var ARTICLES = {
     }
   },
   "op-nurui": {
-    kick:"オピニオン", kickClass:"orange",
+    kick:"オピニオン", kickClass:"lavender",
     title:"ぬるいとは、唯一だと思い込まないこと",
     stand:"沸騰も冷却もしない温度管理。自分の枠組みを唯一の切り口だと信じ込まない、それがぬるさの正体だ。",
     by:"ぺん銀", img:"", alt:"",
@@ -945,7 +946,7 @@ var ARTICLES = {
     }
   },
   "op-mbf": {
-    kick:"オピニオン", kickClass:"orange",
+    kick:"オピニオン", kickClass:"lavender",
     title:"「面白くなければならない」という圧から、余白を守る",
     stand:"ジワる笑いは、力を抜いたところに来る。面白さの義務化は、その余白を消してしまう。",
     by:"ぺん銀", img:"", alt:"",
@@ -967,7 +968,7 @@ var ARTICLES = {
     }
   },
   "op-kotoba": {
-    kick:"オピニオン", kickClass:"orange",
+    kick:"オピニオン", kickClass:"lavender",
     title:"言葉の比重——もらった言葉と、作った言葉",
     stand:"言葉に支配される感覚は、もらった言葉の割合の高さだ。逃げ道はないが、造語で割合は下げられる。",
     by:"ぺん銀", img:"", alt:"",
@@ -1678,11 +1679,6 @@ var PARENTS = [
       { id:'tl-netanyahu', label:'ネタニヤフ19年', labelEn:'Netanyahu’s 19 years', type:'timeline' },
       { id:'tl-palantir', label:'パランティア23年', labelEn:'Palantir’s 23 years', type:'timeline' }
     ]},
-  { id:'opinion', label:'オピニオン', labelEn:'Opinion', color:'#e05e00', kickColor:'#e05e00', type:'opinion',
-    children:[
-      { id:'columns', label:'コラム', labelEn:'Columns', type:'opinion' },
-      { id:'delta', label:'△学', labelEn:'△ Studies', type:'opinion' }
-    ]},
   { id:'garden', label:'ガーデン', labelEn:'Garden', color:'#2e7d4f', kickColor:'#2e7d4f', type:'list', forecast:true,
     children:[
       { id:'tg-sec', label:'TG', labelEn:'TG', type:'list' },
@@ -1697,6 +1693,8 @@ var PARENTS = [
       { id:'paper-sec', label:'論文', labelEn:'Papers', type:'photo' },
       { id:'religion-sec', label:'宗教', labelEn:'Religion', type:'photo' },
       { id:'thought-sec', label:'思想', labelEn:'Thought', type:'photo' },
+      { id:'columns', label:'オピニオン', labelEn:'Opinion', type:'opinion' },
+      { id:'delta', label:'△学', labelEn:'△ Studies', type:'opinion' },
       { id:'macross-delta', label:'マクロスΔ各話解説', labelEn:'Macross Δ, episode by episode', type:'photo' },
       { id:'movie-sec', label:'映画', labelEn:'Film', type:'photo' },
       { id:'books', label:'製本', labelEn:'Bookbinding', type:'photo' }
@@ -3999,7 +3997,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-19-2225';
+const BUILD = '2026-12-19-2232';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
