@@ -244,7 +244,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-15-2005';
+const BUILD = '2026-12-19-1315';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -1179,7 +1179,7 @@ function renderSearch(){
    ペキサポは専用テーブル pekisapo_sessions / pekisapo_messages で動く。
    共有JSONの helpSessions は読み書きしない。他のタブには触らない。
    表示は分離：タブ＝終わったセッションの置き場、右下ポップアップ＝唯一の相談入口。 */
-const HELP_GREETING = 'ペキサポへようこそ。セッションをはじめるよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。今日はどうしました？';
+const HELP_GREETING = 'ペキサポへようこそ。セッションをはじめるよ。終了ボタンを押すか、5分応答がないと声をかけて、あと3分でセッションは終わるよ。今日はどうしました？';
 let helpOpenPast = new Set();
 let helpLiveOpen = new Set(); /* ぺん銀専用Live欄で開いているセッション */
 let helpSessionsCache = [];

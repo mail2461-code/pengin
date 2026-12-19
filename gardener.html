@@ -3646,7 +3646,7 @@ const $ = s => document.querySelector(s);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 let psToastTimer = null;
 function psToast(msg){ const t = $('#psToast'); if(!t) return; t.textContent = msg; t.classList.add('on'); clearTimeout(psToastTimer); psToastTimer = setTimeout(() => t.classList.remove('on'), 2600); }
-const PS_GREETING = 'ガーデナーへようこそ🪴 紙面への要望や感想を聞くよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。今日はどうしました？';
+const PS_GREETING = 'ガーデナーへようこそ🪴 紙面への要望や感想を聞くよ。終了ボタンを押すか、5分応答がないと声をかけて、あと3分でセッションは終わるよ。今日はどうしました？';
 let ahName = (localStorage.getItem('gardener_pekisapo_name') || localStorage.getItem('zantei_books_name') || '').trim();
 let ahSessionsCache = [];
 let ahRoomId = null;
@@ -3947,7 +3947,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-19-0921';
+const BUILD = '2026-12-19-1315';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{

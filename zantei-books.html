@@ -667,7 +667,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buildStr" aria-hidden="true"></div>
 <script>
-const BUILD = '2026-12-13-1848';
+const BUILD = '2026-12-19-1315';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const COMMENT_ROW_ID = '83399a21-0c03-4782-a018-656081e57252';
@@ -1694,7 +1694,7 @@ function scheduleSelectionUpdate(){
    既存の見張り hook が本体ペキを起こすので、ここでは窓口の表示と送受信だけを行う。
    部屋は「メッセージ一覧（#ahMsgs）」と「入力エリア（#ahInputArea）」に分け、
    自動読み直しでは一覧だけを作り直す（入力中の文・フォーカス・変換を邪魔しない）。 */
-const AMIKI_HELP_GREETING = '編み機へようこそ🧶 どのepを編む？ 回のタイトルやテーマを教えてね。編めたら下書きに置くよ。終了ボタンを押すか、5分以上応答がないとセッションは終わるよ。';
+const AMIKI_HELP_GREETING = '編み機へようこそ🧶 どのepを編む？ 回のタイトルやテーマを教えてね。編めたら下書きに置くよ。終了ボタンを押すか、5分応答がないと声をかけて、あと3分でセッションは終わるよ。';
 let ahName = (localStorage.getItem('zantei_books_name') || '').trim();
 let ahSessionsCache = [];
 let ahRoomId = null;
