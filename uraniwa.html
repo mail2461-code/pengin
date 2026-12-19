@@ -2053,12 +2053,22 @@ function createOutdoorEngine(canvas, opts) {
       sprites: (opts && opts.penguinSprites) || null,
       palette: (opts && opts.penguinPalette) || null
     };
+    /* 変身（2026-12-19 編集長決定）：神社でお参りすると着せ替えの
+       「クラシック」姿（王冠・バッジなしの黒白ペンギン＝エンジン内蔵の
+       原型スプライト）に上からしゅーんと変わり、もう一度お参りすると
+       元に戻る。クラシックの間は歩くのが遅い（落ち着いた歩み）。
+       全体の歩く速さも少し遅めにした。端末内描画のみ。 */
+    var penForm = 'normal'; /* 'normal' | 'classic' */
+    var penTransform = null; /* {t0, from, to, dur} */
+    var penPray = null; /* {t0, transformed} */
+    function penSpeedMul() { return penForm === 'classic' ? 0.55 : 0.8; }
     var isoSpriteCache = {};
-    function isoSpriteCanvas(dir, pose) {
-      var key = dir + ':' + pose;
+    function isoSpriteCanvas(dir, pose, form) {
+      form = form || penForm;
+      var key = form + ':' + dir + ':' + pose;
       if (!isoSpriteCache[key]) {
         var grid, pal;
-        if (penguinArt.sprites && penguinArt.palette) {
+        if (form !== 'classic' && penguinArt.sprites && penguinArt.palette) {
           var set = (dir === 'se' || dir === 'sw') ? penguinArt.sprites.se : penguinArt.sprites.ne;
           grid = set[pose] || set.idle;
           if (dir === 'sw' || dir === 'nw') grid = isoMirror(grid);
@@ -2219,6 +2229,7 @@ function createOutdoorEngine(canvas, opts) {
     var controlMode = 'auto'; /* じゆうに歩く（タップで行き先を変えられる） */
     var walkSpeedMul = (typeof opts.walkSpeed === 'number') ? opts.walkSpeed : 1;
     function sendWalkerTo(tx, ty, tag) {
+      penPray = null; /* お参り中でもタップ移動を優先（変身アニメは最後まで） */
       var q = [{ x: tx, y: ty, tag: tag || null }];
       if (walker.stepTo || walker.mode === 'hop') { walker.pendingQueue = q; return; }
       walker.queue = q;
@@ -2251,8 +2262,12 @@ function createOutdoorEngine(canvas, opts) {
       return null;
     }
     function walkerPickNext(now) {
-      var spot, tries;
-      if (Math.random() < 0.35) {
+      var spot, tries, tag = null;
+      var roll = Math.random();
+      var nearShrine = Math.abs(walker.gx - 7.3) + Math.abs(walker.gy - 16.7) < 1.2;
+      if (roll < 0.18 && !nearShrine) {
+        spot = [7.3, 16.7]; tag = 'shrine'; /* 神社へお参りに行く（変身） */
+      } else if (roll < 0.5) {
         spot = [11.3, 11.6]; /* 独楽アスレチックに乗りに行く */
       } else {
         for (tries = 0; tries < 8; tries++) {
@@ -2260,7 +2275,7 @@ function createOutdoorEngine(canvas, opts) {
           if (Math.abs(spot[0] - walker.gx) + Math.abs(spot[1] - walker.gy) > 1.2) break;
         }
       }
-      walker.queue = [{ x: spot[0], y: spot[1] }];
+      walker.queue = [{ x: spot[0], y: spot[1], tag: tag }];
       walker.stuck = 0;
       walker.wpRef = null;
       walker.trail = [];
@@ -2295,6 +2310,15 @@ function createOutdoorEngine(canvas, opts) {
       }
       walker.queue.shift();
       walker.stuck = 0;
+      if (!walker.queue.length && item.tag === 'shrine') {
+        /* お参り：祠の方を向いてぺこぺこしてから変身する */
+        walker.mode = 'pray';
+        walker.dir = 'se';
+        walker.waitUntil = now + 2600;
+        penPray = { t0: now, transformed: false };
+        if (opts.onArrive) opts.onArrive(walker.scene, walker.gx, walker.gy, item.tag);
+        return;
+      }
       if (!walker.queue.length) {
         if (Math.random() < 0.25) { walker.mode = 'sit'; walker.waitUntil = now + 1600 + Math.random() * 1800; }
         else { walker.mode = 'idle'; walker.waitUntil = now + 700 + Math.random() * 1400; }
@@ -2322,6 +2346,24 @@ function createOutdoorEngine(canvas, opts) {
         }
         return;
       }
+      if (penTransform && now - penTransform.t0 >= penTransform.dur) {
+        penForm = penTransform.to;
+        penTransform = null;
+      }
+      if (walker.mode === 'pray') {
+        if (penPray && !penPray.transformed && now - penPray.t0 >= 900) {
+          penPray.transformed = true;
+          penTransform = { t0: now, from: penForm,
+            to: penForm === 'classic' ? 'normal' : 'classic',
+            dur: reducedMotion ? 1 : 700 };
+        }
+        if (now >= walker.waitUntil) {
+          walker.mode = 'idle';
+          walker.waitUntil = now + 600;
+          penPray = null;
+        }
+        return;
+      }
       if (walker.mode !== 'walk') {
         if (controlMode === 'auto' && now >= walker.waitUntil) walkerPickNext(now);
         return;
@@ -2331,7 +2373,7 @@ function createOutdoorEngine(canvas, opts) {
          グリッドの軸に沿って進む。中心に着くまで方向転換しないので、
          家具の角で細かく向きを変えて引っかかることがない */
       if (walker.stepTo) {
-        var wres = stepAlong(walker, walker.stepTo, dt / 1000 * 4.0 * walkSpeedMul); /* ダッシュ 4.0マス/秒 × 歩く速さの倍率 */
+        var wres = stepAlong(walker, walker.stepTo, dt / 1000 * 4.0 * walkSpeedMul * penSpeedMul()); /* 4.0マス/秒 × 倍率（普段0.8・クラシック0.55でゆっくり） */
         if (wres.mx !== 0 || wres.my !== 0) walker.dir = dirFromMove(wres.mx, wres.my);
         if (now - walker.stepT0 > 4000) {
           /* 万一進めなくなっていたら詰まりとして処理する */
@@ -2392,8 +2434,14 @@ function createOutdoorEngine(canvas, opts) {
       }
       var po = oiso(walker.gx, walker.gy);
       var sx = po[0], sy = po[1] - outHeightAt(walker.gx, walker.gy);
+      var legMs = penForm === 'classic' ? 115 : 80;
       var pose = walker.mode === 'sit' ? 'sit'
-        : ((walker.mode === 'walk' || walker.mode === 'hop') ? (Math.floor(now / 55) % 2 === 0 ? 'walk1' : 'walk2') : 'idle');
+        : ((walker.mode === 'walk' || walker.mode === 'hop') ? (Math.floor(now / legMs) % 2 === 0 ? 'walk1' : 'walk2') : 'idle');
+      var bow = 0;
+      if (walker.mode === 'pray' && penPray && !reducedMotion) {
+        var prayPt = now - penPray.t0;
+        if (prayPt < 900) bow = Math.abs(Math.sin(prayPt / 450 * Math.PI)) * 2.5; /* ぺこぺこ */
+      }
       var jumpArc = 0;
       if (walker.jumpT0) {
         var jpr = (now - walker.jumpT0) / 560;
@@ -2401,8 +2449,35 @@ function createOutdoorEngine(canvas, opts) {
         else jumpArc = Math.sin(jpr * Math.PI) * 26;
       }
       ellipse(ctx, sx, sy + 2, 10, 3.6, 'rgba(20,8,2,0.26)');
-      var img = isoSpriteCanvas(walker.dir, pose);
-      ctx.drawImage(img, Math.round(sx - 16), Math.round(sy - jumpArc - 28));
+      var baseY = Math.round(sy - jumpArc - 28 + bow);
+      if (penTransform) {
+        /* 上からしゅーんと変わる：新しい姿が上から降りてきて入れ替わる */
+        var tp = Math.min(1, (now - penTransform.t0) / penTransform.dur);
+        var te = 1 - Math.pow(1 - tp, 3);
+        var oldImg = isoSpriteCanvas(walker.dir, pose, penTransform.from);
+        var newImg = isoSpriteCanvas(walker.dir, pose, penTransform.to);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - tp * 1.15);
+        ctx.drawImage(oldImg, Math.round(sx - 16), baseY);
+        ctx.globalAlpha = 1;
+        if (!reducedMotion) {
+          var lx;
+          for (lx = -12; lx <= 12; lx += 6) {
+            line(ctx, sx + lx, baseY - 30 + te * 26, sx + lx, baseY - 6 + te * 10,
+              'rgba(255,240,200,' + (0.55 * (1 - tp)) + ')', 1.6);
+          }
+          ctx.strokeStyle = 'rgba(255,225,160,' + (0.7 * (1 - tp)) + ')';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 2, 8 + te * 14, 3 + te * 5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.drawImage(newImg, Math.round(sx - 16), Math.round(baseY - (1 - te) * 36));
+        ctx.restore();
+      } else {
+        var img = isoSpriteCanvas(walker.dir, pose);
+        ctx.drawImage(img, Math.round(sx - 16), baseY);
+      }
       outPenHitRect[0] = sx - 19; outPenHitRect[1] = sy - jumpArc - 34;
       outPenHitRect[2] = sx + 19; outPenHitRect[3] = sy + 6;
     }
@@ -2624,6 +2699,7 @@ function createOutdoorEngine(canvas, opts) {
       getWalker: function () {
         return { gx: walker.gx, gy: walker.gy, dir: walker.dir,
                  walking: walker.mode === 'walk' || walker.mode === 'hop',
+                 form: penForm, praying: walker.mode === 'pray',
                  peki: pekiOut.state };
       },
       destroy: function () { cancelAnimationFrame(rafId); }
