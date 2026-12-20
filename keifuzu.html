@@ -314,7 +314,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-20-1644';
+const BUILD = '2026-12-20-1654';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -578,7 +578,7 @@ function commit(mutFn, okMsg){
   saveQueue = saveQueue.then(async () => {
     try{
       await saveState();
-      showBanner(okMsg || '保存したよ', false);
+      showBanner(okMsg || '保存完了！', false);
       return true;
     }catch(e){
       if(e.message !== 'conflict') showBanner('保存に失敗したよ: ' + (e.message || ''), true);
@@ -1414,11 +1414,12 @@ function openWordForm(opts){
       aspect: $('#fAspect').value,
       parentIds: parentIds
     };
-    let ok = false;
+    let ok = true;
+    closeSheet();
     if(editing){
       const eid = editing.id;
       const memoWritten = fields.memo.trim() !== '' && fields.memo !== (editing.memo || '');
-      ok = await commit(() => {
+      commit(() => {
         const t = wordById(eid);
         Object.assign(t, fields);
         // 詳細（メモ）を書くことも「触る」扱い：書かれた言葉は元気を取り戻す（2026-11-14 本人の追加ルール）
@@ -1428,7 +1429,7 @@ function openWordForm(opts){
       }, '✏️ 保存したよ');
     }else{
       const nid = state.nextId;
-      ok = await commit(() => {
+      commit(() => {
         const t = nowISO();
         state.words.push({
           id: nid, name: fields.name, parentIds: fields.parentIds,
@@ -1447,11 +1448,8 @@ function openWordForm(opts){
           parentNames ? '親：' + parentNames : '根っことして登録');
       }, '🌱 「' + name + '」を登録したよ');
     }
-    if(ok){
-      closeSheet();
-      if(baseParentId && !editing) openWord(baseParentId);
-      else if(editing) openWord(editing.id);
-    }
+    if(baseParentId && !editing) openWord(baseParentId);
+    else if(editing) openWord(editing.id);
   });
 }
 
