@@ -61,6 +61,10 @@
     display:none; margin:10px 12px 0; padding:9px 12px; border-radius:12px;
     background:#fff7e8; border:1px solid #f0d9a8; color:#7a5510; font-size:13.5px;
   }
+
+  #saveToast{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); z-index:80; background:#2f7d4f; color:#fff; font-size:20px; font-weight:800; padding:16px 28px; border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;}
+  #saveToast.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  #saveToast.error{background:#c0452f;}
   #banner.error{background:#fdecea; border-color:#f0beb4; color:#8c2f1d;}
   #banner.show{display:block;}
   /* ---------- layout ---------- */
@@ -284,6 +288,7 @@
   </header>
 
   <div id="banner"></div>
+  <div id="saveToast"></div>
 
   <main id="mainView">
     <div id="layout">
@@ -314,7 +319,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-20-1654';
+const BUILD = '2026-12-20-1703';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -476,6 +481,14 @@ function showBanner(msg, isError){
   bannerTimer = setTimeout(() => { b.className = ''; }, 6000);
 }
 
+
+let toastTimer=null;
+function showSaveToast(msg,isError){
+  const t=$('#saveToast'); if(!t) return;
+  t.textContent=msg; t.className='show'+(isError?' error':'');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.className='';},1800);
+}
+
 /* ================= supabase ================= */
 async function sbFetch(){
   const url = SB_URL + '/rest/v1/wiki_pages?id=eq.' + ROW_ID + '&select=content,updated_at';
@@ -578,10 +591,10 @@ function commit(mutFn, okMsg){
   saveQueue = saveQueue.then(async () => {
     try{
       await saveState();
-      showBanner(okMsg || '保存完了！', false);
+      showSaveToast('保存完了( ^o^)', false); if(okMsg) showBanner(okMsg,false);
       return true;
     }catch(e){
-      if(e.message !== 'conflict') showBanner('保存に失敗したよ: ' + (e.message || ''), true);
+      if(e.message !== 'conflict'){ showSaveToast('保存失敗( °罒°)', true); showBanner('保存に失敗したよ: ' + (e.message || ''), true); }
       try{ await loadState(); render(); }catch(_){}
       return false;
     }
