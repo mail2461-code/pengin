@@ -316,7 +316,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-20-2158';
+const BUILD = '2026-12-20-2233';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -498,7 +498,7 @@ async function sbFetch(){
 function normalize(st){
   st.version = st.version || 1;
   st.words = Array.isArray(st.words) ? st.words : [];
-  st.nextId = st.nextId || (st.words.reduce((m,w)=>Math.max(m,w.id),0) + 1);
+  st.nextId = Math.max(st.nextId || 0, st.words.reduce((m,w)=>Math.max(m,w.id),0) + 1);
   st.stock = st.stock || {nutrient:10, herbicide:10, lastRefill:jstToday()};
   if(typeof st.stock.nutrient !== 'number') st.stock.nutrient = 10;
   if(typeof st.stock.herbicide !== 'number') st.stock.herbicide = 10;
