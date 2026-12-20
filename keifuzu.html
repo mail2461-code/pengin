@@ -316,7 +316,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-20-2152';
+const BUILD = '2026-12-20-2158';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -588,10 +588,10 @@ function commit(mutFn, okMsg){
   saveQueue = saveQueue.then(async () => {
     try{
       await saveState();
-      showSaveToast('保存完了( ^o^)', false); if(okMsg) showBanner(okMsg,false);
+      if(okMsg) showBanner(okMsg,false); else showSaveToast('保存完了( ^o^)', false);
       return true;
     }catch(e){
-      if(e.message !== 'conflict'){ showSaveToast('保存失敗( °罒°)', true); showBanner('保存に失敗したよ: ' + (e.message || ''), true); }
+      if(e.message !== 'conflict'){ showBanner('保存に失敗したよ: ' + (e.message || ''), true); }
       try{ await loadState(); render(); }catch(_){}
       return false;
     }
