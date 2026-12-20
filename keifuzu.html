@@ -57,16 +57,13 @@
   @keyframes spin{to{transform:rotate(360deg);}}
   .hbtn:active{transform:scale(.97);}
   /* ---------- banner ---------- */
-  #banner{
-    display:none; margin:10px 12px 0; padding:9px 12px; border-radius:12px;
-    background:#fff7e8; border:1px solid #f0d9a8; color:#7a5510; font-size:13.5px;
-  }
+  #banner{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); z-index:79; background:#2f7d4f; color:#fff; font-size:20px; font-weight:800; padding:16px 28px; border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; max-width:88vw; text-align:center;}
+  #banner.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
 
   #saveToast{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); z-index:80; background:#2f7d4f; color:#fff; font-size:20px; font-weight:800; padding:16px 28px; border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;}
   #saveToast.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
   #saveToast.error{background:#c0452f;}
-  #banner.error{background:#fdecea; border-color:#f0beb4; color:#8c2f1d;}
-  #banner.show{display:block;}
+  #banner.error{background:#c0452f;}
   /* ---------- layout ---------- */
   #layout{display:block;}
   #treePane{padding:12px 10px 30px;}
@@ -319,7 +316,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-20-2101';
+const BUILD = '2026-12-20-2152';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -475,7 +472,7 @@ function addHistory(by, action, word, detail){
 let bannerTimer = null;
 function showBanner(msg, isError){
   const b = $('#banner');
-  b.textContent = msg;
+  b.textContent = msg + (isError ? ' ( °罒°)' : ' ( ^o^)');
   b.className = 'show' + (isError ? ' error' : '');
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(() => { b.className = ''; }, 6000);
