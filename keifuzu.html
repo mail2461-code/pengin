@@ -307,7 +307,7 @@
 <script>
 "use strict";
 /* ================= config ================= */
-const BUILD = '2026-12-13-2152';
+const BUILD = '2026-12-20-1642';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = '6ff100bb-7269-4959-92cb-c0bc06a3e0e6';
@@ -562,19 +562,24 @@ async function saveState(){
   if(!res.ok) throw new Error('保存に失敗したよ（' + res.status + '）');
   baseContent = body;
 }
-/* mutate -> save -> render, with rollback-ish error note */
-async function commit(mutFn, okMsg){
-  try{
-    mutFn();
-    await saveState();
-    render();
-    if(okMsg) showBanner(okMsg, false);
-    return true;
-  }catch(e){
-    if(e.message !== 'conflict') showBanner(e.message || 'うまくいかなかったよ', true);
-    try{ await loadState(); render(); }catch(_){}
-    return false;
-  }
+/* mutate -> render immediately, save in background, notify success/failure */
+let saveQueue = Promise.resolve();
+function commit(mutFn, okMsg){
+  try{ mutFn(); }catch(e){ showBanner(e.message || 'うまくいかなかったよ', true); return Promise.resolve(false); }
+  render();
+  showBanner('保存中…', false);
+  saveQueue = saveQueue.then(async () => {
+    try{
+      await saveState();
+      showBanner(okMsg || '保存したよ', false);
+      return true;
+    }catch(e){
+      if(e.message !== 'conflict') showBanner('保存に失敗したよ: ' + (e.message || ''), true);
+      try{ await loadState(); render(); }catch(_){}
+      return false;
+    }
+  });
+  return saveQueue;
 }
 /* ================= tree ================= */
 function childrenMap(){
