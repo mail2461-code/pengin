@@ -3290,7 +3290,15 @@ sheet.classList.add('on'); back.classList.add('on'); document.body.style.overflo
 }
 setTimeout(function(){document.body.style.visibility='visible';},1500);
 window.addEventListener('hashchange',function(){ var id=location.hash.slice(1); if(id) openArticle(id); });
-setTimeout(function(){ var id=location.hash.slice(1); if(id) openArticle(id); },800);
+/* リンクで直接開かれた記事は、紙面データの読み込みが終わってから開く。
+   読み込み前に判定すると、存在する記事でも404になるため。 */
+var pendingHashId = location.hash.slice(1) || null;
+function openPendingHash(){
+  if(!pendingHashId) return;
+  var id = pendingHashId; pendingHashId = null;
+  if(ARTICLES[id]) openArticle(id);
+  else show404();
+}
 /* ================= 紙面の操作・言語切替 ================= */
 document.addEventListener('click', function(e){
 if(!e.target.closest) return;
@@ -3588,12 +3596,14 @@ function renderAll(){
 }
 function initDb(){
   dbGet().then(function(remote){
-    if(!validState(remote.state)) return;
+    if(!validState(remote.state)){ openPendingHash(); return; }
     applyState(remote.state);
     renderAll();
     document.body.style.visibility='visible';
+    openPendingHash();
   }).catch(function(){
     document.body.style.visibility='visible';
+    openPendingHash();
   });
 }
 
@@ -3983,7 +3993,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-20-2320';
+const BUILD = '2026-12-21-1840';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
