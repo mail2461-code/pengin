@@ -8,7 +8,7 @@
 <!-- アイソメマップの看板文字（書庫・独楽など）用。🍆部屋と同じ書体 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
 <title>The Gardener🪴 裏庭（試作）</title>
 <style>
   :root{
@@ -75,7 +75,12 @@
     border-radius:999px;padding:8px 20px;min-height:42px;margin-left:10px}
 
   /* カレンダー（小さめ） */
-  .cal{margin-top:14px;max-width:280px}
+  .cal-row{display:flex;align-items:flex-start;gap:28px;flex-wrap:wrap}
+  .cal{margin-top:14px;max-width:280px;flex:none;width:280px}
+  .issue-no{margin-top:22px;color:var(--navy-deep);line-height:1}
+  .issue-no .no-label{font-family:"Playfair Display",Georgia,serif;font-size:16pt;font-weight:800;letter-spacing:.04em}
+  .issue-no .no-num{font-family:"Playfair Display",Georgia,serif;font-size:40pt;font-weight:800;line-height:1.05}
+  .issue-no .no-date{color:var(--grey);font-size:12.5px;margin-top:6px}
   .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .cal-title{font-family:var(--serif);font-weight:800;font-size:15px}
   .cal-nav{width:30px;height:30px;border:1.5px solid var(--navy);border-radius:50%;
@@ -183,6 +188,7 @@
       <div class="lib-status" id="libStatus">書庫の鍵を開けてる…</div>
 
       <div id="libMain" hidden>
+        <div class="cal-row">
         <div class="cal" aria-label="発行日カレンダー">
           <div class="cal-head">
             <button class="cal-nav" id="calPrev" type="button" aria-label="前月">‹</button>
@@ -191,6 +197,8 @@
           </div>
           <div class="cal-grid" id="calGrid"></div>
           <p class="cal-legend"><span class="sw"></span>新着のある日（押せる）／薄い日は休刊日</p>
+        </div>
+        <div class="issue-no" id="issueNo" aria-label="選択した日の号数"></div>
         </div>
 
         <div id="dayBox"></div>
@@ -2864,6 +2872,11 @@ function dayArticleIds(edition, iso){
 function selectDate(iso){
   selectedDate = iso;
   renderCalendar();
+  /* 号数は発行記録（editions）の数。カレンダーの横に大きく出す（2026-12-21編集長） */
+  var issueNo = Object.keys(STATE.editions || {}).filter(function(k){ return k <= iso; }).length;
+  document.getElementById('issueNo').innerHTML =
+    '<div class="no-label">No.</div><div class="no-num">' + issueNo + '</div>' +
+    '<div class="no-date">' + esc(fmtDate(iso)) + '</div>';
   hideArticle();
   var edition = STATE.editions[iso] || {};
   var heads = edition.heads || {};

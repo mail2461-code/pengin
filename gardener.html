@@ -3634,10 +3634,11 @@ function renderMastDate(){
   var ds = viewingEdition || jstToday();
   var d = ds.split('-').map(Number);
   var dow = ['日','月','火','水','木','金','土'][new Date(d[0],d[1]-1,d[2]).getDay()];
-  var no = Math.round((Date.UTC(d[0],d[1]-1,d[2]) - Date.UTC(2026,11,11)) / 86400000) + 1;
+  /* 号数は日付の差ではなく、発行記録（editions）の数。休刊日は直前の号のまま */
+  var no = Object.keys(EDITIONS).filter(function(k){ return k <= ds; }).length;
   var de=document.getElementById('mastDate'), ne=document.getElementById('mastNo');
   if(de) de.textContent = ds.replace(/-/g, '/');
-  if(ne) ne.innerHTML = '<small>No.</small>' + no;
+  if(ne) ne.innerHTML = no ? '<small>No.</small>' + no : '';
 }
 function renderEditionBar(){
   renderMastDate();
@@ -3993,7 +3994,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-21-1840';
+const BUILD = '2026-12-21-2126';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
