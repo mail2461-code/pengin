@@ -62,6 +62,16 @@
   .expbtn{border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 14px; font-size:13px; cursor:pointer;}
   .expbtn.on{background:#33415c; color:#fff; border-color:#33415c;}
   .msg .bd img.chatimg{display:block; max-width:100%; border-radius:10px; margin-top:6px;}
+  .ytwrap{margin:8px 0; max-width:560px; white-space:normal;}
+  .ytwrap.shorts{max-width:320px;}
+  .ytfacade{position:relative; display:block; width:100%; aspect-ratio:16/9; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#000; cursor:pointer; font-family:inherit;}
+  .ytwrap.shorts .ytfacade{aspect-ratio:9/16;}
+  .ytfacade img{width:100%; height:100%; object-fit:cover; display:block; opacity:.92;}
+  .ytplay{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:64px; height:44px; border-radius:12px; background:rgba(200,0,0,.92); color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px;}
+  .ytlabel{position:absolute; left:10px; bottom:10px; background:rgba(0,0,0,.72); color:#fff; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700;}
+  .ytframe{width:100%; aspect-ratio:16/9; border:0; border-radius:12px; display:block; background:#000;}
+  .ytwrap.shorts .ytframe{aspect-ratio:9/16;}
+  .ytlink{display:inline-block; margin-top:4px; font-size:12px; color:var(--sub); word-break:break-all;}
   #awaiMain img.chatimg{max-width:230px;}
   .imgprev{display:none; max-width:760px; margin:0 auto 8px; align-items:center; gap:8px;}
   .imgprev img{height:52px; border-radius:8px; border:1px solid var(--line);}
@@ -238,13 +248,13 @@
   <div class="in">
     <button class="btn" id="chatImgBtn" type="button" title="画像を貼る">📷</button>
     <input type="file" id="chatImgFile" accept="image/*" style="display:none;">
-    <textarea id="chatInput" rows="2" placeholder="メッセージを書く（画像は貼り付けでもOK）"></textarea>
+    <textarea id="chatInput" rows="2" placeholder="メッセージを書く（画像・YouTubeリンクもOK）"></textarea>
     <button class="btn" id="chatSend">送る</button>
   </div>
 </div>
 
 <script>
-const BUILD = '2026-12-20-2320';
+const BUILD = '2026-12-23-0020';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -280,6 +290,27 @@ let tab = 'chat', openKnowId = null, editingKnowId = null; // editingKnowId: 'ne
 let newKnowTree = ''; // tree tab's grow-branch preset
 
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function ytEmbedHTML(url){
+  const m = String(url).match(/(?:youtube\.com\/(?:watch\?[^#\s]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})/i);
+  if(!m) return null;
+  const id = m[1];
+  const shorts = /youtube\.com\/shorts\//i.test(url);
+  return '<div class="ytwrap' + (shorts ? ' shorts' : '') + '"><button type="button" class="ytfacade" data-yt="' + id + '" aria-label="YouTube動画を再生"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"><span class="ytplay">▶</span><span class="ytlabel">YouTube</span></button><a class="ytlink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a></div>';
+}
+function fmtPlainWithYouTube(text){
+  const re = /https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s<]+|shorts\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|embed\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|live\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)|youtu\.be\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)/gi;
+  let out = '', last = 0, m;
+  const src = String(text ?? '');
+  while((m = re.exec(src)) !== null){
+    let url = m[0].replace(/[)\]、。,.!！?？]+$/, '');
+    out += esc(src.slice(last, m.index));
+    out += ytEmbedHTML(url) || esc(url);
+    last = m.index + url.length;
+  }
+  out += esc(src.slice(last));
+  return out;
+}
 function fmtText(s){
   const NL = String.fromCharCode(10);
   const lines = String(s ?? '').split(NL);
@@ -287,7 +318,7 @@ function fmtText(s){
   const isSep = l => { const t = l.trim(); if(!t.includes('-') || !t.includes('|')) return false; return [...t].every(ch => '|-: '.includes(ch) || ch === String.fromCharCode(9)); };
   const cellsOf = l => { let t = l.trim(); if(t.startsWith('|')) t = t.slice(1); if(t.endsWith('|')) t = t.slice(0, -1); return t.split('|').map(c => c.trim()); };
   let out = [], buf = [], i = 0;
-  const flush = () => { if(buf.length){ out.push(esc(buf.join(NL))); buf = []; } };
+  const flush = () => { if(buf.length){ out.push(fmtPlainWithYouTube(buf.join(NL))); buf = []; } };
   while(i < lines.length){
     if(isRow(lines[i]) && i + 1 < lines.length && isSep(lines[i + 1])){
       flush();
@@ -304,6 +335,21 @@ function fmtText(s){
   flush();
   return out.join(NL);
 }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('.ytfacade') : null;
+  if(!b) return;
+  const id = b.getAttribute('data-yt');
+  if(!/^[A-Za-z0-9_-]{6,20}$/.test(id || '')) return;
+  const f = document.createElement('iframe');
+  f.className = 'ytframe';
+  f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+  f.title = 'YouTube動画';
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  b.replaceWith(f);
+});
 let bannerTimer = null;
 function showBanner(msg, isErr){
   const b = $('#banner'); b.textContent = msg; b.className = 'show' + (isErr ? ' err' : '');
