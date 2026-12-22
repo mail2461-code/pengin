@@ -72,6 +72,15 @@
   .ytframe{width:100%; aspect-ratio:16/9; border:0; border-radius:12px; display:block; background:#000;}
   .ytwrap.shorts .ytframe{aspect-ratio:9/16;}
   .ytlink{display:inline-block; margin-top:4px; font-size:12px; color:var(--sub); word-break:break-all;}
+  .embedwrap{margin:8px 0; max-width:540px; white-space:normal;}
+  .embedfacade{display:flex; align-items:center; gap:10px; width:100%; padding:14px; border:1px solid var(--line); border-radius:12px; background:#fff; cursor:pointer; font-family:inherit; text-align:left; color:var(--text);}
+  .embedfacade .eicon{flex:0 0 42px; width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; background:#33302a;}
+  .embedfacade.ig .eicon{background:#c2517d;}
+  .embedfacade .etitle{font-weight:700;}
+  .embedfacade .esub{font-size:12px; color:var(--sub); word-break:break-all;}
+  .embedframe{width:100%; border:1px solid var(--line); border-radius:12px; display:block; background:#fff;}
+  .embedframe.ig{height:min(720px, 82dvh);}
+  .embedframe.x{height:min(620px, 82dvh);}
   #awaiMain img.chatimg{max-width:230px;}
   .imgprev{display:none; max-width:760px; margin:0 auto 8px; align-items:center; gap:8px;}
   .imgprev img{height:52px; border-radius:8px; border:1px solid var(--line);}
@@ -248,13 +257,13 @@
   <div class="in">
     <button class="btn" id="chatImgBtn" type="button" title="画像を貼る">📷</button>
     <input type="file" id="chatImgFile" accept="image/*" style="display:none;">
-    <textarea id="chatInput" rows="2" placeholder="メッセージを書く（画像・YouTubeリンクもOK）"></textarea>
+    <textarea id="chatInput" rows="2" placeholder="メッセージを書く（画像・YouTube・インスタ・XリンクもOK）"></textarea>
     <button class="btn" id="chatSend">送る</button>
   </div>
 </div>
 
 <script>
-const BUILD = '2026-12-23-0020';
+const BUILD = '2026-12-23-0043';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -298,14 +307,29 @@ function ytEmbedHTML(url){
   const shorts = /youtube\.com\/shorts\//i.test(url);
   return '<div class="ytwrap' + (shorts ? ' shorts' : '') + '"><button type="button" class="ytfacade" data-yt="' + id + '" aria-label="YouTube動画を再生"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"><span class="ytplay">▶</span><span class="ytlabel">YouTube</span></button><a class="ytlink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a></div>';
 }
+
+function socialEmbedHTML(url){
+  let m = String(url).match(/instagram\.com\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+  if(m){
+    const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
+    const src = 'https://www.instagram.com/' + kind + '/' + m[2] + '/embed/';
+    return '<div class="embedwrap"><button type="button" class="embedfacade ig" data-embed-src="' + src + '" data-embed-kind="ig"><span class="eicon">IG</span><span><span class="etitle">Instagram投稿を見る</span><br><span class="esub">押すとその場で読み込むよ</span></span></button><a class="ytlink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a></div>';
+  }
+  m = String(url).match(/(?:x\.com|twitter\.com)\/([A-Za-z0-9_]+)\/status\/([0-9]+)/i);
+  if(m){
+    const src = 'https://platform.twitter.com/embed/Tweet.html?id=' + m[2] + '&dnt=true';
+    return '<div class="embedwrap"><button type="button" class="embedfacade x" data-embed-src="' + src + '" data-embed-kind="x"><span class="eicon">X</span><span><span class="etitle">X投稿を見る</span><br><span class="esub">@' + esc(m[1]) + ' ・ 押すとその場で読み込むよ</span></span></button><a class="ytlink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a></div>';
+  }
+  return null;
+}
 function fmtPlainWithYouTube(text){
-  const re = /https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s<]+|shorts\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|embed\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|live\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)|youtu\.be\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)/gi;
+  const re = /https?:\/\/(?:(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s<]+|shorts\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|embed\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|live\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)|youtu\.be\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)|(?:www\.)?instagram\.com\/(?:p|reel|reels|tv)\/[A-Za-z0-9_-]+\/?(?:\?[^\s<]*)?|(?:www\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/[0-9]+(?:\?[^\s<]*)?)/gi;
   let out = '', last = 0, m;
   const src = String(text ?? '');
   while((m = re.exec(src)) !== null){
     let url = m[0].replace(/[)\]、。,.!！?？]+$/, '');
     out += esc(src.slice(last, m.index));
-    out += ytEmbedHTML(url) || esc(url);
+    out += ytEmbedHTML(url) || socialEmbedHTML(url) || esc(url);
     last = m.index + url.length;
   }
   out += esc(src.slice(last));
@@ -337,6 +361,21 @@ function fmtText(s){
 }
 
 document.addEventListener('click', e => {
+  const eb = e.target.closest ? e.target.closest('.embedfacade') : null;
+  if(eb){
+    const src = eb.getAttribute('data-embed-src') || '';
+    if(!/^https:\/\/(www\.instagram\.com\/(p|reel|tv)\/[A-Za-z0-9_-]+\/embed\/|platform\.twitter\.com\/embed\/Tweet\.html\?id=[0-9]+&dnt=true)$/.test(src)) return;
+    const f = document.createElement('iframe');
+    f.className = 'embedframe ' + (eb.getAttribute('data-embed-kind') || '');
+    f.src = src;
+    f.title = '埋め込み投稿';
+    f.loading = 'lazy';
+    f.allow = 'encrypted-media; picture-in-picture; web-share';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    eb.replaceWith(f);
+    return;
+  }
   const b = e.target.closest ? e.target.closest('.ytfacade') : null;
   if(!b) return;
   const id = b.getAttribute('data-yt');
