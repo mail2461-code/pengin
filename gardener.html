@@ -417,6 +417,7 @@
   .sheet img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:20px}
   .sheet img.contain{aspect-ratio:auto;max-height:70vh;object-fit:contain;background:#f4f1ea}
   .sheet .body p{font-family:var(--serif);font-size:17.5px;line-height:2.05;margin:0 0 1.2em}
+  .sheet .body p a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
   .sheet .body p.pdf-link a{display:inline-block;padding:.45em 1em;border:1.5px solid #8a76c9;border-radius:999px;color:#6b5c9e;text-decoration:none;font-family:var(--sans,sans-serif);font-size:15px;line-height:1.4}
   body.lang-en .sheet .body p{font-family:Georgia,"Shippori Mincho B1",serif;font-size:18px;line-height:1.75}
   .sheet .byline{color:var(--grey);font-size:13.5px;margin-bottom:18px}
@@ -3225,6 +3226,47 @@ function openDbPdf(id, linkEl){
       if(win) win.close();
     });
 }
+/* 本文リンク（2026-12-23編集長決定・すっきり案）: 🔗行は「🔗 ラベル」だけ出し、
+   ラベル自体をリンクにする。素のURLは隠す。ラベルなし・本文中に埋まったURLは
+   ドメイン名のリンクに置き換える。紙面内 #記事id はその場で開き、外部は新規タブ。 */
+function bodyLink(url, label){
+var a = h('a', null, label);
+var m = url.match(/gardener\.html#([A-Za-z0-9_-]+)$/);
+if(m){ a.href = '#' + m[1]; }
+else { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+return a;
+}
+function urlLabel(url){
+try { return new URL(url).hostname.replace(/^www\./, ''); }
+catch(e){ return lang === 'en' ? 'Link' : 'リンク'; }
+}
+function appendLinkedText(el, text){
+var re = /https?:\/\/[^\s<>"'）」』、。]+/g, last = 0, m;
+while((m = re.exec(text))){
+var url = m[0], trail = '';
+var tm = url.match(/[）)\]」』、。,.!?;:]+$/);
+if(tm){ trail = tm[0]; url = url.slice(0, -trail.length); }
+if(m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+el.appendChild(bodyLink(url, urlLabel(url)));
+if(trail) el.appendChild(document.createTextNode(trail));
+last = m.index + m[0].length;
+}
+if(last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+}
+function bodyParagraph(p){
+var el = h('p');
+String(p).split('\n').forEach(function(line, i){
+if(i) el.appendChild(h('br'));
+var m = line.match(/^\s*🔗\s*(.*?)\s*(https?:\/\/[^\s<>"'）」』、。]+)\s*$/);
+if(m){ el.appendChild(document.createTextNode('🔗 ')); el.appendChild(bodyLink(m[2], m[1] || urlLabel(m[2]))); return; }
+m = line.match(/^\s*(https?:\/\/[^\s<>"'）」』、。]+)\s*$/);
+if(m){ el.appendChild(document.createTextNode('🔗 ')); el.appendChild(bodyLink(m[1], urlLabel(m[1]))); return; }
+m = line.match(/^\s*([^。！？、,]{1,40}?)[：:]\s*(https?:\/\/[^\s<>"'）」』、。]+)\s*$/);
+if(m){ el.appendChild(document.createTextNode(m[1] + '：')); el.appendChild(bodyLink(m[2], urlLabel(m[2]))); return; }
+appendLinkedText(el, line);
+});
+return el;
+}
 function fillSheet(id){
 var a = artOf(id);
 var kick = document.getElementById('sheetKick');
@@ -3239,7 +3281,7 @@ img.onload = function(){ if(img.naturalHeight > img.naturalWidth) img.className 
 else { img.removeAttribute('src'); img.style.display = 'none';}
 var body = document.getElementById('sheetBody');
 body.innerHTML = '';
-a.body.forEach(function(p){ body.appendChild(h('p', null, p));});
+a.body.forEach(function(p){ body.appendChild(bodyParagraph(p));});
 if(a.pdf){ var pp=h('p','pdf-link'); var pl=h('a',null, lang==='en' ? '📄 Read the full text (PDF)' : '📄 全文をPDFで読む'); if(a.pdf.indexOf('db:') === 0){ pl.href='#'; pl.addEventListener('click', function(ev){ ev.preventDefault(); openDbPdf(a.pdf.slice(3), pl); }); } else { pl.href=a.pdf; pl.target='_blank'; pl.rel='noopener noreferrer'; } pp.appendChild(pl); body.appendChild(pp); }
 var srcEl = document.getElementById('sheetSrc');
 if(a.src){
@@ -3994,7 +4036,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-21-2126';
+const BUILD = '2026-12-23-0813';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
