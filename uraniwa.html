@@ -99,9 +99,16 @@
   .cal-day.pub .dot{width:4px;height:4px;border-radius:50%;background:var(--red)}
   .cal-day.sel{background:var(--navy);color:#fff}
   .cal-day.sel .dot{background:var(--yellow)}
+  /* 休刊日（月・水・金）は少し休刊日っぽく（2026-12-23 編集長）。
+     新着のある休刊日も、くすんだ色＋破線枠で休刊日だと分かる形にする */
+  .cal-day.off.rest{color:#a8b0bc;background:#e9edf2}
+  .cal-day.pub.rest{background:#f1ead6;border-style:dashed;color:#5b6575}
+  .cal-day.pub.rest:hover{background:#e9dfc4}
+  .cal-day.pub.rest.sel{background:var(--navy);color:#fff;border-color:var(--yellow)}
   .cal-legend{font-size:11px;color:var(--grey);margin-top:8px;line-height:1.6}
   .cal-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;
     background:#fff6cf;border:1.5px solid var(--navy);margin-right:4px}
+  .cal-legend .sw.rest{background:#e9edf2;border:1.5px dashed #9aa3b2;margin-left:2px}
 
   /* その日の新着 */
   .day-head{font-family:var(--serif);font-weight:800;font-size:21px;margin:30px 0 4px;
@@ -196,7 +203,7 @@
             <button class="cal-nav" id="calNext" type="button" aria-label="次月">›</button>
           </div>
           <div class="cal-grid" id="calGrid"></div>
-          <p class="cal-legend"><span class="sw"></span>新着のある日（押せる）／薄い日は休刊日</p>
+          <p class="cal-legend"><span class="sw"></span>新着のある日（押せる）／<span class="sw rest"></span>休刊日（月・水・金）</p>
         </div>
         <div class="issue-no" id="issueNo" aria-label="選択した日の号数"></div>
         </div>
@@ -2800,12 +2807,17 @@ function renderCalendar(){
   for(var i = 0; i < firstDow; i++) html += '<div class="cal-day blank"></div>';
   for(var d = 1; d <= days; d++){
     var iso = calYear + '-' + ('0'+calMonth).slice(-2) + '-' + ('0'+d).slice(-2);
+    var dow = new Date(calYear, calMonth - 1, d).getDay();
+    var rest = (dow === 1 || dow === 3 || dow === 5); // 休刊日（月・水・金）
     if(pub[iso]){
-      html += '<button type="button" class="cal-day pub' + (iso===selectedDate?' sel':'') +
-        '" data-date="' + iso + '" aria-label="' + fmtDate(iso) + 'の新着">' +
+      html += '<button type="button" class="cal-day pub' + (rest?' rest':'') +
+        (iso===selectedDate?' sel':'') +
+        '" data-date="' + iso + '" aria-label="' + fmtDate(iso) +
+        (rest?'（休刊日）':'') + 'の新着">' +
         '<span>' + d + '</span><span class="dot"></span></button>';
     } else {
-      html += '<div class="cal-day off" aria-hidden="true"><span>' + d + '</span></div>';
+      html += '<div class="cal-day off' + (rest?' rest':'') +
+        '" aria-hidden="true"><span>' + d + '</span></div>';
     }
   }
   grid.innerHTML = html;
