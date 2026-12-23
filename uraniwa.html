@@ -181,6 +181,7 @@
     <div class="scene-hint">
       <p>🐧とペキは遊んでいて、実は仕事していない。<br>過去の紙面は、小さい書庫の中。</p>
     </div>
+    <p id="buildVer" style="font-size:11px;opacity:.55;margin-top:18px"></p>
 
   </div>
 </div>
@@ -3098,6 +3099,24 @@ lightBtn.addEventListener('click', function () {
   engine.setMode(day ? 'day' : 'night');
   lightBtn.textContent = day ? '🌙 夜にする' : '☀️ 昼にする';
 });
+</script>
+<script>
+const BUILD = '2026-12-23-2318';
+(function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
+(async () => {
+  try{
+    if(!/^https?:$/.test(location.protocol)) return;
+    if(!location.pathname.endsWith('uraniwa.html')) return;
+    const res = await fetch(location.pathname.split('/').pop(), {cache:'no-store'});
+    if(!res.ok) return;
+    const text = await res.text();
+    const m = text.match(/const BUILD = '([^']+)'/);
+    if(m && m[1] !== BUILD && sessionStorage.getItem('uraniwaBuildReload') !== m[1]){
+      sessionStorage.setItem('uraniwaBuildReload', m[1]);
+      location.reload();
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
