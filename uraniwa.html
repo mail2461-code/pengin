@@ -99,16 +99,17 @@
   .cal-day.pub .dot{width:4px;height:4px;border-radius:50%;background:var(--red)}
   .cal-day.sel{background:var(--navy);color:#fff}
   .cal-day.sel .dot{background:var(--yellow)}
-  /* 休刊日（月・水・金）は少し休刊日っぽく（2026-12-23 編集長）。
-     新着のある休刊日も、くすんだ色＋破線枠で休刊日だと分かる形にする */
+  /* 休刊日は少し休刊日っぽく（2026-12-23 編集長）。
+     判定は曜日ではなく実態：お便り💩以外の記事がある日が発行日。
+     お便りだけの日は休刊日色のまま、赤い点でお便りがあると分かる。 */
   .cal-day.off.rest{color:#a8b0bc;background:#e9edf2}
-  .cal-day.pub.rest{background:#f1ead6;border-style:dashed;color:#5b6575}
-  .cal-day.pub.rest:hover{background:#e9dfc4}
+  .cal-day.pub.rest{background:#e9edf2;border-color:#9aa3b2;color:#5b6575}
+  .cal-day.pub.rest:hover{background:#dde3ec}
   .cal-day.pub.rest.sel{background:var(--navy);color:#fff;border-color:var(--yellow)}
   .cal-legend{font-size:11px;color:var(--grey);margin-top:8px;line-height:1.6}
   .cal-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;
     background:#fff6cf;border:1.5px solid var(--navy);margin-right:4px}
-  .cal-legend .sw.rest{background:#e9edf2;border:1.5px dashed #9aa3b2;margin-left:2px}
+  .cal-legend .sw.rest{background:#e9edf2;border:1.5px solid #9aa3b2;margin-left:2px}
 
   /* その日の新着 */
   .day-head{font-family:var(--serif);font-weight:800;font-size:21px;margin:30px 0 4px;
@@ -203,7 +204,7 @@
             <button class="cal-nav" id="calNext" type="button" aria-label="次月">›</button>
           </div>
           <div class="cal-grid" id="calGrid"></div>
-          <p class="cal-legend"><span class="sw"></span>新着のある日（押せる）／<span class="sw rest"></span>休刊日（月・水・金）</p>
+          <p class="cal-legend"><span class="sw"></span>新着のある日（押せる）／<span class="sw rest"></span>休刊日（お便りだけの日を含む）</p>
         </div>
         <div class="issue-no" id="issueNo" aria-label="選択した日の号数"></div>
         </div>
@@ -2732,6 +2733,7 @@ var DB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 
 var STATE = null;          // 紙面データ一式
 var EDITION_DATES = [];    // 新着記事がある日 "YYYY-MM-DD" 昇順（カレンダーで光る日）
+var PUBLISH_DATES = [];    // お便り💩以外の記事がある日（発行日。休刊日判定は実態で）
 var selectedDate = null;
 var calYear = 0, calMonth = 0; // 表示中の月（month は 1-12）
 
@@ -2798,6 +2800,8 @@ function renderCalendar(){
 
   var pub = {};
   EDITION_DATES.forEach(function(d){ pub[d] = true; });
+  var published = {};
+  PUBLISH_DATES.forEach(function(d){ published[d] = true; });
   var firstDow = new Date(calYear, calMonth - 1, 1).getDay();
   var days = new Date(calYear, calMonth, 0).getDate();
   var html = '';
@@ -2807,8 +2811,10 @@ function renderCalendar(){
   for(var i = 0; i < firstDow; i++) html += '<div class="cal-day blank"></div>';
   for(var d = 1; d <= days; d++){
     var iso = calYear + '-' + ('0'+calMonth).slice(-2) + '-' + ('0'+d).slice(-2);
-    var dow = new Date(calYear, calMonth - 1, d).getDay();
-    var rest = (dow === 1 || dow === 3 || dow === 5); // 休刊日（月・水・金）
+    /* 休刊日は曜日ではなく実態で判定する（2026-12-23 編集長）：
+       お便り💩以外の記事がある日が発行日で、それ以外（お便りだけの日・
+       記事のない日）は休刊日。創刊前と、まだ来ていない日は色を付けない。 */
+    var rest = !published[iso] && iso >= minD && iso <= maxD;
     if(pub[iso]){
       html += '<button type="button" class="cal-day pub' + (rest?' rest':'') +
         (iso===selectedDate?' sel':'') +
@@ -2993,15 +2999,29 @@ function openLibrary(){
   loadState().then(function(st){
     STATE = st;
     /* 光る日は editions の記録ではなく、その日の新着記事が
-       1本以上ある日（ago.ja がその日付の記事が存在する日）。 */
-    var dateSet = {};
+       1本以上ある日（ago.ja がその日付の記事が存在する日）。
+       発行日は、お便り💩コーナーの記事を除いて記事がある日。
+       お便りのタブは parents の「お便り💩」の子タブ（letters-sec）で、
+       記事の家は place[id].tab に入っている。 */
+    var letterTabs = { 'letters': true, 'letters-sec': true };
+    (st.parents || []).forEach(function(p){
+      if(p.id === 'letters' || String(p.label || '').indexOf('お便り') >= 0){
+        letterTabs[p.id] = true;
+        (p.children || []).forEach(function(c){ letterTabs[c.id] = true; });
+      }
+    });
+    var dateSet = {}, publishSet = {};
     Object.keys(st.articles).forEach(function(id){
       var iso = agoIso(st.articles[id]);
-      if(iso) dateSet[iso] = true;
+      if(!iso) return;
+      dateSet[iso] = true;
+      var tab = ((st.place || {})[id] || {}).tab;
+      if(!letterTabs[tab]) publishSet[iso] = true;
     });
     EDITION_DATES = Object.keys(dateSet).sort();
+    PUBLISH_DATES = Object.keys(publishSet).sort();
     libLoaded = true; libLoading = false;
-    status.textContent = '発行日 ' + EDITION_DATES.length + '日分・記事 ' +
+    status.textContent = '発行日 ' + PUBLISH_DATES.length + '日分・記事 ' +
       Object.keys(st.articles).length + '本が入ってる。';
     document.getElementById('libMain').hidden = false;
     var latest = EDITION_DATES[EDITION_DATES.length - 1];
