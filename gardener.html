@@ -680,6 +680,16 @@
     #pekisapoPopup{left:8px;right:8px;bottom:10px;width:auto;height:min(70dvh,640px)}
     .ps-close{width:44px;height:44px}
   }
+
+  #favOverlay{position:fixed;inset:0;background:rgba(4,31,74,.45);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:48px 14px}
+  #favOverlay.on{display:flex}
+  .fav-box{background:#fff;max-width:560px;width:100%;max-height:82vh;overflow:auto;border-radius:10px;padding:18px 18px 12px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .fav-box h2{font-size:18px;margin:0 0 4px}
+  .fav-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e5e0d5;padding:9px 2px;cursor:pointer;font:inherit}
+  .fav-chip{flex:none;font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .fav-title{flex:1;font-size:14px;line-height:1.35}
+  .fav-date{flex:none;font-size:11px;color:#777}
+  .fav-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e5e0d5;padding:12px 2px;font:inherit;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -3385,12 +3395,42 @@ burger.setAttribute('aria-label', on? t('menuClose'): t('menuOpen'));
 document.getElementById('supportBtn').addEventListener('click', function(){
 document.getElementById('thanks').classList.add('on');
 });
+function closeFav(){ document.getElementById('favOverlay').classList.remove('on'); }
+document.getElementById('favOverlay').addEventListener('click', function(e){ if(e.target.id==='favOverlay') closeFav(); });
+function escHtml(x){ return String(x||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function openFavorites(){
+  var box=document.getElementById('favBox');
+  box.innerHTML='<h2>🤍 '+escHtml(readerName)+'さんのお気に入り</h2><p style="color:#777;font-size:13px">読み込み中…</p>';
+  document.getElementById('favOverlay').classList.add('on');
+  var SBL='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_heart_log';
+  fetch(SBL+'?reader_name=eq.'+encodeURIComponent(readerName)+'&select=article_id,created_at&order=created_at.desc',{headers:{apikey:SBK,Authorization:'Bearer '+SBK}})
+   .then(function(r){return r.json();})
+   .then(function(rows){
+     if(!Array.isArray(rows)||!rows.length){ box.innerHTML='<h2>🤍 '+escHtml(readerName)+'さんのお気に入り</h2><p style="color:#777;font-size:13px">まだ🤍した記事がありません。記事を開いて🤍を押すと、ここに集まります。</p>'; return; }
+     var h='<h2>🤍 '+escHtml(readerName)+'さんのお気に入り</h2>';
+     rows.forEach(function(r){ var a=ARTICLES[r.article_id]; if(!a) return;
+       var d=(a.ago&&a.ago.ja)||'';
+       h+='<button class="fav-row" data-fav="'+escHtml(r.article_id)+'"><span class="fav-chip kick '+escHtml(a.kickClass||'red')+'">'+escHtml(a.kick||'')+'</span><span class="fav-title">'+escHtml(a.title)+'</span><span class="fav-date">'+escHtml(d)+'</span></button>';
+     });
+     box.innerHTML=h;
+     box.querySelectorAll('[data-fav]').forEach(function(b){ b.addEventListener('click',function(){ closeFav(); openArticle(b.getAttribute('data-fav')); }); });
+   })
+   .catch(function(){ box.innerHTML='<h2>🤍 お気に入り</h2><p style="color:#777;font-size:13px">読み込めませんでした。</p>'; });
+}
+function openReaderMenu(){
+  var box=document.getElementById('favBox');
+  box.innerHTML='<h2>'+escHtml(readerName)+'さん</h2><div class="fav-menu"><button id="favOpen">🤍 お気に入り</button><button id="favLogout">ログアウト</button><button id="favClose">とじる</button></div>';
+  document.getElementById('favOverlay').classList.add('on');
+  document.getElementById('favOpen').addEventListener('click',openFavorites);
+  document.getElementById('favClose').addEventListener('click',closeFav);
+  document.getElementById('favLogout').addEventListener('click',function(){
+    readerName=''; localStorage.removeItem('gardener_pekisapo_name');
+    paintSignin(); closeFav();
+    window.dispatchEvent(new CustomEvent('gardener-reader-name',{detail:readerName}));
+  });
+}
 document.getElementById('signinBtn').addEventListener('click', function(){
-if(readerName){
-  if(!window.confirm(readerName + 'さん、ログアウトしますか？')) return;
-  readerName = '';
-  localStorage.removeItem('gardener_pekisapo_name');
-} else {
+if(readerName){ openReaderMenu(); return; } else {
   var name = window.prompt('お便りの名前を入れてください（パスワードは要りません）', '');
   if(name === null) return;
   name = name.trim().slice(0, 40);
@@ -4056,7 +4096,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-24-1842';
+const BUILD = '2026-12-24-1848';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
@@ -4115,5 +4155,6 @@ const BUILD = '2026-12-24-1842';
 /* ペキサポ営業時間 16:00-20:00 JST、それ以外はボタンを消す（2026-12-23 ぺん銀決定） */
 (function(){function f(){var h=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getHours();var off=(h<16||h>=20);['helpFab','pekisapoFab','amikiHelpButton'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=off?'none':'';});}f();setInterval(f,60000);})();
 </script>
+<div id="favOverlay"><div class="fav-box" id="favBox"></div></div>
 </body>
 </html>
