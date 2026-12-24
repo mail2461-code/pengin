@@ -1993,7 +1993,8 @@ var lang = 'ja';
 var activeParentId = 'latest';
 var activeChildId = null; /* 開いたら新着の窓から */
 var userMovedTab = false;
-var signedIn = false;
+var readerName = (localStorage.getItem('gardener_pekisapo_name') || localStorage.getItem('zantei_books_name') || '').trim();
+function paintSignin(){ document.getElementById('signinLabel').textContent = readerName || t('signin'); }
 var openSheetId = null;
 
 var SIZE_RANK = { large:0, mid:1, small:2 };
@@ -2352,7 +2353,7 @@ function renderStatic(){
   burger.setAttribute('aria-label',
     document.getElementById('menuPanel').classList.contains('on') ? t('menuClose') : t('menuOpen'));
   document.getElementById('sheetClose').setAttribute('aria-label', t('sheetClose'));
-  document.getElementById('signinLabel').textContent = signedIn ? t('signedIn') : t('signin');
+  paintSignin();
   document.getElementById('langJa').setAttribute('aria-pressed', lang === 'ja' ? 'true' : 'false');
   document.getElementById('langEn').setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
   renderForecast();
@@ -3380,12 +3381,20 @@ document.getElementById('supportBtn').addEventListener('click', function(){
 document.getElementById('thanks').classList.add('on');
 });
 document.getElementById('signinBtn').addEventListener('click', function(){
-if(signedIn){
-signedIn = false;
-document.getElementById('signinLabel').textContent = t('signin');
+if(readerName){
+  if(!window.confirm(readerName + 'さん、ログアウトしますか？')) return;
+  readerName = '';
+  localStorage.removeItem('gardener_pekisapo_name');
 } else {
-signedIn = true; document.getElementById('signinLabel').textContent = t('signedIn');
+  var name = window.prompt('お便りの名前を入れてください（パスワードは要りません）', '');
+  if(name === null) return;
+  name = name.trim().slice(0, 40);
+  if(!name) return;
+  readerName = name;
+  localStorage.setItem('gardener_pekisapo_name', name);
 }
+paintSignin();
+window.dispatchEvent(new CustomEvent('gardener-reader-name', {detail: readerName}));
 });
 function setLang(next){
 if(lang === next) return;
@@ -3788,10 +3797,14 @@ function ahStatus(s){
 }
 function ahIsOpen(s){ const st = ahStatus(s); return st === 'confirming' || st === 'active'; }
 async function ahCreateSession(){
+  const returning = ahSessionsCache.some(s => s.by === ahName);
+  const greeting = returning
+    ? 'はーい、' + ahName + 'さん、また来てくれたね。ガーデナー編集部のペキでございます。今日はどのようなご用件ですか？'
+    : PS_GREETING;
   const rows = await ahApi('/rest/v1/pekisapo_sessions', {method:'POST', body:{by_name:ahName, status:'confirming'}, prefer:'return=representation'});
   const nid = rows && rows[0] ? rows[0].id : null;
   if(nid === null || nid === undefined) throw new Error('セッションを作れなかったよ');
-  await ahApi('/rest/v1/pekisapo_messages', {method:'POST', body:{session_id:nid, author:'ペキ', text:PS_GREETING}});
+  await ahApi('/rest/v1/pekisapo_messages', {method:'POST', body:{session_id:nid, author:'ペキ', text:greeting}});
   return nid;
 }
 function ahCurrentSession(){
@@ -3865,6 +3878,7 @@ function ahRenderInput(s){
       if(!name){ psToast('名前を入れてね'); return; }
       ahName = name;
       localStorage.setItem('gardener_pekisapo_name', name);
+      const sl = document.getElementById('signinLabel'); if(sl) sl.textContent = name;
       ahRenderedSig = null;
       ahStart();
     };
@@ -4031,12 +4045,13 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) ahRef
 window.addEventListener('online', () => { ahConnect(); ahRefresh(); });
 
 
+window.addEventListener('gardener-reader-name', e => { ahName = (e.detail || '').trim(); ahRenderedSig = null; if(ahPopupOpen) renderAh(); });
 $('#pekisapoFab').addEventListener('click', () => { if(ahPopupOpen) ahHide(); else ahShow(); });
 $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-23-2253';
+const BUILD = '2026-12-24-1829';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
