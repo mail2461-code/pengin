@@ -263,7 +263,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-23-2252';
+const BUILD = '2026-12-24-1244';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -322,14 +322,19 @@ function socialEmbedHTML(url){
   }
   return null;
 }
+function audioEmbedHTML(token){
+  const m = String(token).match(/\[\[audio:([0-9a-f-]{36})\]\]/i);
+  if(!m) return null;
+  return '<div class="audiowrap" style="margin:8px 0; white-space:normal;"><button type="button" class="audiofacade" data-audio-row="' + m[1] + '" style="border:1px solid var(--line); background:#fffdf6; border-radius:999px; padding:9px 16px; font:inherit; font-weight:700; cursor:pointer;">▶ 曲を再生</button></div>';
+}
 function fmtPlainWithYouTube(text){
-  const re = /https?:\/\/(?:(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s<]+|shorts\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|embed\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|live\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)|youtu\.be\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)|(?:www\.)?instagram\.com\/(?:p|reel|reels|tv)\/[A-Za-z0-9_-]+\/?(?:\?[^\s<]*)?|(?:www\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/[0-9]+(?:\?[^\s<]*)?)/gi;
+  const re = /\[\[audio:[0-9a-f-]{36}\]\]|https?:\/\/(?:(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s<]+|shorts\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|embed\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?|live\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)|youtu\.be\/[A-Za-z0-9_-]+(?:\?[^\s<]*)?)|(?:www\.)?instagram\.com\/(?:p|reel|reels|tv)\/[A-Za-z0-9_-]+\/?(?:\?[^\s<]*)?|(?:www\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/[0-9]+(?:\?[^\s<]*)?)/gi;
   let out = '', last = 0, m;
   const src = String(text ?? '');
   while((m = re.exec(src)) !== null){
     let url = m[0].replace(/[)\]、。,.!！?？]+$/, '');
     out += esc(src.slice(last, m.index));
-    out += ytEmbedHTML(url) || socialEmbedHTML(url) || esc(url);
+    out += audioEmbedHTML(url) || ytEmbedHTML(url) || socialEmbedHTML(url) || esc(url);
     last = m.index + url.length;
   }
   out += esc(src.slice(last));
@@ -360,7 +365,27 @@ function fmtText(s){
   return out.join(NL);
 }
 
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
+  const ab = e.target.closest ? e.target.closest('.audiofacade') : null;
+  if(ab){
+    const rowId = ab.getAttribute('data-audio-row') || '';
+    if(!/^[0-9a-f-]{36}$/i.test(rowId)) return;
+    ab.disabled = true; ab.textContent = '読み込み中…';
+    try{
+      const res = await fetch(SB_URL + '/rest/v1/wiki_pages?id=eq.' + rowId + '&select=content', {headers:{'apikey':SB_KEY, 'Authorization':'Bearer ' + SB_KEY}});
+      if(!res.ok) throw new Error('audio fetch failed');
+      const rows = await res.json();
+      const src = rows && rows[0] && rows[0].content;
+      if(!src || !String(src).startsWith('data:audio/')) throw new Error('audio not found');
+      const audio = document.createElement('audio');
+      audio.controls = true; audio.autoplay = true; audio.src = src;
+      audio.style.cssText = 'width:100%; max-width:420px; display:block;';
+      ab.replaceWith(audio);
+    }catch(err){
+      ab.disabled = false; ab.textContent = '▶ もう一度再生を試す';
+    }
+    return;
+  }
   const eb = e.target.closest ? e.target.closest('.embedfacade') : null;
   if(eb){
     const src = eb.getAttribute('data-embed-src') || '';
