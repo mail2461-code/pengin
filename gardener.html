@@ -693,6 +693,8 @@
 </style>
 </head>
 <body style="visibility:hidden">
+<div id="favOverlay"><div class="fav-box" id="favBox"></div></div>
+
 <div class="wrap">
 
   <!-- 応援バナー -->
@@ -4096,7 +4098,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-24-1848';
+const BUILD = '2026-12-24-1850';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
@@ -4155,6 +4157,5 @@ const BUILD = '2026-12-24-1848';
 /* ペキサポ営業時間 16:00-20:00 JST、それ以外はボタンを消す（2026-12-23 ぺん銀決定） */
 (function(){function f(){var h=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getHours();var off=(h<16||h>=20);['helpFab','pekisapoFab','amikiHelpButton'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=off?'none':'';});}f();setInterval(f,60000);})();
 </script>
-<div id="favOverlay"><div class="fav-box" id="favBox"></div></div>
 </body>
 </html>
