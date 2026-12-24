@@ -689,11 +689,25 @@
   .fav-chip{flex:none;font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:1px 7px;white-space:nowrap}
   .fav-title{flex:1;font-size:14px;line-height:1.35}
   .fav-date{flex:none;font-size:11px;color:#777}
+  #letterOverlay{position:fixed;inset:0;background:rgba(4,31,74,.45);z-index:95;display:none;align-items:flex-start;justify-content:center;padding:48px 14px}
+  #letterOverlay.on{display:flex}
+  .letter-box{background:#fff;max-width:560px;width:100%;max-height:82vh;overflow:auto;border-radius:10px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .letter-box h2{font-size:18px;margin:0 0 4px}
+  .letter-box p{font-size:13px;color:#555;margin:4px 0 12px;line-height:1.6}
+  .letter-box label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+  .letter-box input,.letter-box textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px;border:1px solid #ccc;border-radius:8px}
+  .letter-box textarea{min-height:140px;resize:vertical}
+  .letter-actions{display:flex;gap:10px;margin-top:14px}
+  .letter-actions button{font:inherit;font-size:15px;padding:9px 18px;border-radius:999px;cursor:pointer}
+  .letter-send{background:var(--navy,#041f4a);color:#fff;border:0;font-weight:700}
+  .letter-cancel{background:none;border:1px solid #bbb}
+  .letter-open-btn{font:inherit;font-size:15px;font-weight:700;padding:9px 18px;border-radius:999px;border:0;background:var(--navy,#041f4a);color:#fff;cursor:pointer;margin:6px 0 14px}
   .fav-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e5e0d5;padding:12px 2px;font:inherit;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body style="visibility:hidden">
 <div id="favOverlay"><div class="fav-box" id="favBox"></div></div>
+<div id="letterOverlay"><div class="letter-box" id="letterBox"></div></div>
 
 <div class="wrap">
 
@@ -804,6 +818,7 @@
     <button class="close" id="sheetClose" aria-label="閉じる" style="margin-left:8px;">✕</button>
     <button class="close" id="copyUrl" aria-label="URLをコピー" style="margin-left:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
 <button class="close off" id="heartBtn" aria-label="いいね" style="margin-left:8px;position:relative;"><svg width="30" height="30" viewBox="0 0 24 24" fill="#041f4a" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="heartCount" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#041f4a;font-weight:800;padding-top:1px;line-height:1;">0</span></button>
+    <button class="close" id="letterBtn" aria-label="この記事へお便り" title="この記事へお便り" style="margin-left:8px;font-size:17px;">✉️</button>
     <span class="kick red" id="sheetKick"></span>
     <h2 id="sheetTitle"></h2>
     <p class="stand" id="sheetStand"></p>
@@ -2788,6 +2803,7 @@ function renderPaper(){
     inner.appendChild(crumb);
   }
   inner.appendChild(h('h2', 'sec-title', child ? labelOf(child) : labelOf(parent)));
+  if(parent.id === 'letters'){ var lb = h('button', 'letter-open-btn', '✉️ お便りを書く'); lb.addEventListener('click', function(){ openLetterForm(null); }); inner.appendChild(lb); }
   if(!child && parent.forecast && forecast) inner.appendChild(forecast);
   var ids = child ? articlesInChild(child.id) : articlesInParent(parent);
   if(type === 'timeline'){
@@ -3341,6 +3357,48 @@ document.getElementById('heartBtn').addEventListener('click',function(){ var id=
     else { fetch(SBL,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({reader_name:rn,article_id:id})}).catch(function(){}); }
   } });
 document.getElementById('copyUrl').addEventListener('click',function(){ navigator.clipboard.writeText(location.href).then(function(){ var b=document.getElementById('copyUrl'); b.textContent='✓'; setTimeout(function(){b.textContent='⤴';},1500); }); });
+
+/* お便り箱（2026-12-24）: フォーム→gardener_letters へ入れるだけ。読むのは鍵を持つペキだけ */
+var letterArticle = null;
+function openLetterForm(articleId){
+  letterArticle = articleId;
+  var rn=''; try{ rn=localStorage.getItem('gardener_pekisapo_name')||''; }catch(e){}
+  var box=document.getElementById('letterBox');
+  var title = articleId && ARTICLES[articleId] ? artOf(articleId).title : '';
+  box.innerHTML='';
+  box.appendChild(h('h2', null, '✉️ お便りを書く'));
+  box.appendChild(h('p', null, title ? ('「'+title+'」へのお便りだよ。') : '編集部へのお便りだよ。'));
+  box.appendChild(h('p', null, '毎日16時ごろにペキが読んで、載せるかどうか会議するよ。載ることがお返事になるよ。'));
+  var l1=h('label', null, 'お便りの名前'); box.appendChild(l1);
+  var nameIn=document.createElement('input'); nameIn.maxLength=40; nameIn.value=rn; nameIn.placeholder='名前（パスワードは要りません）'; box.appendChild(nameIn);
+  var l2=h('label', null, 'お便り'); box.appendChild(l2);
+  var bodyIn=document.createElement('textarea'); bodyIn.maxLength=2000; bodyIn.placeholder='ここに書いてね（2000字まで）'; box.appendChild(bodyIn);
+  var msg=h('p', null, ''); box.appendChild(msg);
+  var actions=h('div','letter-actions');
+  var send=h('button','letter-send','送る');
+  var cancel=h('button','letter-cancel','やめる');
+  cancel.addEventListener('click', closeLetterForm);
+  send.addEventListener('click', function(){
+    var nm=nameIn.value.trim(), bd=bodyIn.value.trim();
+    if(!nm){ msg.textContent='名前を入れてね。'; return; }
+    if(!bd){ msg.textContent='お便りを書いてね。'; return; }
+    send.disabled=true; msg.textContent='送ってるよ…';
+    fetch('https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_letters',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({reader_name:nm,body:bd,article_id:letterArticle||null,article_title:title||null})})
+    .then(function(r){ if(!r.ok) throw new Error(r.status);
+      try{ localStorage.setItem('gardener_pekisapo_name', nm); }catch(e){}
+      box.innerHTML=''; box.appendChild(h('h2',null,'✉️ 届いたよ'));
+      box.appendChild(h('p',null,'ありがとう。16時ごろにペキが読むね。'));
+      var ok=h('button','letter-send','とじる'); ok.addEventListener('click', closeLetterForm);
+      var ac=h('div','letter-actions'); ac.appendChild(ok); box.appendChild(ac);
+    }).catch(function(){ send.disabled=false; msg.textContent='送れなかったみたい。もう一度試してね。'; });
+  });
+  actions.appendChild(send); actions.appendChild(cancel); box.appendChild(actions);
+  document.getElementById('letterOverlay').classList.add('on');
+  (rn ? bodyIn : nameIn).focus();
+}
+function closeLetterForm(){ document.getElementById('letterOverlay').classList.remove('on'); }
+document.getElementById('letterOverlay').addEventListener('click', function(e){ if(e.target.id==='letterOverlay') closeLetterForm(); });
+document.getElementById('letterBtn').addEventListener('click', function(){ if(openSheetId) openLetterForm(openSheetId); });
 
 function show404(){
 openSheetId = null;
@@ -4099,7 +4157,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-24-1857';
+const BUILD = '2026-12-24-1942';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
