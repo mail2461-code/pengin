@@ -3412,7 +3412,8 @@ function openFavorites(){
      var h='<h2>🤍 '+escHtml(readerName)+'さんのお気に入り</h2>';
      rows.forEach(function(r){ var a=ARTICLES[r.article_id]; if(!a) return;
        var d=(a.ago&&a.ago.ja)||'';
-       h+='<button class="fav-row" data-fav="'+escHtml(r.article_id)+'"><span class="fav-chip kick '+escHtml(a.kickClass||'red')+'">'+escHtml(a.kick||'')+'</span><span class="fav-title">'+escHtml(a.title)+'</span><span class="fav-date">'+escHtml(d)+'</span></button>';
+       var home=parentOfChild(placeOf(r.article_id).tab); var col=home?home.kickColor:'#c70000';
+       h+='<button class="fav-row" data-fav="'+escHtml(r.article_id)+'"><span class="fav-chip" style="color:'+col+'">'+escHtml(a.kick||'')+'</span><span class="fav-title">'+escHtml(a.title)+'</span><span class="fav-date">'+escHtml(d)+'</span></button>';
      });
      box.innerHTML=h;
      box.querySelectorAll('[data-fav]').forEach(function(b){ b.addEventListener('click',function(){ closeFav(); openArticle(b.getAttribute('data-fav')); }); });
@@ -4098,7 +4099,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-24-1850';
+const BUILD = '2026-12-24-1857';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
