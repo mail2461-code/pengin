@@ -703,12 +703,24 @@
   .letter-cancel{background:none;border:1px solid #bbb}
   .letter-open-btn{font:inherit;font-size:15px;font-weight:700;padding:9px 18px;border-radius:999px;border:0;background:var(--navy,#041f4a);color:#fff;cursor:pointer;margin:6px 0 14px}
   .fav-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e5e0d5;padding:12px 2px;font:inherit;font-size:15px;cursor:pointer}
+
+  /* 夜スライドバー（2026-12-24 ぺん銀：スライドバーがたのしい） */
+  :root{--night:0}
+  body{background:color-mix(in srgb,#f6f6f6,#09090b calc(var(--night)*100%))}
+  body.night-on .wrap,body.night-on .sheet,body.night-on .fav-box,body.night-on .letter-box,body.night-on .pass-sheet{filter:invert(var(--night)) hue-rotate(calc(var(--night)*180deg))}
+  body.night-on .wrap img,body.night-on .sheet img{filter:invert(var(--night)) hue-rotate(calc(var(--night)*180deg))}
+  #nightBar{position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:72;
+    display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.88);border:1px solid #dcdcdc;
+    border-radius:999px;padding:7px 13px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:15px}
+  #nightBar input{width:104px;accent-color:#052962;min-height:28px}
 </style>
 </head>
 <body style="visibility:hidden">
+<script>try{var nv=parseFloat(localStorage.getItem('gardener-night')||'0');if(nv>0)document.documentElement.style.setProperty('--night',nv);}catch(e){}</script>
 <div id="favOverlay"><div class="fav-box" id="favBox"></div></div>
 <div id="letterOverlay"><div class="letter-box" id="letterBox"></div></div>
 
+<div id="nightBar" title="夜の濃さ"><span aria-hidden="true">☀️</span><input id="nightSlider" type="range" min="0" max="100" step="1" value="0" aria-label="夜の濃さ"><span aria-hidden="true">🌙</span></div>
 <div class="wrap">
 
   <!-- 応援バナー -->
@@ -4157,7 +4169,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-24-1942';
+const BUILD = '2026-12-24-2243';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
@@ -4215,6 +4227,18 @@ const BUILD = '2026-12-24-1942';
 <script>
 /* ペキサポ営業時間 16:00-20:00 JST、それ以外はボタンを消す（2026-12-23 ぺん銀決定） */
 (function(){function f(){var h=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getHours();var off=(h<16||h>=20);['helpFab','pekisapoFab','amikiHelpButton'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=off?'none':'';});}f();setInterval(f,60000);})();
+</script>
+
+<script>
+/* 夜スライドバー */
+(function(){
+  var sl=document.getElementById('nightSlider');
+  var v=0; try{v=parseFloat(localStorage.getItem('gardener-night')||'0')||0;}catch(e){}
+  sl.value=Math.round(v*100);
+  function apply(){var n=sl.value/100;document.documentElement.style.setProperty('--night',n);document.body.classList.toggle('night-on',n>0);
+    try{localStorage.setItem('gardener-night',n);}catch(e){}}
+  sl.addEventListener('input',apply); apply();
+})();
 </script>
 </body>
 </html>
