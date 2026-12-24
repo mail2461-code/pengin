@@ -263,7 +263,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-24-1244';
+const BUILD = '2026-12-24-1247';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -332,7 +332,7 @@ function fmtPlainWithYouTube(text){
   let out = '', last = 0, m;
   const src = String(text ?? '');
   while((m = re.exec(src)) !== null){
-    let url = m[0].replace(/[)\]、。,.!！?？]+$/, '');
+    let url = m[0].startsWith('[[audio:') ? m[0] : m[0].replace(/[)\]、。,.!！?？]+$/, '');
     out += esc(src.slice(last, m.index));
     out += audioEmbedHTML(url) || ytEmbedHTML(url) || socialEmbedHTML(url) || esc(url);
     last = m.index + url.length;
