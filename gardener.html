@@ -3380,7 +3380,7 @@ function openLetterForm(articleId){
   box.innerHTML='';
   box.appendChild(h('h2', null, '✉️ お便りを書く'));
   box.appendChild(h('p', null, title ? ('「'+title+'」へのお便りだよ。') : '編集部へのお便りだよ。'));
-  box.appendChild(h('p', null, '毎日16時ごろにペキが読んで、載せるかどうか会議するよ。載ることがお返事になるよ。'));
+  box.appendChild(h('p', null, '毎日17時ごろにペキが読んで、載せるかどうか会議するよ。載ることがお返事になるよ。'));
   var l1=h('label', null, 'お便りの名前'); box.appendChild(l1);
   var nameIn=document.createElement('input'); nameIn.maxLength=40; nameIn.value=rn; nameIn.placeholder='名前（パスワードは要りません）'; box.appendChild(nameIn);
   var l2=h('label', null, 'お便り'); box.appendChild(l2);
@@ -3399,7 +3399,7 @@ function openLetterForm(articleId){
     .then(function(r){ if(!r.ok) throw new Error(r.status);
       try{ localStorage.setItem('gardener_pekisapo_name', nm); }catch(e){}
       box.innerHTML=''; box.appendChild(h('h2',null,'✉️ 届いたよ'));
-      box.appendChild(h('p',null,'ありがとう。16時ごろにペキが読むね。'));
+      box.appendChild(h('p',null,'ありがとう。17時ごろにペキが読むね。'));
       var ok=h('button','letter-send','とじる'); ok.addEventListener('click', closeLetterForm);
       var ac=h('div','letter-actions'); ac.appendChild(ok); box.appendChild(ac);
     }).catch(function(){ send.disabled=false; msg.textContent='送れなかったみたい。もう一度試してね。'; });
@@ -4169,7 +4169,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-24-2243';
+const BUILD = '2026-12-26-1907';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
@@ -4225,8 +4225,8 @@ const BUILD = '2026-12-24-2243';
 })();
 </script>
 <script>
-/* ペキサポ営業時間 16:00-20:00 JST、それ以外はボタンを消す（2026-12-23 ぺん銀決定） */
-(function(){function f(){var h=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getHours();var off=(h<16||h>=20);['helpFab','pekisapoFab','amikiHelpButton'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=off?'none':'';});}f();setInterval(f,60000);})();
+/* ペキサポ営業時間 2部制 15:00-17:00 / 20:00-22:00 JST、それ以外はボタンを消す（2026-12-26 ぺん銀決定） */
+(function(){function f(){var h=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'})).getHours();var off=!((h>=15&&h<17)||(h>=20&&h<22));['helpFab','pekisapoFab','amikiHelpButton'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=off?'none':'';});}f();setInterval(f,60000);})();
 </script>
 
 <script>
