@@ -2429,7 +2429,8 @@ function renderChrome(){
   STRIP.forEach(function(item){
     if(!placeOf(item.id).tab || !ARTICLES[item.id]) return;
     var a = artOf(item.id);
-    var stripFace = {'sc-culture':'strip-culture','sc-garden':'strip-garden','sc-life':'strip-life','sc-world':'strip-front','sc-science':'strip-science','sc-funny':'strip-funny','sc-onsha':'strip-onsha'}[item.cls];
+    var tabFace = {'forecast-sec':'strip-garden','tg-sec':'strip-garden','omega-sec':'strip-garden','gyxa-sec':'strip-garden','paper-sec':'strip-ranobe','religion-sec':'strip-ranobe','thought-sec':'strip-ranobe','columns':'strip-ranobe','delta':'strip-ranobe','macross-delta':'strip-gunpla','movie-sec':'strip-ranobe','books':'strip-ranobe','gunpla-new':'strip-gunpla','coffee-sec':'strip-culture','child-1797005803147':'strip-culture','science-sec':'strip-science','world-sec':'strip-news','child-1797005403141':'strip-news','radio-sec':'strip-news','funny-animals':'strip-funny','funny-people':'strip-funny','funny-words':'strip-funny','sapporo-sec':'strip-life','sleep-sec':'strip-life','child-1797066583008':'strip-life','education-sec':'strip-life','onsha-bulletin':'strip-onsha','onsha-muzu':'strip-onsha','onsha-morun':'strip-onsha','onsha-tail':'strip-onsha','onsha-buhimaru':'strip-onsha','letters-sec':'strip-funny','corrections-sec':'strip-front'};
+    var stripFace = tabFace[placeOf(item.id).tab] || {'sc-culture':'strip-culture','sc-garden':'strip-garden','sc-life':'strip-life','sc-world':'strip-front','sc-science':'strip-science','sc-funny':'strip-funny','sc-onsha':'strip-onsha'}[item.cls];
     var b = h('button', 'strip-card ' + item.cls + (stripFace || a.img ? '' : ' no-img'));
     b.setAttribute('data-open', item.id);
     var txt = h('span', 'txt');
@@ -4169,7 +4170,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-28-2212';
+const BUILD = '2026-12-29-0745';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
