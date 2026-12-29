@@ -3475,8 +3475,8 @@ function openFavorites(){
   var box=document.getElementById('favBox');
   box.innerHTML='<h2>🤍 '+escHtml(readerName)+'さんのお気に入り</h2><p style="color:#777;font-size:13px">読み込み中…</p>';
   document.getElementById('favOverlay').classList.add('on');
-  var SBL='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_heart_log';
-  fetch(SBL+'?reader_name=eq.'+encodeURIComponent(readerName)+'&select=article_id,created_at&order=created_at.desc',{headers:{apikey:SBK,Authorization:'Bearer '+SBK}})
+  var SBL='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/rpc/gardener_favorites';
+  fetch(SBL,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify({p_name:readerName})})
    .then(function(r){return r.json();})
    .then(function(rows){
      if(!Array.isArray(rows)||!rows.length){ box.innerHTML='<h2>🤍 '+escHtml(readerName)+'さんのお気に入り</h2><p style="color:#777;font-size:13px">まだ🤍した記事がありません。記事を開いて🤍を押すと、ここに集まります。</p>'; return; }
@@ -4170,7 +4170,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-29-0748';
+const BUILD = '2026-12-29-1926';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
