@@ -336,6 +336,16 @@
     .trio.solo .big-card img{aspect-ratio:16/10}
   }
   .side-card.size-small .head{font-size:19px}
+  /* ---- 画廊（2026-12-30）: 絵だけを並べ、説明は小さく ---- */
+  .gallery-grid{display:grid;grid-template-columns:1fr;gap:34px 28px;margin-top:8px}
+  @media(min-width:700px){.gallery-grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1100px){.gallery-grid{grid-template-columns:repeat(3,1fr)}}
+  .gallery-item{display:block;width:100%;text-align:left;padding:0}
+  .gallery-item figure{margin:0}
+  .gallery-item img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--culture-bg)}
+  .gallery-item .g-cap{color:var(--grey);font-size:13px;line-height:1.65;padding:8px 0 2px;display:block}
+  .gallery-item .g-meta{color:var(--grey);opacity:.75;font-size:12px;line-height:1.6;display:block}
+  .gallery-item:hover .g-cap{color:var(--ink)}
   .lead-text-only{max-width:860px}
   /* 絵がない記事は絵の枠・空き欄を残さない（2026-12-15） */
   .lead.lead-text-only{display:block}
@@ -2785,6 +2795,88 @@ function renderList(inner, parent, ids){
   });
   inner.appendChild(ol);
 }
+/* ================= 画廊（2026-12-30 ぺん銀決定） =================
+   カルチャーの子タブ。あの水彩みたいな絵だけを並べ、説明（alt）を小さく添える。
+   紙面データ（DB）は書き換えず、器側で子タブを足す。過去紙面表示中は足さない。
+   対象の見分け: 訂正とお詫びの記事、土下座・写真・表紙の絵、丸窓（strip-*）は外す。
+   記事に gallery:true/false の印があればそれを優先する（描くときに付けられる）。
+   同じ絵を複数記事で使い回している分は1枚にまとめる（いちばん古い記事を代表に）。
+   絵は画面に入った分だけ読み込む（全記事の画像を一括取得しない）。 */
+function ensureGalleryTab(){
+  if(typeof viewingEdition !== 'undefined' && viewingEdition) return;
+  var culture = parentById('culture');
+  if(!culture || !Array.isArray(culture.children)) return;
+  for(var i=0;i<culture.children.length;i++) if(culture.children[i].id === 'gallery-sec') return;
+  culture.children.push({ id:'gallery-sec', label:'画廊', labelEn:'Gallery', type:'gallery' });
+}
+function galleryIds(){
+  var seen = {}, picked = [];
+  var ids = Object.keys(ARTICLES).filter(function(id){
+    var a = ARTICLES[id];
+    if(!a || !a.img) return false;
+    if(a.gallery === false) return false;
+    if(a.gallery === true) return true;
+    if(placeOf(id).tab === 'corrections-sec') return false;
+    var img = String(a.img);
+    if(img.indexOf('db:strip-') === 0) return false;
+    var alt = String(a.alt || '');
+    if(/土下座|写真|表紙/.test(alt)) return false;
+    return true;
+  });
+  /* 代表はいちばん古い記事。並びは新しい順 */
+  ids.sort(function(x,y){
+    var dx = dateNumOf(x), dy = dateNumOf(y);
+    if(!dx !== !dy) return dx ? -1 : 1; /* 日付のある記事を代表に */
+    return dx - dy;
+  });
+  ids.forEach(function(id){
+    var key = String(ARTICLES[id].img).replace(/^assets\//,'').replace(/\.webp$/,'');
+    if(seen[key]) return;
+    seen[key] = true;
+    picked.push(id);
+  });
+  return sortIds(picked);
+}
+function renderGallery(inner){
+  var ids = galleryIds();
+  if(!ids.length){ inner.appendChild(h('p', 'empty-note', t('emptyTab'))); return; }
+  var grid = h('div', 'gallery-grid');
+  var imgs = [];
+  ids.forEach(function(id){
+    var a = artOf(id);
+    var b = cardBtn('gallery-item', id);
+    var fig = h('figure');
+    var im = h('img');
+    im.alt = a.alt || '';
+    im.loading = 'lazy';
+    im.setAttribute('data-gallery-img', a.img);
+    fig.appendChild(im);
+    imgs.push(im);
+    b.appendChild(fig);
+    if(a.alt) b.appendChild(h('span', 'g-cap', a.alt));
+    var meta = a.title || '';
+    var ago = a.ago && (a.ago[lang] || a.ago.ja);
+    if(ago) meta = meta + '　／　' + ago;
+    b.appendChild(h('span', 'g-meta', meta));
+    grid.appendChild(b);
+  });
+  inner.appendChild(grid);
+  function load(im){
+    if(im.getAttribute('data-gallery-loaded')) return;
+    im.setAttribute('data-gallery-loaded', '1');
+    if(typeof setImgSrc === 'function') setImgSrc(im, im.getAttribute('data-gallery-img'));
+  }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ load(en.target); io.unobserve(en.target); }
+      });
+    }, { rootMargin:'400px 0px' });
+    imgs.forEach(function(im){ io.observe(im); });
+  } else {
+    imgs.forEach(load);
+  }
+}
 function renderPaper(){
   var park = document.getElementById('forecastPark');
   var forecast = document.getElementById('forecastBlock');
@@ -2819,7 +2911,9 @@ function renderPaper(){
   if(parent.id === 'letters'){ var lb = h('button', 'letter-open-btn', '✉️ お便りを書く'); lb.addEventListener('click', function(){ openLetterForm(null); }); inner.appendChild(lb); }
   if(!child && parent.forecast && forecast) inner.appendChild(forecast);
   var ids = child ? articlesInChild(child.id) : articlesInParent(parent);
-  if(type === 'timeline'){
+  if(type === 'gallery'){
+    renderGallery(inner);
+  } else if(type === 'timeline'){
     renderTimeline(inner, parent, child);
   } else if(!ids.length){
     inner.appendChild(h('p', 'empty-note', t('emptyTab')));
@@ -3813,6 +3907,7 @@ function dbGet(){
 }
 
 function renderAll(){
+  ensureGalleryTab();
   renderNav();
   renderPaper();
   renderChrome();
@@ -4223,7 +4318,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-30-1847';
+const BUILD = '2026-12-30-2203';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
