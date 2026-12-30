@@ -3354,10 +3354,63 @@ function closeArticle(){
 openSheetId = null;
 if(location.hash) history.replaceState(null,'',location.pathname+location.search);
 sheet.classList.remove('on');
+sheet.style.transform = '';
+sheet.style.transition = '';
 back.classList.remove('on');
 document.body.style.overflow = '';
 }
 document.getElementById('sheetClose').addEventListener('click', closeArticle);
+/* 記事シートを下フリップで閉じる（2026-12-30 ぺん銀決定）:
+   スクロール最上部で下へ引いたときだけシートが指についてきて、
+   離すとシャッと閉じる。途中で読んでいるときは通常スクロール。 */
+(function(){
+var startX = 0, startY = 0, startT = 0, dy = 0, active = false, dragging = false;
+function baseTransform(){ return window.matchMedia('(min-width:900px)').matches ? 'translateX(-50%) ' : ''; }
+function reset(animate){
+  sheet.style.transition = animate ? 'transform .18s ease-out' : '';
+  sheet.style.transform = '';
+  if(animate) setTimeout(function(){ sheet.style.transition = ''; }, 200);
+}
+sheet.addEventListener('touchstart', function(e){
+  active = false; dragging = false; dy = 0;
+  if(e.touches.length !== 1) return;
+  if(sheet.scrollTop > 0) return;
+  if(e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+  startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+  startT = Date.now(); active = true;
+}, {passive:true});
+sheet.addEventListener('touchmove', function(e){
+  if(!active) return;
+  var dx = e.touches[0].clientX - startX;
+  dy = e.touches[0].clientY - startY;
+  if(!dragging){
+    if(dy < -6 || Math.abs(dx) > Math.abs(dy)) { active = false; return; }
+    if(dy < 8) return;
+    if(sheet.scrollTop > 0) { active = false; return; }
+    dragging = true;
+    sheet.style.transition = 'none';
+  }
+  e.preventDefault();
+  sheet.style.transform = baseTransform() + 'translateY(' + Math.max(0, dy) + 'px)';
+}, {passive:false});
+function end(){
+  if(!active) return;
+  active = false;
+  if(!dragging) return;
+  dragging = false;
+  var dt = Math.max(1, Date.now() - startT);
+  if(dy > 90 || (dy > 40 && dy / dt > 0.5)){
+    sheet.style.transition = 'transform .18s ease-in';
+    sheet.style.transform = baseTransform() + 'translateY(100%)';
+    setTimeout(closeArticle, 180);
+  } else {
+    reset(true);
+  }
+  dy = 0;
+}
+sheet.addEventListener('touchend', end, {passive:true});
+sheet.addEventListener('touchcancel', function(){ active = false; dragging = false; dy = 0; reset(true); }, {passive:true});
+})();
 back.addEventListener('click', closeArticle);
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeArticle(); });
 var SB='https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_hearts'; var SBK='sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
@@ -4170,7 +4223,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-29-1926';
+const BUILD = '2026-12-30-1847';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
@@ -4202,6 +4255,8 @@ const BUILD = '2026-12-29-1926';
   document.addEventListener('touchstart',function(e){
     if(window.scrollY>0){startY=null;return;}
     var t=e.target;
+    /* 記事シート表示中は下フリップで閉じる操作に譲る（2026-12-30） */
+    if(t.closest && t.closest('.sheet')){startY=null;return;}
     if(t.closest && t.closest('input,textarea,select,[contenteditable="true"]')){startY=null;return;}
     for(var n=t;n&&n!==document.body;n=n.parentElement){
       if(n.scrollHeight>n.clientHeight+4 && n.scrollTop>0){startY=null;return;}
