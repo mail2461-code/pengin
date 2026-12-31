@@ -30,7 +30,7 @@
 
   /* ---- 上部 ---- */
   header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
-    padding-top:16px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+    padding-top:10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
   .back{font-size:14px;font-weight:700;color:var(--navy);white-space:nowrap;min-height:36px;
     display:inline-flex;align-items:center}
   .back:hover{text-decoration:underline;text-underline-offset:4px}
@@ -39,18 +39,20 @@
   .proto-note{font-size:12px;color:var(--grey);text-align:right;margin-top:2px}
 
   /* ---- 裏庭の情景（🍆部屋の屋外アイソメ） ---- */
-  .scene{margin-top:18px;background:linear-gradient(160deg,#4a3016,#33200e 55%,#422a12);
-    padding:10px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .scene{margin-top:10px;background:linear-gradient(160deg,#4a3016,#33200e 55%,#422a12);
+    padding:6px;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.28)}
   .scene canvas{display:block;width:100%;height:auto;background:#0a0806;
     image-rendering:pixelated;cursor:pointer;
     -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-  .scene-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .scene-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+  .scene-menu{display:none;flex-wrap:wrap;gap:6px}
+  .scene-menu.on{display:flex}
   .scene-btn{font-size:14px;font-weight:700;color:#2b2118;background:#f2ecd9;
-    border-radius:999px;padding:9px 16px;min-height:40px}
+    border-radius:999px;padding:7px 13px;min-height:36px}
   .scene-btn:active{transform:translateY(1px)}
   .scene-hint{display:flex;align-items:center;justify-content:space-between;gap:14px;
-    padding-top:12px;padding-bottom:4px;flex-wrap:wrap}
-  .scene-hint p{margin:0;font-size:14.5px;color:#444;line-height:1.7}
+    padding-top:8px;padding-bottom:2px;flex-wrap:wrap}
+  .scene-hint p{margin:0;font-size:13.5px;color:#444;line-height:1.6}
     border-radius:999px;padding:10px 22px;min-height:44px;flex:none}
 
   /* ---- 大きめポップアップ（書庫／ガーデン） ---- */
@@ -168,27 +170,23 @@
 
   /* おた雪：タップすると画面の下にパッと出る。一覧は出さない。
      閉じなくても次の雪をタップすれば中身が入れ替わる。 */
-  .snow-card{position:fixed;left:10px;right:10px;bottom:10px;z-index:70;
-    max-width:640px;margin:0 auto;background:rgba(255,255,255,.97);
-    border:1.5px solid var(--navy);border-radius:16px;
-    box-shadow:0 14px 44px rgba(0,0,0,.32);padding:14px 16px 12px;
-    max-height:46vh;overflow-y:auto;display:none}
+  .snow-card{margin-top:8px;background:#fbfdff;
+    border:1px solid #cfdff2;border-radius:12px;padding:10px 12px;
+    display:none}
   .snow-card.on{display:block}
-  .snow-card h2{font-size:16px;margin:0 34px 6px 0}
-  .snow-thread{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
-  .snow-msg{background:#f2f6fb;border-radius:10px;padding:8px 10px;
-    font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .snow-card h2{font-size:15px;margin:0 0 4px}
+  .snow-thread{display:flex;flex-direction:column;gap:6px;margin:2px 0 8px}
+  .snow-msg{background:#f2f6fb;border-radius:8px;padding:6px 9px;
+    font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
   .snow-msg.root{background:#eef4fb;border:1px solid #cfdff2}
   .snow-msg time{display:block;font-size:11px;color:var(--grey);margin-top:3px}
   .snow-card textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;
-    padding:9px;border:1px solid #ccc;border-radius:8px;min-height:64px;resize:vertical}
-  .snow-actions{display:flex;gap:10px;margin-top:10px;align-items:center}
+    padding:7px 9px;border:1px solid #ccc;border-radius:8px;min-height:44px;resize:vertical}
+  .snow-actions{display:flex;gap:8px;margin-top:7px;align-items:center}
   .snow-send{background:var(--navy);color:#fff;border:0;font-weight:700;
-    font-size:15px;padding:9px 18px;border-radius:999px;cursor:pointer}
+    font-size:14px;padding:7px 16px;border-radius:999px;cursor:pointer}
   .snow-send:disabled{opacity:.55}
   .snow-note{font-size:13px;color:#555;margin:4px 0}
-  .snow-close{position:absolute;top:8px;right:8px;width:34px;height:34px;
-    border-radius:50%;background:var(--navy);color:#fff;font-size:15px;line-height:1}
 </style>
 </head>
 <body>
@@ -206,22 +204,25 @@
       <canvas id="cv" width="940" height="600"
         aria-label="裏庭のアイソメトリックな屋外。🐧とペキが散歩していて、書庫の小屋と独楽アスレチック、丘の上に謎の扉がある。地面をタップするとペンギンがそこまで走る"></canvas>
     </div>
+    <div class="snow-card" id="snowCard" aria-label="おた雪"></div>
+
     <div class="scene-bar">
-      <button class="scene-btn" id="jumpBtn" type="button">🐧 ジャンプ</button>
-      <button class="scene-btn" id="komaBtn" type="button">独楽アスレチックへ</button>
-      <button class="scene-btn" id="lightBtn" type="button">🌙 夜にする</button>
-      <button class="scene-btn" id="snowBtn" type="button">❄ おた雪を降らせる</button>
+      <button class="scene-btn" id="sceneMenuBtn" type="button" aria-expanded="false">入り口</button>
+      <div class="scene-menu" id="sceneMenu">
+        <button class="scene-btn" id="jumpBtn" type="button">🐧 ジャンプ</button>
+        <button class="scene-btn" id="komaBtn" type="button">独楽アスレチックへ</button>
+        <button class="scene-btn" id="lightBtn" type="button">🌙 夜にする</button>
+        <button class="scene-btn" id="snowBtn" type="button">❄ おた雪を降らせる</button>
+      </div>
     </div>
 
     <div class="scene-hint">
       <p>🐧とペキは遊んでいて、実は仕事していない。<br>過去の紙面は、小さい書庫の中。</p>
     </div>
-    <p id="buildVer" style="font-size:11px;opacity:.55;margin-top:18px"></p>
+    <p id="buildVer" style="font-size:11px;opacity:.55;margin-top:10px"></p>
 
   </div>
 </div>
-
-<div class="snow-card" id="snowCard" role="dialog" aria-label="おた雪"></div>
 
 <!-- 書庫ポップアップ -->
 <div class="popup-back" id="libBack"></div>
@@ -1686,22 +1687,35 @@ function createOutdoorEngine(canvas, opts) {
       if (item.frozen || age >= 7) return { x: g[0], y: g[1], gx: g[0], gy: g[1], age: age, landed: true };
       var p = Math.max(0, age / 7);
       var lift = (1 - p) * (1 - p) * 96 + 4;
-      var sway = Math.sin(nowMs / 1400 + item.id * 1.7) * 3 * (1 - p);
-      return { x: g[0] + sway, y: g[1] - lift, gx: g[0], gy: g[1], age: age, landed: false };
+      /* 大きさはそのまま、少し揺らして目立たせる */
+      var sway = Math.sin(nowMs / 620 + item.id * 1.7) * 5.5 * (0.35 + 0.65 * (1 - p));
+      var bob = Math.sin(nowMs / 480 + item.id * 2.3) * 2.2;
+      return { x: g[0] + sway, y: g[1] - lift + bob, gx: g[0], gy: g[1], age: age, landed: false };
     }
     function drawSnow(now) {
       var nowMs = Date.now(), i, item, pos;
-      /* 降っている❄は少なく・小さく・薄く。Δは使わない（Δ雪を隠さない） */
+      /* 降る❄のアニメーション。Δと重なるときは必ず背面に回すため、
+         物理的にはあり得ないけど、❄はΔ雪より先に全部描く。
+         そうするとΔだけが手前に浮かび上がって見える。 */
       ctx.save();
-      ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      for (i = 0; i < 14; i++) {
-        var fu = 14.4 + ((i * 37.7) % 54) / 10, fv = 5.4 + ((i * 53.3) % 64) / 10;
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineCap = 'round';
+      for (i = 0; i < 42; i++) {
+        var fu = 14.2 + ((i * 37.7) % 56) / 10, fv = 5.2 + ((i * 53.3) % 66) / 10;
         var fg = oup(oiso(fu, fv), HILLH);
-        var fall = ((now / 2600 + i * 0.37) % 1);
-        var fx = fg[0] + Math.sin(now / 900 + i * 2.3) * 4;
-        var fy = fg[1] - 86 + fall * 86;
-        ctx.globalAlpha = 0.16 + 0.3 * Math.sin(fall * Math.PI);
-        ctx.fillRect(fx - 1, fy - 1, 2, 2);
+        var fall = ((now / (2100 + (i % 5) * 260) + i * 0.37) % 1);
+        var fx = fg[0] + Math.sin(now / 800 + i * 2.3) * 6;
+        var fy = fg[1] - 96 + fall * 96;
+        var fr = 2.2 + (i % 3) * 0.9;
+        ctx.globalAlpha = 0.25 + 0.55 * Math.sin(fall * Math.PI);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (var a = 0; a < 3; a++) {
+          var ang = a * Math.PI / 3 + now / 2400 + i;
+          ctx.moveTo(fx - Math.cos(ang) * fr, fy - Math.sin(ang) * fr);
+          ctx.lineTo(fx + Math.cos(ang) * fr, fy + Math.sin(ang) * fr);
+        }
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
       var sorted = snowItems.slice().sort(function (a, b) {
@@ -1742,18 +1756,18 @@ function createOutdoorEngine(canvas, opts) {
         } else {
           /* 降りてくるΔ雪。大きさは中身の量でほんのり変わる */
           var s = 6.5 + Math.min(6, (item.body_len || 20) / 60);
+          var tilt = Math.sin(nowMs / 620 + item.id * 1.7) * 0.16;
+          var pts = [[0, -s], [-s * 0.62, s * 0.72], [s * 0.62, s * 0.72]].map(function (q) {
+            return [pos.x + q[0] * Math.cos(tilt) - q[1] * Math.sin(tilt),
+                    pos.y + q[0] * Math.sin(tilt) + q[1] * Math.cos(tilt)];
+          });
           ctx.shadowColor = 'rgba(255,190,120,0.85)'; ctx.shadowBlur = 7;
-          poly(ctx, [[pos.x, pos.y - s], [pos.x - s * 0.62, pos.y + s * 0.72], [pos.x + s * 0.62, pos.y + s * 0.72]],
-            '#ffffff', 'rgba(140,170,205,0.8)', 0.9);
+          poly(ctx, pts, '#ffffff', 'rgba(140,170,205,0.8)', 0.9);
           ctx.shadowBlur = 0;
           /* 着地点の影 */
           ctx.globalAlpha = 0.18;
           ellipse(ctx, pos.gx, pos.gy, 7, 3.4, '#33506e');
           ctx.globalAlpha = 1;
-        }
-        if (snowSelectedId === item.id) {
-          ctx.strokeStyle = 'rgba(199,0,0,0.9)'; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.ellipse(pos.gx, pos.gy, 17, 8.5, 0, 0, Math.PI * 2); ctx.stroke();
         }
       }
       ctx.restore();
@@ -3307,27 +3321,20 @@ function openSnow(id){
   engine.setSnow(snowList, id);
   var card = snowCardEl();
   card.className = 'snow-card on';
-  card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
-    '<h2>❄ おた雪</h2><p class="snow-note">開いてるよ…</p>';
-  document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+  card.innerHTML = '<h2>❄ おた雪</h2><p class="snow-note">開いてるよ…</p>';
   snowRpc('gardener_snow_thread', {p_snow_id:id}).then(function(rows){
     if(snowSelected !== id) return;
     rows = rows || [];
     var root = rows.filter(function(r){ return r.is_root; })[0];
     if(!root){
-      card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
-        '<h2>❄ おた雪</h2><p class="snow-note">もう消えたみたい。</p>';
-      document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+      card.innerHTML =     '<h2>❄ おた雪</h2><p class="snow-note">もう消えたみたい。</p>';
       loadSnow(); return;
     }
     if(root.frozen){
-      card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
-        '<h2>❄ おた雪</h2><p class="snow-note">永久凍結してるよ。読めないし、返せない。</p>';
-      document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+      card.innerHTML =     '<h2>❄ おた雪</h2><p class="snow-note">永久凍結してるよ。読めないし、返せない。</p>';
       return;
     }
-    var html = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
-      '<h2>❄ おた雪</h2><div class="snow-thread">';
+    var html =   '<h2>❄ おた雪</h2><div class="snow-thread">';
     rows.forEach(function(r){
       html += '<div class="snow-msg' + (r.is_root ? ' root' : '') + '">' +
         esc(r.body || '') + '<time>' + esc(snowWhen(r.created_at)) + '</time></div>';
@@ -3336,7 +3343,6 @@ function openSnow(id){
       '<div class="snow-actions"><button type="button" class="snow-send" id="snowCommentSend">書き込む</button>' +
       '<span class="snow-note" id="snowMsg"></span></div>';
     card.innerHTML = html;
-    document.getElementById('snowClose').addEventListener('click', closeSnowCard);
     document.getElementById('snowCommentSend').addEventListener('click', function(){
       var ta = document.getElementById('snowComment');
       var bd = ta.value.trim(), msg = document.getElementById('snowMsg');
@@ -3349,9 +3355,7 @@ function openSnow(id){
     });
   }).catch(function(){
     if(snowSelected !== id) return;
-    card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
-      '<h2>❄ おた雪</h2><p class="snow-note">開けなかったみたい。</p>';
-    document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+    card.innerHTML =   '<h2>❄ おた雪</h2><p class="snow-note">開けなかったみたい。</p>';
   });
 }
 function openSnowCreate(){
@@ -3359,12 +3363,10 @@ function openSnowCreate(){
   engine.setSnow(snowList, null);
   var card = snowCardEl();
   card.className = 'snow-card on';
-  card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
-    '<h2>❄ おた雪を降らせる</h2>' +
+  card.innerHTML = '<h2>❄ おた雪を降らせる</h2>' +
     '<textarea id="snowNew" maxlength="2000" placeholder="ここに書いてね（2000字まで）"></textarea>' +
     '<div class="snow-actions"><button type="button" class="snow-send" id="snowNewSend">降らせる</button>' +
     '<span class="snow-note" id="snowMsg"></span></div>';
-  document.getElementById('snowClose').addEventListener('click', closeSnowCard);
   document.getElementById('snowNewSend').addEventListener('click', function(){
     var bd = document.getElementById('snowNew').value.trim();
     var msg = document.getElementById('snowMsg');
@@ -3406,6 +3408,12 @@ cv.addEventListener('click', function (e) {
 });
 document.getElementById('jumpBtn').addEventListener('click', function () { engine.jump(); });
 document.getElementById('snowBtn').addEventListener('click', openSnowCreate);
+document.getElementById('sceneMenuBtn').addEventListener('click', function(){
+  var m = document.getElementById('sceneMenu');
+  var on = m.className.indexOf(' on') < 0;
+  m.className = 'scene-menu' + (on ? ' on' : '');
+  this.setAttribute('aria-expanded', on ? 'true' : 'false');
+});
 loadSnow();
 setInterval(loadSnow, 60000);
 document.getElementById('komaBtn').addEventListener('click', function () { engine.goKoma(); });
@@ -3417,7 +3425,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2026-12-31-1348';
+const BUILD = '2026-12-31-1432';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
