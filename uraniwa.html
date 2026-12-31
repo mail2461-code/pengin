@@ -122,6 +122,39 @@
     background:#fff6cf;border:1.5px solid var(--navy);margin-right:4px}
   .cal-legend .sw.rest{background:#e9edf2;border:1.5px solid #9aa3b2;margin-left:2px}
 
+  /* 終わった糸の棚（2027-01-01 独楽シリーズが最初） */
+  .finished{margin-top:30px;border-top:2px solid var(--ink);padding-top:14px}
+  .finished .day-head{border-top:0;padding-top:0;margin-top:0}
+  .fin-row{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;
+    padding:13px 2px;border-top:1px solid var(--line);cursor:pointer}
+  .fin-row:hover .head-title{text-decoration:underline;text-underline-offset:4px}
+  .fin-dot{width:11px;height:11px;border-radius:50%;flex:none;align-self:center}
+  .fin-meta{color:var(--grey);font-size:12.5px;flex:none}
+  .th-detail{border-top:4px solid var(--thread,#052962);margin-top:22px;padding-top:18px}
+  .th-kick{color:var(--thread);font-weight:700;font-size:14.5px;display:block}
+  .th-title{font-family:var(--serif);font-weight:800;font-size:clamp(24px,4vw,34px);
+    line-height:1.35;margin:4px 0 12px}
+  .th-now{background:#f7f5ee;padding:14px 18px 16px}
+  .th-label{font-weight:700;font-size:13.5px;margin:0 0 6px;color:var(--thread)}
+  .th-now p,.th-next p{margin:0;font-size:15.5px;line-height:1.85}
+  .th-events{list-style:none;margin:22px 0 0;padding:0;position:relative}
+  .th-events::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+  .th-ev{position:relative;padding:0 0 22px 34px}
+  .th-ev:last-child{padding-bottom:4px}
+  .th-dot{position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;
+    background:var(--thread);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--thread)}
+  .th-when{font-weight:700;font-size:14px;color:var(--thread)}
+  .th-ev-head{font-family:var(--serif);font-weight:700;font-size:20px;line-height:1.45;
+    margin:4px 0 6px;display:block}
+  .th-ev-text{margin:0;color:#333;font-size:15px;line-height:1.85}
+  .th-artlink{display:flex;align-items:baseline;gap:12px;text-align:left;margin-top:10px;
+    width:100%;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}
+  .th-artlink .read{color:var(--thread);font-weight:700;font-size:13.5px;flex:none}
+  .th-artlink .t{font-family:var(--serif);font-weight:700;font-size:16.5px;line-height:1.45}
+  .th-artlink .arrow{margin-left:auto;color:var(--thread);font-weight:700;flex:none}
+  .th-artlink:hover .t{text-decoration:underline;text-underline-offset:4px}
+  .th-next{border-top:2px solid var(--thread);margin-top:18px;padding-top:12px}
+
   /* その日の新着 */
   .day-head{font-family:var(--serif);font-weight:800;font-size:21px;margin:30px 0 4px;
     border-top:2px solid var(--ink);padding-top:14px}
@@ -254,6 +287,13 @@
         </div>
         <div class="issue-no" id="issueNo" aria-label="選択した日の号数"></div>
         </div>
+
+        <section class="finished" id="finishedBox" aria-label="終わった糸" hidden>
+          <h3 class="day-head">終わった糸</h3>
+          <p class="day-count" id="finishedCount"></p>
+          <div id="finishedList"></div>
+          <div id="threadBox"></div>
+        </section>
 
         <div id="dayBox"></div>
         <div class="article" id="articleBox"></div>
@@ -3241,12 +3281,13 @@ function hideArticle(){
   var box = document.getElementById('articleBox');
   box.className = 'article'; box.innerHTML = '';
 }
-function openArticle(id){
+function openArticle(id, backLabel, backTargetId){
   ensureArticle(id).then(function(a){
     var box = document.getElementById('articleBox');
     var head = (selectedDate && STATE.editions[selectedDate] &&
       STATE.editions[selectedDate].heads || {})[id] || {};
-    var html = '<button type="button" class="art-back" id="artBack">← その日の新着へ</button>';
+    var html = '<button type="button" class="art-back" id="artBack">' +
+      esc(backLabel || '← その日の新着へ') + '</button>';
     if(!a){
       html += '<h3>' + esc(head.title || id) + '</h3>' +
         (head.stand ? '<p class="art-stand">' + esc(head.stand) + '</p>' : '') +
@@ -3274,11 +3315,113 @@ function openArticle(id){
     document.getElementById('artBack').addEventListener('click', function(){
       hideArticle();
       var sc1 = document.getElementById('libScroll');
-      sc1.scrollTo({ top: document.getElementById('dayBox').offsetTop - 20, behavior:'smooth' });
+      sc1.scrollTo({ top: document.getElementById(backTargetId || 'dayBox').offsetTop - 20, behavior:'smooth' });
     });
     var sc2 = document.getElementById('libScroll');
     sc2.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
   });
+}
+
+/* ---------- 終わった糸の棚（2027-01-01 独楽シリーズが最初） ----------
+   終わった連載・糸は倉庫行の finishedThreads に入り、書庫の棚に並ぶ。
+   倉庫の月は題名で探すので、月が増えても棚にそのまま足せる。 */
+var FINISHED_THREADS = [];
+function jaText(v){ return (v && typeof v === 'object') ? (v.ja || v.en || '') : (v || ''); }
+function fetchFinishedThreads(){
+  return fetch(DB_URL + '?title=like.' + encodeURIComponent('ガーデナー・倉庫 %') +
+      '&select=title', {
+      headers: { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY },
+      cache: 'no-store'
+    }).then(function(res){
+      if(!res.ok) throw new Error('warehouse list ' + res.status);
+      return res.json();
+    }).then(function(rows){
+      var months = (rows || []).map(function(r){
+        var m = /(\d{4}-\d{2})$/.exec(r.title || '');
+        return m ? m[1] : null;
+      }).filter(Boolean).sort();
+      return Promise.all(months.map(function(m){
+        return fetchArchiveMonth(m).catch(function(){ return null; });
+      }));
+    }).then(function(warehouses){
+      var byId = {};
+      warehouses.forEach(function(wh){
+        ((wh && wh.finishedThreads) || []).forEach(function(th){
+          if(th && th.id) byId[th.id] = th;
+        });
+      });
+      FINISHED_THREADS = Object.keys(byId).map(function(id){ return byId[id]; })
+        .sort(function(a, b){
+          return String(b.finishedAt || '') < String(a.finishedAt || '') ? -1 : 1;
+        });
+      renderFinished();
+      return FINISHED_THREADS;
+    });
+}
+function renderFinished(){
+  var box = document.getElementById('finishedBox');
+  if(!FINISHED_THREADS.length){ box.hidden = true; return; }
+  box.hidden = false;
+  document.getElementById('finishedCount').textContent =
+    FINISHED_THREADS.length + '本の糸が、ここで回り終わってる。';
+  var html = '';
+  FINISHED_THREADS.forEach(function(th){
+    html += '<button type="button" class="fin-row" data-thread="' + esc(th.id) + '">' +
+      '<span class="fin-dot" style="background:' + esc(th.color || '#052962') + '"></span>' +
+      '<span><span class="head-title">' + esc(jaText(th.label) || jaText(th.title)) + '</span>' +
+      '<span class="head-stand">' + esc(jaText(th.title)) + '</span></span>' +
+      '<span class="fin-meta">出来事' + (th.events || []).length + '件' +
+        (th.finishedAt ? '／' + esc(fmtDate(th.finishedAt)) + '完結' : '') + '</span>' +
+      '</button>';
+  });
+  var list = document.getElementById('finishedList');
+  list.innerHTML = html;
+  list.querySelectorAll('.fin-row').forEach(function(btn){
+    btn.addEventListener('click', function(){ openThread(btn.getAttribute('data-thread')); });
+  });
+}
+function openThread(id){
+  var th = null;
+  FINISHED_THREADS.forEach(function(t){ if(t.id === id) th = t; });
+  if(!th) return;
+  hideArticle();
+  var html = '<article class="th-detail" style="--thread:' + esc(th.color || '#052962') + '">' +
+    '<span class="th-kick">' + esc(jaText(th.kick)) + '</span>' +
+    '<h4 class="th-title">' + esc(jaText(th.title)) + '</h4>' +
+    '<div class="th-now"><p class="th-label">いま</p><p>' + esc(jaText(th.now)) + '</p></div>' +
+    '<ol class="th-events">';
+  (th.events || []).forEach(function(ev){
+    html += '<li class="th-ev"><span class="th-dot" aria-hidden="true"></span>' +
+      '<span class="th-when">' + esc(jaText(ev.when)) + '</span>' +
+      '<span class="th-ev-head">' + esc(jaText(ev.head)) + '</span>' +
+      '<p class="th-ev-text">' + esc(jaText(ev.text)) + '</p>';
+    if(ev.article){
+      var a = STATE && STATE.articles && STATE.articles[ev.article];
+      html += '<button type="button" class="th-artlink" data-article="' + esc(ev.article) + '">' +
+        '<span class="read">記事を読む</span>' +
+        '<span class="t">' + esc((a && a.title) || ev.article) + '</span>' +
+        '<span class="arrow">→</span></button>';
+    }
+    if(ev.src && ev.src.url){
+      html += '<a class="th-artlink" href="' + esc(ev.src.url) +
+        '" target="_blank" rel="noopener"><span class="read">出典</span>' +
+        '<span class="t">' + esc(ev.src.label || ev.src.url) + '</span>' +
+        '<span class="arrow">↗</span></a>';
+    }
+    html += '</li>';
+  });
+  html += '</ol>' +
+    '<div class="th-next"><p class="th-label">次に見るポイント</p><p>' +
+    esc(jaText(th.next)) + '</p></div></article>';
+  var box = document.getElementById('threadBox');
+  box.innerHTML = html;
+  box.querySelectorAll('.th-artlink[data-article]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      openArticle(btn.getAttribute('data-article'), '← 終わった糸へ', 'finishedBox');
+    });
+  });
+  var sc = document.getElementById('libScroll');
+  sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
 }
 
 /* ---------- 全記事 ---------- */
@@ -3345,6 +3488,7 @@ function openLibrary(){
     calYear = +latest.slice(0,4); calMonth = +latest.slice(5,7);
     renderAll();
     selectDate(latest);
+    fetchFinishedThreads().catch(function(){});
   }).catch(function(){
     libLoading = false;
     status.innerHTML = '読み込めなかった。少し待って、もう一度どうぞ。' +
@@ -3551,7 +3695,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0746';
+const BUILD = '2027-01-01-0808';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{

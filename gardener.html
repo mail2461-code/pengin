@@ -1740,7 +1740,6 @@ var PARENTS = [
   { id:'timeline', label:'ケイゾク', labelEn:'Timeline', color:'#6b21a8', kickColor:'#6b21a8', type:'timeline',
     children:[
       { id:'tl-garden', label:'枯れの山', labelEn:'The withering mountain', type:'timeline' },
-      { id:'tl-koma', label:'独楽シリーズ', labelEn:'Spinning top series', type:'timeline' },
       { id:'tl-gardener', label:'創刊', labelEn:'The founding', type:'timeline' },
       { id:'tl-netanyahu', label:'ネタニヤフ19年', labelEn:'Netanyahu’s 19 years', type:'timeline' },
       { id:'tl-palantir', label:'パランティア23年', labelEn:'Palantir’s 23 years', type:'timeline' }
@@ -3001,46 +3000,6 @@ var THREADS = [
         '△そのものを含む89語','89 words, including △ itself',
         'GY▽XA・健やか・睡眠・ケア・芯力・独楽・もるんもるん🎃ほか。根が枯れれば、生きている子孫は一族ごと落ちる。',
         'GY▽XA, health, sleep, care, core-force, the spinning top, Morunmorun 🎃 and more. When a root withers, its living descendants fall with the whole clan.',
-        { future:true })
-    ]},
-  { id:'tl-koma', color:'#c70000',
-    kick:{ja:'ラジオ', en:'Radio'},
-    title:{ja:'独楽、四話に分かれて回り出す',
-           en:'The spinning top, split in four, begins to turn'},
-    now:{ja:'1話から3話までは公開済み。4話「切るか切らないか」は12日12:00公開予定。3話は予定より早く11日朝に即時公開され、そのまま公開で了承されたため、2話と3話の順番が入れ替わった形になっている。',
-         en:'Parts one to three are out. Part four, “To cut or not to cut”, is scheduled for noon on the 12th. Part three was published immediately on the morning of the 11th, ahead of schedule, and was allowed to stay — so parts two and three have swapped order.'},
-    next:{ja:'12日12:00の4話でシリーズ完結。順番が入れ替わった2話・3話を、聴く人がどう受け取るかも見どころ。',
-          en:'Part four at noon on the 12th completes the series. How listeners take the swapped second and third parts is also worth watching.'},
-    events:[
-      tlEv('12月5日','5 Dec',
-        '18分の「独楽」が録れた','An 18-minute “Spinning Top” is recorded',
-        '締めが3回流れる回。「お時間が来たので」から「また来週」へ、そのたびに終わりかけて、続いた。',
-        'An episode with three endings. Each time it flowed from “our time is up” to “see you next week”, it nearly ended — and continued.'),
-      tlEv('12月8日','8 Dec',
-        '4つに切って、2日おきに予約','Cut into four, scheduled every two days',
-        '○×確認を経て4分割。（1/4）回転とラーメンから（4/4）切るか切らないかまで、サムネイルは4本ともGY▽XA金ロゴ・紺地。公開予約は9・11・13・15日の11:00。',
-        'After a circle-or-cross check, it was cut in four: from (1/4) Rotation and ramen to (4/4) To cut or not to cut, all with the gold GY▽XA logo on navy as thumbnail. Releases were scheduled for 11am on the 9th, 11th, 13th and 15th.'),
-      tlEv('12月9日 11:00','9 Dec, 11am',
-        '（1/4）回転とラーメン、公開','(1/4) Rotation and ramen, published',
-        '地球も電子も回っているのに人間だけ回っていない、という逆転の回。',
-        'The reversal episode: the Earth spins, electrons spin, yet humans alone do not.'),
-      tlEv('12月10日','10 Dec',
-        'ハッシュタグ、分厚く付け直す','Hashtags, thickened',
-        '検索に引っかかりやすいよう、話ごとに言葉を足して分厚くした。#札幌は外し、#コラボ収録も付いた。',
-        'Words were added episode by episode, thickening the hashtags so searches would catch them. #Sapporo came off; #collab-recording went on.'),
-      tlEv('12月11日 08:11','11 Dec, 8.11am',
-        '（3/4）が即時公開された','(3/4) goes out immediately',
-        '12:00公開へ変更する編集作業で「投稿する」が押され、予定より早く公開された。本人は「このまま公開でいいよ」と了承し、公開のままに。',
-        'During editing to move it to a noon release, “post” was pressed and it went out early. He approved — “fine to leave it published” — and published it stayed.'),
-      tlEv('12月11日 11:00','11 Dec, 11am',
-        '（2/4）回転の続き、公開','(2/4) Rotation, continued, published',
-        '予約どおり11時に公開。ただし3話の方が先に出ているので、聴く順番は2話と3話が入れ替わった形に。',
-        'Published at 11am as scheduled — but part three was already out, so the listening order has parts two and three swapped.',
-        { article:'radio' }),
-      tlEv('12月12日 12:00','12 Dec, noon',
-        '（4/4）切るか切らないか','(4/4) To cut or not to cut',
-        '締めのない、収録後のメタ談義。出すかどうかも○×で決めて、出ることになった最終話。',
-        'Meta-talk after the recording, with no closing. Whether to release it was also decided by circle or cross; it will be released, as the finale.',
         { future:true })
     ]},
   { id:'tl-gardener', color:'#052962',
@@ -4426,7 +4385,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2027-01-01-0746';
+const BUILD = '2027-01-01-0808';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
