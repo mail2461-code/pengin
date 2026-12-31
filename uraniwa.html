@@ -149,6 +149,7 @@
     line-height:1.35;margin:4px 0 10px}
   .art-by{color:var(--grey);font-size:13.5px;margin:0 0 14px}
   .art-stand{font-size:16.5px;line-height:1.9;color:#333;margin:0 0 18px}
+  .art-img{display:block;max-width:100%;height:auto;margin:0 0 18px;border-radius:8px}
   .art-body p{font-family:var(--serif);font-size:16.5px;line-height:2;margin:0 0 1.1em}
   .art-body a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;word-break:break-all}
   .art-src{font-size:13.5px;color:var(--grey);margin-top:22px}
@@ -2970,17 +2971,115 @@ function fmtDate(iso){ // "2026-12-19" -> "2026年12月19日"
   return p[0] + '年' + parseInt(p[1],10) + '月' + parseInt(p[2],10) + '日';
 }
 
-/* ---------- 記事の取り出し ----------
-   今は紙面データ（state.articles）の中だけを探す。
-   将来、古い記事を月ごとの倉庫行へ移したら、ここで
-   倉庫行を fetch して取りに行く形に差し替える。 */
+/* ---------- 記事の取り出し（倉庫 2027-01-01 会議決定） ----------
+   月が替わると前月分は倉庫行（wiki_pages の「ガーデナー・倉庫 YYYY-MM」）へ移り、
+   本誌には body 空・archived:'YYYY-MM' の札だけ残る。書庫を開くときに
+   本誌＋倉庫を合わせて読むので、カレンダーは移行前と同じに辿れる。 */
+var ARCHIVE_WAIT = {};
+function fetchArchiveMonth(month){
+  if(ARCHIVE_WAIT[month]) return ARCHIVE_WAIT[month];
+  var title = 'ガーデナー・倉庫 ' + month;
+  ARCHIVE_WAIT[month] = fetch(DB_URL + '?title=eq.' + encodeURIComponent(title) + '&select=content', {
+    headers: { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY },
+    cache: 'no-store'
+  }).then(function(res){
+    if(!res.ok) throw new Error('archive GET ' + res.status);
+    return res.json();
+  }).then(function(rows){
+    if(!rows || !rows.length) throw new Error('archive row not found: ' + month);
+    var wh = (typeof rows[0].content === 'string') ? JSON.parse(rows[0].content) : rows[0].content;
+    return wh;
+  }).catch(function(e){
+    delete ARCHIVE_WAIT[month];
+    throw e;
+  });
+  return ARCHIVE_WAIT[month];
+}
+function archiveMonthsOf(st){
+  var months = {};
+  (st.archiveMonths || []).forEach(function(m){ months[m] = true; });
+  Object.keys(st.articles || {}).forEach(function(id){
+    var a = st.articles[id];
+    if(a && a.archived) months[a.archived] = true;
+  });
+  return Object.keys(months).sort();
+}
+/* 本誌stateに倉庫の月を重ねる。札は倉庫の本文つき記事で置き換え、
+   本誌の新しい記事と配置が優先。editions は配置のある方を残す
+   （本誌側は号数カウント用に日付キーだけになる月がある）。 */
+function mergeArchives(st){
+  var months = archiveMonthsOf(st);
+  if(!months.length) return Promise.resolve(st);
+  return Promise.all(months.map(function(m){
+    return fetchArchiveMonth(m).catch(function(){ return null; });
+  })).then(function(warehouses){
+    var articles = {}, place = {}, editions = {};
+    warehouses.forEach(function(wh){
+      if(!wh) return;
+      Object.keys(wh.articles || {}).forEach(function(id){ articles[id] = wh.articles[id]; });
+      Object.keys(wh.place || {}).forEach(function(id){ place[id] = wh.place[id]; });
+      Object.keys(wh.editions || {}).forEach(function(d){ editions[d] = wh.editions[d]; });
+    });
+    Object.keys(st.articles || {}).forEach(function(id){
+      var a = st.articles[id];
+      if(a && a.archived && articles[id]) return; /* 札より倉庫の本文 */
+      articles[id] = a;
+    });
+    Object.keys(st.place || {}).forEach(function(id){ place[id] = st.place[id]; });
+    Object.keys(st.editions || {}).forEach(function(d){
+      var e = st.editions[d];
+      if(e && e.place) editions[d] = e;
+      else if(!editions[d]) editions[d] = e || {};
+    });
+    st.articles = articles;
+    st.place = place;
+    st.editions = editions;
+    return st;
+  });
+}
 function ensureArticle(id){
-  if(STATE && STATE.articles && STATE.articles[id]){
+  if(STATE && STATE.articles && STATE.articles[id] &&
+     !(STATE.articles[id].archived && !(STATE.articles[id].body || []).length)){
     return Promise.resolve(STATE.articles[id]);
   }
-  // TODO(倉庫): id の月から倉庫行（wiki_pages の別行）を fetch し、
-  // 見つかった記事を STATE.articles へ入れて返す。
-  return Promise.resolve(null);
+  var stub = STATE && STATE.articles && STATE.articles[id];
+  var months = stub && stub.archived ? [stub.archived]
+    : (STATE ? archiveMonthsOf(STATE) : []);
+  if(!months.length) return Promise.resolve(stub || null);
+  return Promise.all(months.map(function(m){
+    return fetchArchiveMonth(m).catch(function(){ return null; });
+  })).then(function(warehouses){
+    for(var i = 0; i < warehouses.length; i++){
+      var wh = warehouses[i];
+      if(wh && wh.articles && wh.articles[id]){
+        STATE.articles[id] = wh.articles[id];
+        return wh.articles[id];
+      }
+    }
+    return stub || null;
+  });
+}
+/* 画像は本誌と同じ取り方: db:<id> は gardener_images、assets/*.webp は共有キーへ */
+var ASSET_TO_DB = {
+  'assets/hero-garden.webp':'lead', 'assets/radio-duo.webp':'radio',
+  'assets/coffee-penguin.webp':'coffee', 'assets/sapporo-snow.webp':'sapporo',
+  'assets/world-news.webp':'w-israel', 'assets/science-news.webp':'s-bennu',
+  'assets/gunpla-desk.webp':'g-liberty', 'assets/onsha-shop.webp':'onsha-shop',
+  'assets/funny-lemurs.webp':'f-lemur'
+};
+function setArtImgSrc(el, v){
+  if(v && ASSET_TO_DB[v]) v = 'db:' + ASSET_TO_DB[v];
+  if(v && v.indexOf('db:') === 0){
+    var id = v.slice(3);
+    fetch('https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_images?article_id=eq.' +
+      encodeURIComponent(id) + '&select=img',
+      { headers: { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY } })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(d && d[0] && d[0].img) el.src = d[0].img; })
+      .catch(function(){});
+  } else if(v) {
+    el.src = v;
+  }
 }
 
 /* ---------- データ取得（本体 dbGet と同じ形） ---------- */
@@ -2996,7 +3095,7 @@ function loadState(){
     var row = rows[0];
     var st = (typeof row.content === 'string') ? JSON.parse(row.content) : row.content;
     if(!st || !st.articles || !st.editions) throw new Error('bad state');
-    return st;
+    return mergeArchives(st);
   });
 }
 
@@ -3158,6 +3257,7 @@ function openArticle(id){
       html += kickSpan(id, a, selectedDate && STATE.editions[selectedDate]) +
         '<h3>' + esc(a.title || '') + '</h3>' +
         '<p class="art-by">' + esc(a.by || agoText(a)) + '</p>' +
+        (a.img ? '<img class="art-img" data-art-img="' + esc(a.img) + '" alt="' + esc(a.alt || '') + '">' : '') +
         (a.stand ? '<p class="art-stand">' + esc(a.stand) + '</p>' : '') +
         '<div class="art-body">' + paras.map(function(p){
           return '<p>' + linkify(esc(p)) + '</p>';
@@ -3169,6 +3269,8 @@ function openArticle(id){
     }
     box.innerHTML = html;
     box.className = 'article on';
+    var artImg = box.querySelector('img[data-art-img]');
+    if(artImg) setArtImgSrc(artImg, artImg.getAttribute('data-art-img'));
     document.getElementById('artBack').addEventListener('click', function(){
       hideArticle();
       var sc1 = document.getElementById('libScroll');
@@ -3449,7 +3551,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0028';
+const BUILD = '2027-01-01-0746';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{

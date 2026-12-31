@@ -1711,6 +1711,21 @@ Object.assign(ARTICLES, {
 /* ================= タブ構成：親（柱）› 子（欄） =================
    子タブは増やしすぎない。あとで消せる。 */
 var EDITIONS = {}; /* 日付 -> レイアウトだけ {parents,place,strip,most,forecast,threads} */
+/* ================= 倉庫（2027-01-01 会議決定） =================
+   月が替わると前月分は裏庭の倉庫（wiki_pages の「ガーデナー・倉庫 YYYY-MM」行）へ移る。
+   本誌には目録だけ残る: 記事は body 空・archived:'YYYY-MM' の札になり、
+   開いたときに倉庫行から本文を取りに行く。画廊・ケイゾクの糸・連載カード・
+   訂正目録・お気に入り・記事URLは札から倉庫記事が絵つきで開く。
+   一覧は月で切る（札は連載と訂正の子タブだけに出る。お便りとランキングも月で切る）。 */
+var ARCHIVE_MONTHS = [];       /* state.archiveMonths（倉庫にある月） */
+var ARCHIVE_FULL = {};         /* 倉庫から取り寄せた本文つき記事 id -> article */
+var ARCHIVE_WAIT = {};         /* 月 -> Promise（倉庫行の取得） */
+var ARCHIVE_VISIBLE_TABS = {   /* 札（過去回カード・目録）を一覧に出す子タブ */
+  'macross-delta':true, 'education-sec':true, 'religion-sec':true,
+  'thought-sec':true, 'delta':true, 'gyxa-sec':true, 'forecast-sec':true,
+  'corrections-sec':true
+};
+function isArchived(id){ var a = ARTICLES[id]; return !!(a && a.archived); }
 var viewingEdition = null;
 var EDITION_HEADS = null; /* 過去紙面の見出し上書き {id:{title,stand}} */ /* 表示中の過去紙面の日付。null=今日 */
 var liveLayout = null; /* 過去紙面表示中に退避する今日のレイアウト */
@@ -2261,7 +2276,7 @@ function typeLabel(type){
        : type === 'photo' ? t('typePhoto') : type === 'timeline' ? t('typeTimeline') : t('typeList');
 }
 function artOf(id){
-  var a = ARTICLES[id];
+  var a = ARCHIVE_FULL[id] || ARTICLES[id];
   if(viewingEdition && EDITION_HEADS && EDITION_HEADS[id] && lang !== 'en'){
     var c = Object.assign({}, a);
     if(EDITION_HEADS[id].title) c.title = EDITION_HEADS[id].title;
@@ -2327,12 +2342,13 @@ function articlesInChild(childId){
     var todayNum = dateNum(today), latest = 0;
     Object.keys(ARTICLES).forEach(function(id){
       var a = ARTICLES[id];
+      if(isArchived(id)) return;
       var n = dateNum(a.ago && (a.ago.ja || a.ago));
       if(n && n <= todayNum && n > latest) latest = n;
     });
     var ids = Object.keys(ARTICLES).filter(function(id){
       var a = ARTICLES[id];
-      return dateNum(a.ago && (a.ago.ja || a.ago)) === latest;
+      return !isArchived(id) && dateNum(a.ago && (a.ago.ja || a.ago)) === latest;
     });
     ids.sort(function(a,b){
       var la = placeOf(a).size === 'large', lb = placeOf(b).size === 'large';
@@ -2342,7 +2358,11 @@ function articlesInChild(childId){
     });
     return ids;
   }
-  return sortIds(Object.keys(ARTICLES).filter(function(id){ return placeOf(id).tab === childId; }));
+  return sortIds(Object.keys(ARTICLES).filter(function(id){
+    if(placeOf(id).tab !== childId) return false;
+    if(isArchived(id) && !ARCHIVE_VISIBLE_TABS[childId]) return false;
+    return true;
+  }));
 }
 function todayJa(){
   var d = new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Tokyo'}));
@@ -2352,7 +2372,11 @@ function articlesInParent(parent){
   if(parent.id === 'latest') return articlesInChild('frontpage');
   var childIndex = {};
   parent.children.forEach(function(c,i){ childIndex[c.id] = i; });
-  var ids = Object.keys(ARTICLES).filter(function(id){ return childIndex[placeOf(id).tab] != null; });
+  var ids = Object.keys(ARTICLES).filter(function(id){
+    if(childIndex[placeOf(id).tab] == null) return false;
+    if(isArchived(id) && parent.id !== 'corrections') return false;
+    return true;
+  });
   return sortIds(ids);
 }
 function unplacedArticles(){
@@ -2437,7 +2461,7 @@ function renderChrome(){
   var strip = document.getElementById('strip');
   strip.innerHTML = '';
   STRIP.forEach(function(item){
-    if(!placeOf(item.id).tab || !ARTICLES[item.id]) return;
+    if(!placeOf(item.id).tab || !ARTICLES[item.id] || isArchived(item.id)) return;
     var a = artOf(item.id);
     var tabFace = {'forecast-sec':'strip-garden','tg-sec':'strip-garden','omega-sec':'strip-garden','gyxa-sec':'strip-garden','paper-sec':'strip-ranobe','religion-sec':'strip-ranobe','thought-sec':'strip-ranobe','columns':'strip-ranobe','delta':'strip-ranobe','macross-delta':'strip-culture','movie-sec':'strip-ranobe','books':'strip-ranobe','gunpla-new':'strip-gunpla','coffee-sec':'strip-culture','child-1797005803147':'strip-culture','science-sec':'strip-science','world-sec':'strip-news','child-1797005403141':'strip-news','radio-sec':'strip-news','funny-animals':'strip-funny','funny-people':'strip-funny','funny-words':'strip-funny','sapporo-sec':'strip-life','sleep-sec':'strip-life','child-1797066583008':'strip-life','education-sec':'strip-life','onsha-bulletin':'strip-onsha','onsha-muzu':'strip-onsha','onsha-morun':'strip-onsha','onsha-tail':'strip-onsha','onsha-buhimaru':'strip-onsha','letters-sec':'strip-funny','corrections-sec':'strip-front'};
     var stripFace = tabFace[placeOf(item.id).tab] || {'sc-culture':'strip-culture','sc-garden':'strip-garden','sc-life':'strip-life','sc-world':'strip-front','sc-science':'strip-science','sc-funny':'strip-funny','sc-onsha':'strip-onsha'}[item.cls];
@@ -2473,7 +2497,7 @@ function renderHeartRanking(){
     return;
   }
   most.innerHTML = '';
-  var rows = heartRows.filter(function(r){ return ARTICLES[r.article_id] && r.count > 0; });
+  var rows = heartRows.filter(function(r){ return ARTICLES[r.article_id] && !isArchived(r.article_id) && r.count > 0; });
   function agoNum(id){
     var m = String(((ARTICLES[id].ago||{}).ja)||'').match(/(\d+)年(\d+)月(\d+)日/);
     return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : 0;
@@ -3417,7 +3441,12 @@ img.onload = function(){ if(img.naturalHeight > img.naturalWidth) img.className 
 else { img.removeAttribute('src'); img.style.display = 'none';}
 var body = document.getElementById('sheetBody');
 body.innerHTML = '';
-a.body.forEach(function(p){ body.appendChild(bodyParagraph(p));});
+if(isArchived(id) && !ARCHIVE_FULL[id]){
+  body.appendChild(h('p', null, lang === 'en' ? 'Fetching from the archive…' : '倉庫から取りに行ってるよ…'));
+} else if(!a.body || !a.body.length){
+  body.appendChild(h('p', null, lang === 'en' ? 'This article could not be found in the archive.' : '倉庫に本文が見つからなかった。'));
+}
+(a.body || []).forEach(function(p){ body.appendChild(bodyParagraph(p));});
 if(a.pdf){ var pp=h('p','pdf-link'); var pl=h('a',null, lang==='en' ? '📄 Read the full text (PDF)' : '📄 全文をPDFで読む'); if(a.pdf.indexOf('db:') === 0){ pl.href='#'; pl.addEventListener('click', function(ev){ ev.preventDefault(); openDbPdf(a.pdf.slice(3), pl); }); } else { pl.href=a.pdf; pl.target='_blank'; pl.rel='noopener noreferrer'; } pp.appendChild(pl); body.appendChild(pp); }
 var srcEl = document.getElementById('sheetSrc');
 if(a.src){
@@ -3438,6 +3467,11 @@ if(!ARTICLES[id]){ show404(); return; }
 if(location.hash !== '#'+id) history.replaceState(null,'','#'+id);
 openSheetId = id;
 fillSheet(id); loadHeart(id);
+if(isArchived(id) && !ARCHIVE_FULL[id]){
+  ensureArchivedArticle(id).then(function(){
+    if(openSheetId === id) fillSheet(id);
+  });
+}
 sheet.classList.add('on');
 back.classList.add('on');
 sheet.scrollTop = 0;
@@ -3863,7 +3897,7 @@ function stateCore(){
     articles: arts, parents: lay.parents, place: lay.place,
     strip: lay.strip, most: lay.most, threads: THREADS,
     haikuLines: HAIKU_LINES, forecast: lay.forecast, related: RELATED,
-    editions: EDITIONS,
+    editions: EDITIONS, archiveMonths: ARCHIVE_MONTHS,
     memo: ''
   });
 }
@@ -3886,6 +3920,7 @@ function applyState(st){
   if(st.forecast) FORECAST = cloneJson(st.forecast);
   if(st.related) RELATED = cloneJson(st.related);
   EDITIONS = (st.editions && typeof st.editions === 'object') ? cloneJson(st.editions) : {};
+  ARCHIVE_MONTHS = Array.isArray(st.archiveMonths) ? st.archiveMonths.slice() : [];
   viewingEdition = null; liveLayout = null; renderEditionBar();
   if(parentById('latest') && !userMovedTab){ activeParentId = 'latest'; activeChildId = null; }
   else if(!parentById(activeParentId)){ activeParentId = PARENTS[0].id; activeChildId = null; }
@@ -3929,6 +3964,35 @@ function merge3(base, local, remote){
   return cloneJson(local);
 }
 
+/* 倉庫行（月ごと）を1回だけ取りに行く。題名で引くので行IDは器に書かない。 */
+function fetchArchiveMonth(month){
+  if(ARCHIVE_WAIT[month]) return ARCHIVE_WAIT[month];
+  var title = 'ガーデナー・倉庫 ' + month;
+  ARCHIVE_WAIT[month] = fetch(DB_URL + '?title=eq.' + encodeURIComponent(title) + '&select=content', {
+    headers: dbHeaders(), cache: 'no-store'
+  }).then(function(res){
+    if(!res.ok) throw new Error('archive GET ' + res.status);
+    return res.json();
+  }).then(function(rows){
+    if(!rows || !rows.length) throw new Error('archive row not found: ' + month);
+    var wh = typeof rows[0].content === 'string' ? JSON.parse(rows[0].content) : rows[0].content;
+    Object.keys(wh.articles || {}).forEach(function(id){
+      ARCHIVE_FULL[id] = wh.articles[id];
+    });
+    return wh;
+  }).catch(function(e){
+    delete ARCHIVE_WAIT[month]; /* 失敗したら次に開いたとき再試行できるように */
+    throw e;
+  });
+  return ARCHIVE_WAIT[month];
+}
+function ensureArchivedArticle(id){
+  var a = ARTICLES[id];
+  if(!a || !a.archived || ARCHIVE_FULL[id]) return Promise.resolve(ARCHIVE_FULL[id] || a || null);
+  return fetchArchiveMonth(a.archived)
+    .then(function(){ return ARCHIVE_FULL[id] || null; })
+    .catch(function(){ return null; });
+}
 function dbHeaders(extra){
   var headers = { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY };
   if(extra) Object.keys(extra).forEach(function(k){ headers[k] = extra[k]; });
@@ -4362,7 +4426,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-31-1607';
+const BUILD = '2027-01-01-0746';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
