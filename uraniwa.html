@@ -2986,7 +2986,9 @@ var DB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/wiki_pages';
 var DB_ROW_ID = 'd38935f5-bb03-431a-98a4-527b1ce6405f';
 var DB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 
-var STATE = null;          // 紙面データ一式
+var STATE = null;          // 表示中の月の紙面データ（本誌＋その月の倉庫だけ）
+var BASE_STATE = null;     // 本誌stateそのまま（札・号数の日付キー・全記事の目録）
+var VIEW_MONTH = null;     // いま表示している月 "YYYY-MM"
 var EDITION_DATES = [];    // 新着記事がある日 "YYYY-MM-DD" 昇順（カレンダーで光る日）
 var PUBLISH_DATES = [];    // お便り💩以外の記事がある日（発行日。休刊日判定は実態で）
 var selectedDate = null;
@@ -3013,8 +3015,11 @@ function fmtDate(iso){ // "2026-12-19" -> "2026年12月19日"
 
 /* ---------- 記事の取り出し（倉庫 2027-01-01 会議決定） ----------
    月が替わると前月分は倉庫行（wiki_pages の「ガーデナー・倉庫 YYYY-MM」）へ移り、
-   本誌には body 空・archived:'YYYY-MM' の札だけ残る。書庫を開くときに
-   本誌＋倉庫を合わせて読むので、カレンダーは移行前と同じに辿れる。 */
+   本誌には body 空・archived:'YYYY-MM' の札だけ残る。
+   書庫の読み込みは月別（2027-01-01 ぺん銀決定）: 開いたときは今月
+   （空でもよい）、月を切り替えたときにその月だけ倉庫行を読む。
+   全月分を重ねて読むと、月が積み上がるほど書庫が重くなるため。
+   一度読んだ月は ARCHIVE_WAIT に残して画面内で再利用する。 */
 var ARCHIVE_WAIT = {};
 function fetchArchiveMonth(month){
   if(ARCHIVE_WAIT[month]) return ARCHIVE_WAIT[month];
@@ -3044,60 +3049,80 @@ function archiveMonthsOf(st){
   });
   return Object.keys(months).sort();
 }
-/* 本誌stateに倉庫の月を重ねる。札は倉庫の本文つき記事で置き換え、
-   本誌の新しい記事と配置が優先。editions は配置のある方を残す
-   （本誌側は号数カウント用に日付キーだけになる月がある）。 */
-function mergeArchives(st){
-  var months = archiveMonthsOf(st);
-  if(!months.length) return Promise.resolve(st);
-  return Promise.all(months.map(function(m){
-    return fetchArchiveMonth(m).catch(function(){ return null; });
-  })).then(function(warehouses){
-    var articles = {}, place = {}, editions = {};
-    warehouses.forEach(function(wh){
-      if(!wh) return;
-      Object.keys(wh.articles || {}).forEach(function(id){ articles[id] = wh.articles[id]; });
-      Object.keys(wh.place || {}).forEach(function(id){ place[id] = wh.place[id]; });
-      Object.keys(wh.editions || {}).forEach(function(d){ editions[d] = wh.editions[d]; });
-    });
-    Object.keys(st.articles || {}).forEach(function(id){
-      var a = st.articles[id];
-      if(a && a.archived && articles[id]) return; /* 札より倉庫の本文 */
-      articles[id] = a;
-    });
-    Object.keys(st.place || {}).forEach(function(id){ place[id] = st.place[id]; });
-    Object.keys(st.editions || {}).forEach(function(d){
-      var e = st.editions[d];
-      if(e && e.place) editions[d] = e;
-      else if(!editions[d]) editions[d] = e || {};
-    });
-    st.articles = articles;
-    st.place = place;
-    st.editions = editions;
-    return st;
+/* 表示中の月ぶんだけ、本誌stateにその月の倉庫を重ねる。
+   札は倉庫の本文つき記事で置き換え、本誌の新しい記事と配置が優先。
+   editions は配置のある方を残す（本誌側は号数カウント用に日付キーだけになる月がある）。
+   他の月の札は目録として残るが、本文はその月へ切り替えるまで読まない。 */
+function buildView(month, wh){
+  var st = {};
+  Object.keys(BASE_STATE).forEach(function(k){ st[k] = BASE_STATE[k]; });
+  var articles = {}, place = {}, editions = {};
+  if(wh){
+    Object.keys(wh.articles || {}).forEach(function(id){ articles[id] = wh.articles[id]; });
+    Object.keys(wh.place || {}).forEach(function(id){ place[id] = wh.place[id]; });
+    Object.keys(wh.editions || {}).forEach(function(d){ editions[d] = wh.editions[d]; });
+  }
+  Object.keys(BASE_STATE.articles || {}).forEach(function(id){
+    var a = BASE_STATE.articles[id];
+    if(a && a.archived && articles[id]) return; /* 札より倉庫の本文 */
+    articles[id] = a;
   });
+  Object.keys(BASE_STATE.place || {}).forEach(function(id){ place[id] = BASE_STATE.place[id]; });
+  Object.keys(BASE_STATE.editions || {}).forEach(function(d){
+    var e = BASE_STATE.editions[d];
+    if(e && e.place) editions[d] = e;
+    else if(!editions[d]) editions[d] = e || {};
+  });
+  st.articles = articles;
+  st.place = place;
+  st.editions = editions;
+  STATE = st;
+  VIEW_MONTH = month;
+  return st;
 }
-function ensureArticle(id){
-  if(STATE && STATE.articles && STATE.articles[id] &&
-     !(STATE.articles[id].archived && !(STATE.articles[id].body || []).length)){
+/* その月を表示する。倉庫へ移った月だけ、その月の倉庫行を読む。
+   本誌に本文がある月（今月など）は倉庫を読まない。 */
+function loadMonthView(month){
+  if(VIEW_MONTH === month && STATE) return Promise.resolve(STATE);
+  if(archiveMonthsOf(BASE_STATE).indexOf(month) < 0){
+    return Promise.resolve(buildView(month, null));
+  }
+  return fetchArchiveMonth(month).catch(function(){ return null; })
+    .then(function(wh){ return buildView(month, wh); });
+}
+function articleFull(a){
+  return !!(a && !(a.archived && !(a.body || []).length));
+}
+/* 記事IDから月を推す（lead-20261231 のような日付入りのIDだけ） */
+function monthFromId(id){
+  var m = /(20\d{2})(0[1-9]|1[0-2])\d{2}(?:$|[^0-9])/.exec(String(id || ''));
+  return m ? m[1] + '-' + m[2] : null;
+}
+function ensureArticle(id, monthHint){
+  if(STATE && articleFull(STATE.articles[id])){
     return Promise.resolve(STATE.articles[id]);
   }
-  var stub = STATE && STATE.articles && STATE.articles[id];
-  var months = stub && stub.archived ? [stub.archived]
-    : (STATE ? archiveMonthsOf(STATE) : []);
+  var stub = (BASE_STATE && BASE_STATE.articles[id]) ||
+    (STATE && STATE.articles[id]) || null;
+  if(articleFull(stub)) return Promise.resolve(stub);
+  /* 月が分かる経路（札の archived・棚の articleMonth・IDの日付）はその月だけ読む */
+  var known = (stub && stub.archived) || monthHint || monthFromId(id);
+  var months = known ? [known]
+    : archiveMonthsOf(BASE_STATE || {}).slice().reverse();
+  /* 月が分からないときだけ、新しい月から順に1月ずつ探す（全月を一斉に読まない） */
+  function tryMonth(i){
+    if(i >= months.length) return Promise.resolve(stub || null);
+    return fetchArchiveMonth(months[i]).catch(function(){ return null; })
+      .then(function(wh){
+        if(wh && wh.articles && wh.articles[id]){
+          if(STATE) STATE.articles[id] = wh.articles[id];
+          return wh.articles[id];
+        }
+        return tryMonth(i + 1);
+      });
+  }
   if(!months.length) return Promise.resolve(stub || null);
-  return Promise.all(months.map(function(m){
-    return fetchArchiveMonth(m).catch(function(){ return null; });
-  })).then(function(warehouses){
-    for(var i = 0; i < warehouses.length; i++){
-      var wh = warehouses[i];
-      if(wh && wh.articles && wh.articles[id]){
-        STATE.articles[id] = wh.articles[id];
-        return wh.articles[id];
-      }
-    }
-    return stub || null;
-  });
+  return tryMonth(0);
 }
 /* 画像は本誌と同じ取り方: db:<id> は gardener_images、assets/*.webp は共有キーへ */
 var ASSET_TO_DB = {
@@ -3135,7 +3160,9 @@ function loadState(){
     var row = rows[0];
     var st = (typeof row.content === 'string') ? JSON.parse(row.content) : row.content;
     if(!st || !st.articles || !st.editions) throw new Error('bad state');
-    return mergeArchives(st);
+    /* ここでは倉庫を読まない。表示する月が決まってから、その月だけ読む */
+    BASE_STATE = st;
+    return st;
   });
 }
 
@@ -3146,7 +3173,10 @@ function renderCalendar(){
   document.getElementById('calTitle').textContent = calYear + '年' + calMonth + '月';
   var minD = EDITION_DATES[0], maxD = EDITION_DATES[EDITION_DATES.length - 1];
   var minK = monthKey(+minD.slice(0,4), +minD.slice(5,7));
-  var maxK = monthKey(+maxD.slice(0,4), +maxD.slice(5,7));
+  var now = new Date();
+  /* 今月がまだ空でも開けるよう、移動できる範囲に今月を含める */
+  var maxK = Math.max(monthKey(+maxD.slice(0,4), +maxD.slice(5,7)),
+    monthKey(now.getFullYear(), now.getMonth() + 1));
   var curK = monthKey(calYear, calMonth);
   document.getElementById('calPrev').disabled = (curK <= minK);
   document.getElementById('calNext').disabled = (curK >= maxK);
@@ -3184,10 +3214,34 @@ function renderCalendar(){
     btn.addEventListener('click', function(){ selectDate(btn.getAttribute('data-date')); });
   });
 }
+var monthLoading = false;
 function moveMonth(delta){
+  if(monthLoading || !BASE_STATE) return;
   var k = monthKey(calYear, calMonth) + delta;
-  calYear = Math.floor(k / 12); calMonth = (k % 12) + 1;
-  renderCalendar();
+  var y = Math.floor(k / 12), m = (k % 12) + 1;
+  var month = y + '-' + ('0' + m).slice(-2);
+  monthLoading = true;
+  document.getElementById('calPrev').disabled = true;
+  document.getElementById('calNext').disabled = true;
+  /* 切り替えた月だけ倉庫行を読む（読んだ月は画面内で再利用） */
+  loadMonthView(month).then(function(){
+    monthLoading = false;
+    calYear = y; calMonth = m;
+    renderCalendar();
+    var inMonth = EDITION_DATES.filter(function(d){ return d.slice(0,7) === month; });
+    if(inMonth.length) selectDate(inMonth[inMonth.length - 1]);
+    else {
+      selectedDate = null;
+      document.getElementById('dayBox').innerHTML =
+        '<p class="day-count">この月の新着はまだ無い。</p>';
+      document.getElementById('issueNo').innerHTML = '';
+      hideArticle();
+      renderCalendar();
+    }
+  }).catch(function(){
+    monthLoading = false;
+    renderCalendar();
+  });
 }
 
 /* ---------- その日の新着 ---------- */
@@ -3244,7 +3298,7 @@ function selectDate(iso){
   selectedDate = iso;
   renderCalendar();
   /* 号数は発行記録（editions）の数。カレンダーの横に大きく出す（2026-12-21編集長） */
-  var issueNo = Object.keys(STATE.editions || {}).filter(function(k){ return k <= iso; }).length;
+  var issueNo = Object.keys((BASE_STATE || STATE).editions || {}).filter(function(k){ return k <= iso; }).length;
   document.getElementById('issueNo').innerHTML =
     '<div class="no-label">No.</div><div class="no-num">' + issueNo + '</div>' +
     '<div class="no-date">' + esc(fmtDate(iso)) + '</div>';
@@ -3281,8 +3335,8 @@ function hideArticle(){
   var box = document.getElementById('articleBox');
   box.className = 'article'; box.innerHTML = '';
 }
-function openArticle(id, backLabel, backTargetId){
-  ensureArticle(id).then(function(a){
+function openArticle(id, backLabel, backTargetId, monthHint){
+  ensureArticle(id, monthHint).then(function(a){
     var box = document.getElementById('articleBox');
     var head = (selectedDate && STATE.editions[selectedDate] &&
       STATE.editions[selectedDate].heads || {})[id] || {};
@@ -3323,32 +3377,28 @@ function openArticle(id, backLabel, backTargetId){
 }
 
 /* ---------- 終わった糸の棚（2027-01-01 独楽シリーズが最初） ----------
-   終わった連載・糸は倉庫行の finishedThreads に入り、書庫の棚に並ぶ。
-   倉庫の月は題名で探すので、月が増えても棚にそのまま足せる。 */
+   棚の目録は軽い専用行「ガーデナー・終わった糸」だけを読む。
+   倉庫の全月分のcontentを取りに行くと月数に比例して重くなるため。
+   糸を終わらせるときは、該当月の倉庫行 finishedThreads へ入れてから
+   archive_tools.py finished-index でこの軽い行へ同期する（手順書参照）。
+   出来事の記事は articleMonth の月だけ読んで開く。 */
 var FINISHED_THREADS = [];
 function jaText(v){ return (v && typeof v === 'object') ? (v.ja || v.en || '') : (v || ''); }
 function fetchFinishedThreads(){
-  return fetch(DB_URL + '?title=like.' + encodeURIComponent('ガーデナー・倉庫 %') +
-      '&select=title', {
+  return fetch(DB_URL + '?title=eq.' + encodeURIComponent('ガーデナー・終わった糸') +
+      '&select=content', {
       headers: { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY },
       cache: 'no-store'
     }).then(function(res){
-      if(!res.ok) throw new Error('warehouse list ' + res.status);
+      if(!res.ok) throw new Error('finished index GET ' + res.status);
       return res.json();
     }).then(function(rows){
-      var months = (rows || []).map(function(r){
-        var m = /(\d{4}-\d{2})$/.exec(r.title || '');
-        return m ? m[1] : null;
-      }).filter(Boolean).sort();
-      return Promise.all(months.map(function(m){
-        return fetchArchiveMonth(m).catch(function(){ return null; });
-      }));
-    }).then(function(warehouses){
+      var idx = rows && rows.length
+        ? (typeof rows[0].content === 'string' ? JSON.parse(rows[0].content) : rows[0].content)
+        : null;
       var byId = {};
-      warehouses.forEach(function(wh){
-        ((wh && wh.finishedThreads) || []).forEach(function(th){
-          if(th && th.id) byId[th.id] = th;
-        });
+      ((idx && idx.finishedThreads) || []).forEach(function(th){
+        if(th && th.id) byId[th.id] = th;
       });
       FINISHED_THREADS = Object.keys(byId).map(function(id){ return byId[id]; })
         .sort(function(a, b){
@@ -3396,10 +3446,12 @@ function openThread(id){
       '<span class="th-ev-head">' + esc(jaText(ev.head)) + '</span>' +
       '<p class="th-ev-text">' + esc(jaText(ev.text)) + '</p>';
     if(ev.article){
-      var a = STATE && STATE.articles && STATE.articles[ev.article];
-      html += '<button type="button" class="th-artlink" data-article="' + esc(ev.article) + '">' +
+      var a = (STATE && STATE.articles && STATE.articles[ev.article]) ||
+        (BASE_STATE && BASE_STATE.articles && BASE_STATE.articles[ev.article]);
+      html += '<button type="button" class="th-artlink" data-article="' + esc(ev.article) +
+        '" data-month="' + esc(ev.articleMonth || th.archivedMonth || '') + '">' +
         '<span class="read">記事を読む</span>' +
-        '<span class="t">' + esc((a && a.title) || ev.article) + '</span>' +
+        '<span class="t">' + esc(ev.articleTitle || (a && a.title) || ev.article) + '</span>' +
         '<span class="arrow">→</span></button>';
     }
     if(ev.src && ev.src.url){
@@ -3417,7 +3469,8 @@ function openThread(id){
   box.innerHTML = html;
   box.querySelectorAll('.th-artlink[data-article]').forEach(function(btn){
     btn.addEventListener('click', function(){
-      openArticle(btn.getAttribute('data-article'), '← 終わった糸へ', 'finishedBox');
+      openArticle(btn.getAttribute('data-article'), '← 終わった糸へ', 'finishedBox',
+        btn.getAttribute('data-month') || null);
     });
   });
   var sc = document.getElementById('libScroll');
@@ -3426,15 +3479,17 @@ function openThread(id){
 
 /* ---------- 全記事 ---------- */
 function renderAll(){
-  var ids = Object.keys(STATE.articles).sort(function(a, b){
-    var da = agoText(STATE.articles[a]), db = agoText(STATE.articles[b]);
+  /* 一覧は本誌の目録（札を含む）から出す。倉庫は開いた記事の月だけ読む */
+  var src = (BASE_STATE || STATE).articles;
+  var ids = Object.keys(src).sort(function(a, b){
+    var da = agoText(src[a]), db = agoText(src[b]);
     if(da !== db) return da < db ? 1 : -1;
-    return String(STATE.articles[a].title || '') < String(STATE.articles[b].title || '') ? -1 : 1;
+    return String(src[a].title || '') < String(src[b].title || '') ? -1 : 1;
   });
   document.getElementById('allSummary').textContent = '全記事（' + ids.length + '本）';
   var html = '';
   ids.forEach(function(id){
-    var a = STATE.articles[id];
+    var a = src[id];
     html += '<button type="button" class="all-row" data-id="' + esc(id) + '">' +
       '<span class="all-date">' + esc(agoText(a)) + '</span>' +
       '<span class="all-title">' + esc(a.title || id) + '</span></button>';
@@ -3456,7 +3511,7 @@ function openLibrary(){
   var status = document.getElementById('libStatus');
   status.textContent = '書庫の鍵を開けてる…';
   loadState().then(function(st){
-    STATE = st;
+    /* st は本誌state（札・目録）。倉庫は表示する月が決まってからその月だけ読む */
     /* 光る日は editions の記録ではなく、その日の新着記事が
        1本以上ある日（ago.ja がその日付の記事が存在する日）。
        発行日は、お便り💩コーナーの記事を除いて記事がある日。
@@ -3483,12 +3538,24 @@ function openLibrary(){
     status.textContent = '発行日 ' + PUBLISH_DATES.length + '日分・記事 ' +
       Object.keys(st.articles).length + '本が入ってる。';
     document.getElementById('libMain').hidden = false;
-    var latest = EDITION_DATES[EDITION_DATES.length - 1];
-    if(!latest) return;
-    calYear = +latest.slice(0,4); calMonth = +latest.slice(5,7);
+    /* 開いたときの月は単純に今月（2027-01-01は1月。記事がまだ無くてよい）。
+       前の月は月を切り替えたときに、その月だけ読み込む */
+    var now = new Date();
+    calYear = now.getFullYear(); calMonth = now.getMonth() + 1;
+    var month = calYear + '-' + ('0' + calMonth).slice(-2);
     renderAll();
-    selectDate(latest);
     fetchFinishedThreads().catch(function(){});
+    return loadMonthView(month).then(function(){
+      renderCalendar();
+      var inMonth = EDITION_DATES.filter(function(d){ return d.slice(0,7) === month; });
+      if(inMonth.length) selectDate(inMonth[inMonth.length - 1]);
+      else {
+        selectedDate = null;
+        document.getElementById('dayBox').innerHTML =
+          '<p class="day-count">この月の新着はまだ無い。</p>';
+        document.getElementById('issueNo').innerHTML = '';
+      }
+    });
   }).catch(function(){
     libLoading = false;
     status.innerHTML = '読み込めなかった。少し待って、もう一度どうぞ。' +
@@ -3695,7 +3762,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0808';
+const BUILD = '2027-01-01-0817';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
