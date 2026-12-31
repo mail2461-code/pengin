@@ -122,7 +122,15 @@
     background:#fff6cf;border:1.5px solid var(--navy);margin-right:4px}
   .cal-legend .sw.rest{background:#e9edf2;border:1.5px solid #9aa3b2;margin-left:2px}
 
-  /* 終わった糸の棚（2027-01-01 独楽シリーズが最初） */
+  /* 終わった糸の棚（2027-01-01 独楽シリーズが最初）。
+     常時開くとその日の新着の邪魔になるので、カレンダーの横の
+     ボタンで開閉する（2027-01-01 編集長）。初期は閉じている。 */
+  .fin-toggle{align-self:flex-start;margin-top:22px;border:1.5px solid var(--navy);
+    color:var(--navy);font-weight:700;border-radius:999px;padding:8px 18px;
+    min-height:42px;background:#fff;cursor:pointer}
+  .fin-toggle:hover{background:#fff6cf}
+  .fin-toggle[aria-expanded="true"]{background:var(--navy);color:#fff}
+  .fin-toggle .fin-n{font-size:12px;font-weight:700;opacity:.75;margin-left:6px}
   .finished{margin-top:30px;border-top:2px solid var(--ink);padding-top:14px}
   .finished .day-head{border-top:0;padding-top:0;margin-top:0}
   .fin-row{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;
@@ -286,6 +294,8 @@
           <p class="cal-legend"><span class="sw"></span>新着のある日（押せる）／<span class="sw rest"></span>休刊日（お便りだけの日を含む）</p>
         </div>
         <div class="issue-no" id="issueNo" aria-label="選択した日の号数"></div>
+        <button class="fin-toggle" id="finishedToggle" type="button" hidden
+          aria-expanded="false" aria-controls="finishedBox">終わった糸<span class="fin-n" id="finishedToggleCount"></span> <span id="finishedToggleArrow">▾</span></button>
         </div>
 
         <section class="finished" id="finishedBox" aria-label="終わった糸" hidden>
@@ -3368,6 +3378,7 @@ function openArticle(id, backLabel, backTargetId, monthHint){
     if(artImg) setArtImgSrc(artImg, artImg.getAttribute('data-art-img'));
     document.getElementById('artBack').addEventListener('click', function(){
       hideArticle();
+      if(backTargetId === 'finishedBox') setFinishedOpen(true);
       var sc1 = document.getElementById('libScroll');
       sc1.scrollTo({ top: document.getElementById(backTargetId || 'dayBox').offsetTop - 20, behavior:'smooth' });
     });
@@ -3408,10 +3419,28 @@ function fetchFinishedThreads(){
       return FINISHED_THREADS;
     });
 }
+var FINISHED_OPEN = false;
+function setFinishedOpen(open, scroll){
+  FINISHED_OPEN = !!open;
+  var box = document.getElementById('finishedBox');
+  var btn = document.getElementById('finishedToggle');
+  box.hidden = !FINISHED_OPEN || !FINISHED_THREADS.length;
+  btn.setAttribute('aria-expanded', FINISHED_OPEN ? 'true' : 'false');
+  document.getElementById('finishedToggleArrow').textContent =
+    FINISHED_OPEN ? '▴' : '▾';
+  if(FINISHED_OPEN && scroll){
+    var sc = document.getElementById('libScroll');
+    sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
+  }
+}
 function renderFinished(){
   var box = document.getElementById('finishedBox');
-  if(!FINISHED_THREADS.length){ box.hidden = true; return; }
-  box.hidden = false;
+  var btn = document.getElementById('finishedToggle');
+  if(!FINISHED_THREADS.length){ box.hidden = true; btn.hidden = true; return; }
+  btn.hidden = false;
+  document.getElementById('finishedToggleCount').textContent =
+    FINISHED_THREADS.length + '本';
+  setFinishedOpen(FINISHED_OPEN);
   document.getElementById('finishedCount').textContent =
     FINISHED_THREADS.length + '本の糸が、ここで回り終わってる。';
   var html = '';
@@ -3434,6 +3463,7 @@ function openThread(id){
   var th = null;
   FINISHED_THREADS.forEach(function(t){ if(t.id === id) th = t; });
   if(!th) return;
+  setFinishedOpen(true);
   hideArticle();
   var html = '<article class="th-detail" style="--thread:' + esc(th.color || '#052962') + '">' +
     '<span class="th-kick">' + esc(jaText(th.kick)) + '</span>' +
@@ -3600,6 +3630,9 @@ document.getElementById('gardenBack').addEventListener('click', closeGarden);
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){ closeLibrary(); closeGarden(); closeShop(); }
 });
+document.getElementById('finishedToggle').addEventListener('click', function(){
+  setFinishedOpen(!FINISHED_OPEN, true);
+});
 document.getElementById('calPrev').addEventListener('click', function(){ moveMonth(-1); });
 document.getElementById('calNext').addEventListener('click', function(){ moveMonth(1); });
 
@@ -3762,7 +3795,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0817';
+const BUILD = '2027-01-01-0830';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
