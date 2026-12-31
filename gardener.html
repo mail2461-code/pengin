@@ -840,7 +840,7 @@
     <button class="close" id="sheetClose" aria-label="閉じる" style="margin-left:8px;">✕</button>
     <button class="close" id="copyUrl" aria-label="URLをコピー" style="margin-left:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
 <button class="close off" id="heartBtn" aria-label="いいね" style="margin-left:8px;position:relative;"><svg width="30" height="30" viewBox="0 0 24 24" fill="#041f4a" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="heartCount" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#041f4a;font-weight:800;padding-top:1px;line-height:1;">0</span></button>
-    <button class="close" id="letterBtn" aria-label="この記事へお便り" title="この記事へお便り" style="margin-left:8px;font-size:17px;">✉️</button>
+    <button class="close" id="letterBtn" aria-label="この記事へおた雪を降らせる" title="この記事へおた雪を降らせる" style="margin-left:8px;font-size:17px;">❄️</button>
     <span class="kick red" id="sheetKick"></span>
     <h2 id="sheetTitle"></h2>
     <p class="stand" id="sheetStand"></p>
@@ -3520,7 +3520,46 @@ document.getElementById('copyUrl').addEventListener('click',function(){ navigato
 
 /* お便り箱（2026-12-24）: フォーム→gardener_letters へ入れるだけ。読むのは鍵を持つペキだけ */
 var letterArticle = null;
+/* おた雪（2026-12-31決定）: 記事ボタンはおた雪。お便り💩ボタンは
+   お便りタブの中の1個だけで、そちらは今までのお便り箱に加えて
+   種類印 letter の雪も降らせる（名前は雪側に付けない）。 */
+function snowCreate(kind, body, articleId, articleTitle){
+  return fetch('https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/rpc/gardener_snow_create',
+    {method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},
+     body:JSON.stringify({p_kind:kind,p_body:body,p_article_id:articleId||null,p_article_title:articleTitle||null})})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+}
+function openSnowForm(articleId){
+  var box=document.getElementById('letterBox');
+  var title = articleId && ARTICLES[articleId] ? artOf(articleId).title : '';
+  box.innerHTML='';
+  box.appendChild(h('h2', null, '❄️ おた雪を降らせる'));
+  box.appendChild(h('p', null, title ? ('「'+title+'」へのおた雪だよ。') : 'おた雪だよ。'));
+  var l2=h('label', null, 'おた雪'); box.appendChild(l2);
+  var bodyIn=document.createElement('textarea'); bodyIn.maxLength=2000; bodyIn.placeholder='ここに書いてね（2000字まで）'; box.appendChild(bodyIn);
+  var msg=h('p', null, ''); box.appendChild(msg);
+  var actions=h('div','letter-actions');
+  var send=h('button','letter-send','降らせる');
+  var cancel=h('button','letter-cancel','やめる');
+  cancel.addEventListener('click', closeLetterForm);
+  send.addEventListener('click', function(){
+    var bd=bodyIn.value.trim();
+    if(!bd){ msg.textContent='おた雪を書いてね。'; return; }
+    send.disabled=true; msg.textContent='降らせてるよ…';
+    snowCreate('article', bd, articleId, title||null)
+    .then(function(){
+      box.innerHTML=''; box.appendChild(h('h2',null,'❄️ 降ったよ'));
+      box.appendChild(h('p',null,'裏庭の丘に降ってるよ。'));
+      var ok=h('button','letter-send','とじる'); ok.addEventListener('click', closeLetterForm);
+      var ac=h('div','letter-actions'); ac.appendChild(ok); box.appendChild(ac);
+    }).catch(function(){ send.disabled=false; msg.textContent='降らせなかったみたい。もう一度試してね。'; });
+  });
+  actions.appendChild(send); actions.appendChild(cancel); box.appendChild(actions);
+  document.getElementById('letterOverlay').classList.add('on');
+  bodyIn.focus();
+}
 function openLetterForm(articleId){
+  if(articleId){ openSnowForm(articleId); return; }
   letterArticle = articleId;
   var rn=''; try{ rn=localStorage.getItem('gardener_pekisapo_name')||''; }catch(e){}
   var box=document.getElementById('letterBox');
@@ -3545,6 +3584,7 @@ function openLetterForm(articleId){
     send.disabled=true; msg.textContent='送ってるよ…';
     fetch('https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/gardener_letters',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({reader_name:nm,body:bd,article_id:letterArticle||null,article_title:title||null})})
     .then(function(r){ if(!r.ok) throw new Error(r.status);
+      snowCreate('letter', bd, null, null).catch(function(){});
       try{ localStorage.setItem('gardener_pekisapo_name', nm); }catch(e){}
       box.innerHTML=''; box.appendChild(h('h2',null,'✉️ 届いたよ'));
       box.appendChild(h('p',null,'ありがとう。17時ごろにペキが読むね。'));
@@ -4318,7 +4358,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-31-0602';
+const BUILD = '2026-12-31-1348';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{

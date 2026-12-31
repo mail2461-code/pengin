@@ -165,6 +165,30 @@
   .all-date{color:var(--grey);font-size:12.5px;flex:none;width:118px}
   .all-title{font-family:var(--serif);font-weight:700;font-size:15.5px;line-height:1.5}
   @media(max-width:560px){.all-date{width:96px}}
+
+  /* おた雪：タップすると画面の下にパッと出る。一覧は出さない。
+     閉じなくても次の雪をタップすれば中身が入れ替わる。 */
+  .snow-card{position:fixed;left:10px;right:10px;bottom:10px;z-index:70;
+    max-width:640px;margin:0 auto;background:rgba(255,255,255,.97);
+    border:1.5px solid var(--navy);border-radius:16px;
+    box-shadow:0 14px 44px rgba(0,0,0,.32);padding:14px 16px 12px;
+    max-height:46vh;overflow-y:auto;display:none}
+  .snow-card.on{display:block}
+  .snow-card h2{font-size:16px;margin:0 34px 6px 0}
+  .snow-thread{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
+  .snow-msg{background:#f2f6fb;border-radius:10px;padding:8px 10px;
+    font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .snow-msg.root{background:#eef4fb;border:1px solid #cfdff2}
+  .snow-msg time{display:block;font-size:11px;color:var(--grey);margin-top:3px}
+  .snow-card textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;
+    padding:9px;border:1px solid #ccc;border-radius:8px;min-height:64px;resize:vertical}
+  .snow-actions{display:flex;gap:10px;margin-top:10px;align-items:center}
+  .snow-send{background:var(--navy);color:#fff;border:0;font-weight:700;
+    font-size:15px;padding:9px 18px;border-radius:999px;cursor:pointer}
+  .snow-send:disabled{opacity:.55}
+  .snow-note{font-size:13px;color:#555;margin:4px 0}
+  .snow-close{position:absolute;top:8px;right:8px;width:34px;height:34px;
+    border-radius:50%;background:var(--navy);color:#fff;font-size:15px;line-height:1}
 </style>
 </head>
 <body>
@@ -186,6 +210,7 @@
       <button class="scene-btn" id="jumpBtn" type="button">🐧 ジャンプ</button>
       <button class="scene-btn" id="komaBtn" type="button">独楽アスレチックへ</button>
       <button class="scene-btn" id="lightBtn" type="button">🌙 夜にする</button>
+      <button class="scene-btn" id="snowBtn" type="button">❄ おた雪を降らせる</button>
     </div>
 
     <div class="scene-hint">
@@ -195,6 +220,8 @@
 
   </div>
 </div>
+
+<div class="snow-card" id="snowCard" role="dialog" aria-label="おた雪"></div>
 
 <!-- 書庫ポップアップ -->
 <div class="popup-back" id="libBack"></div>
@@ -1643,6 +1670,108 @@ function createOutdoorEngine(canvas, opts) {
       }
     }
 
+    /* おた雪（2026-12-31決定）: 丘（i 14..20, j 5..12）の1段高い範囲だけに降る。
+       7日かけて着陸し、着陸した場所の地面が白くなって極小の札が雪に刺さる
+       （棒は付けない）。着陸後3日で消える。コメントで溶けてΔに戻るのは
+       DB側で cycle_started_at が今になるので、ここでは年齢だけで描く。
+       凍結した雪は氷のまま浮かない。 */
+    var snowItems = [], snowSelectedId = null;
+    var SNOW_DAY = 86400000;
+    function snowAgeDays(item, nowMs) {
+      return (nowMs - Date.parse(item.cycle_started_at)) / SNOW_DAY;
+    }
+    function snowGround(item) { return oup(oiso(item.hill_u, item.hill_v), HILLH); }
+    function snowDrawPos(item, nowMs) {
+      var g = snowGround(item), age = snowAgeDays(item, nowMs);
+      if (item.frozen || age >= 7) return { x: g[0], y: g[1], gx: g[0], gy: g[1], age: age, landed: true };
+      var p = Math.max(0, age / 7);
+      var lift = (1 - p) * (1 - p) * 96 + 4;
+      var sway = Math.sin(nowMs / 1400 + item.id * 1.7) * 3 * (1 - p);
+      return { x: g[0] + sway, y: g[1] - lift, gx: g[0], gy: g[1], age: age, landed: false };
+    }
+    function drawSnow(now) {
+      var nowMs = Date.now(), i, item, pos;
+      /* 降っている❄は少なく・小さく・薄く。Δは使わない（Δ雪を隠さない） */
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      for (i = 0; i < 14; i++) {
+        var fu = 14.4 + ((i * 37.7) % 54) / 10, fv = 5.4 + ((i * 53.3) % 64) / 10;
+        var fg = oup(oiso(fu, fv), HILLH);
+        var fall = ((now / 2600 + i * 0.37) % 1);
+        var fx = fg[0] + Math.sin(now / 900 + i * 2.3) * 4;
+        var fy = fg[1] - 86 + fall * 86;
+        ctx.globalAlpha = 0.16 + 0.3 * Math.sin(fall * Math.PI);
+        ctx.fillRect(fx - 1, fy - 1, 2, 2);
+      }
+      ctx.globalAlpha = 1;
+      var sorted = snowItems.slice().sort(function (a, b) {
+        return (a.hill_u + a.hill_v) - (b.hill_u + b.hill_v);
+      });
+      for (i = 0; i < sorted.length; i++) {
+        item = sorted[i]; pos = snowDrawPos(item, nowMs);
+        if (pos.age >= 10) continue;
+        if (pos.landed) {
+          /* 着陸後3日でだんだん消える */
+          var fade = item.frozen ? 1 : Math.max(0, Math.min(1, (10 - pos.age) / 3));
+          /* 地面が白くなって雪が積もっている風味 */
+          ctx.globalAlpha = 0.92 * fade;
+          ellipse(ctx, pos.gx, pos.gy, 21, 10.5, item.frozen ? '#cfe6f7' : '#ffffff');
+          ellipse(ctx, pos.gx - 6, pos.gy - 2.5, 12, 6, item.frozen ? '#e3f2fc' : '#ffffff');
+          ellipse(ctx, pos.gx + 8, pos.gy - 1.5, 10, 5, item.frozen ? '#bcdcf2' : '#f4f9ff');
+          ctx.globalAlpha = 0.35 * fade;
+          ellipse(ctx, pos.gx, pos.gy + 3.5, 19, 7, '#9fc3e8');
+          ctx.globalAlpha = fade;
+          /* 極小の札。棒は付けず、雪に刺さった形だけ */
+          var tw = 5.5, th = 9;
+          ctx.fillStyle = item.frozen ? '#a9c8de' : '#fff8e8';
+          ctx.strokeStyle = item.frozen ? '#6f93ad' : '#b09a6a';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(pos.gx - tw / 2, pos.gy + 1);
+          ctx.lineTo(pos.gx - tw / 2, pos.gy - th + 2.4);
+          ctx.quadraticCurveTo(pos.gx, pos.gy - th - 1.6, pos.gx + tw / 2, pos.gy - th + 2.4);
+          ctx.lineTo(pos.gx + tw / 2, pos.gy + 1);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = item.frozen ? '#5f829e' : '#c8a165';
+          ctx.beginPath(); ctx.arc(pos.gx, pos.gy - th + 2.2, 0.9, 0, Math.PI * 2); ctx.fill();
+          if (item.frozen) {
+            ctx.strokeStyle = 'rgba(90,140,180,0.75)'; ctx.lineWidth = 0.9;
+            line(ctx, pos.gx - 12, pos.gy - 4, pos.gx - 4, pos.gy - 1, 'rgba(90,140,180,0.75)', 0.9);
+            line(ctx, pos.gx + 3, pos.gy - 6, pos.gx + 11, pos.gy - 2, 'rgba(90,140,180,0.75)', 0.9);
+          }
+        } else {
+          /* 降りてくるΔ雪。大きさは中身の量でほんのり変わる */
+          var s = 6.5 + Math.min(6, (item.body_len || 20) / 60);
+          ctx.shadowColor = 'rgba(255,190,120,0.85)'; ctx.shadowBlur = 7;
+          poly(ctx, [[pos.x, pos.y - s], [pos.x - s * 0.62, pos.y + s * 0.72], [pos.x + s * 0.62, pos.y + s * 0.72]],
+            '#ffffff', 'rgba(140,170,205,0.8)', 0.9);
+          ctx.shadowBlur = 0;
+          /* 着地点の影 */
+          ctx.globalAlpha = 0.18;
+          ellipse(ctx, pos.gx, pos.gy, 7, 3.4, '#33506e');
+          ctx.globalAlpha = 1;
+        }
+        if (snowSelectedId === item.id) {
+          ctx.strokeStyle = 'rgba(199,0,0,0.9)'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.ellipse(pos.gx, pos.gy, 17, 8.5, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    function snowHit(x, y) {
+      /* x,y はズーム変換後の世界座標。指で押せるよう当たりは広めに */
+      var nowMs = Date.now(), best = null, bestD = 19, i, pos, d;
+      for (i = 0; i < snowItems.length; i++) {
+        pos = snowDrawPos(snowItems[i], nowMs);
+        if (pos.age >= 10) continue;
+        d = Math.sqrt((x - pos.x) * (x - pos.x) + (y - pos.y) * (y - pos.y));
+        if (d < bestD) { bestD = d; best = snowItems[i]; }
+        var dg = Math.sqrt((x - pos.gx) * (x - pos.gx) + (y - pos.gy) * (y - pos.gy));
+        if (dg < bestD) { bestD = dg; best = snowItems[i]; }
+      }
+      return best;
+    }
+
     /* 育成（trash）：川・桟橋・橋の滞在累計でゴミが溜まる（最大8個。
        ゴミ拾いで減る） */
     function drawRiverTrash(c) {
@@ -1886,6 +2015,7 @@ function createOutdoorEngine(canvas, opts) {
       ctx.scale(VIEW_ZOOM, VIEW_ZOOM);
       ctx.translate(-VIEW_CX, -VIEW_CY);
       ctx.drawImage(outStaticC, 0, 0);
+      drawSnow(now);
       /* 川と池のきらめき */
       ctx.fillStyle = 'rgba(205,235,255,0.75)';
       var i, wp;
@@ -2700,6 +2830,8 @@ function createOutdoorEngine(canvas, opts) {
       /* 画面座標 → ズームした世界の座標 */
       x = VIEW_CX + (x - VIEW_CX) / VIEW_ZOOM;
       y = VIEW_CY + (y - VIEW_CY) / VIEW_ZOOM;
+      var snow = snowHit(x, y);
+      if (snow) { if (opts.onTapSnow) opts.onTapSnow(snow.id); return; }
       var hit = null, i, rc;
       /* 書庫と丘の扉の上では、タップ移動よりクリックを優先する */
       for (i = 0; i < OUT_ITEMS.length; i++) {
@@ -2764,6 +2896,7 @@ function createOutdoorEngine(canvas, opts) {
 
     return {
       tapAt: tapAt,
+      setSnow: function (items, selectedId) { snowItems = items || []; snowSelectedId = selectedId || null; },
       jump: function () { walker.jumpT0 = performance.now(); },
       sendTo: function (gx, gy) { sendWalkerTo(gx, gy, null); },
       goKoma: function () { sendWalkerTo(11.3, 11.6, 'komaath'); },
@@ -3140,6 +3273,110 @@ document.addEventListener('keydown', function(e){
 document.getElementById('calPrev').addEventListener('click', function(){ moveMonth(-1); });
 document.getElementById('calNext').addEventListener('click', function(){ moveMonth(1); });
 
+
+/* ---------- おた雪（2026-12-31決定） ----------
+   丘だけに降る。タップすると下にパッと出て、閉じなくても
+   次の雪をタップして辿れる。一覧は表示しない。名前なし。 */
+var SNOW_RPC = 'https://slofvjhrlbgiqvwyxqvo.supabase.co/rest/v1/rpc/';
+var snowList = [], snowSelected = null;
+function snowRpc(name, payload){
+  return fetch(SNOW_RPC + name, {method:'POST',
+    headers:{'apikey':DB_KEY,'Authorization':'Bearer '+DB_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(payload || {})})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+}
+function loadSnow(){
+  return snowRpc('gardener_snow_list', {}).then(function(rows){
+    snowList = rows || [];
+    engine.setSnow(snowList, snowSelected);
+  }).catch(function(){ /* 表がまだ無い間は雪なしで裏庭はそのまま */ });
+}
+function snowCardEl(){ return document.getElementById('snowCard'); }
+function closeSnowCard(){
+  snowSelected = null;
+  snowCardEl().className = 'snow-card';
+  engine.setSnow(snowList, null);
+}
+function snowWhen(iso){
+  var d = new Date(iso);
+  return (d.getMonth()+1) + '/' + d.getDate() + ' ' +
+    ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+}
+function openSnow(id){
+  snowSelected = id;
+  engine.setSnow(snowList, id);
+  var card = snowCardEl();
+  card.className = 'snow-card on';
+  card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
+    '<h2>❄ おた雪</h2><p class="snow-note">開いてるよ…</p>';
+  document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+  snowRpc('gardener_snow_thread', {p_snow_id:id}).then(function(rows){
+    if(snowSelected !== id) return;
+    rows = rows || [];
+    var root = rows.filter(function(r){ return r.is_root; })[0];
+    if(!root){
+      card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
+        '<h2>❄ おた雪</h2><p class="snow-note">もう消えたみたい。</p>';
+      document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+      loadSnow(); return;
+    }
+    if(root.frozen){
+      card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
+        '<h2>❄ おた雪</h2><p class="snow-note">永久凍結してるよ。読めないし、返せない。</p>';
+      document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+      return;
+    }
+    var html = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
+      '<h2>❄ おた雪</h2><div class="snow-thread">';
+    rows.forEach(function(r){
+      html += '<div class="snow-msg' + (r.is_root ? ' root' : '') + '">' +
+        esc(r.body || '') + '<time>' + esc(snowWhen(r.created_at)) + '</time></div>';
+    });
+    html += '</div><textarea id="snowComment" maxlength="2000" placeholder="ここに書いてね（2000字まで）"></textarea>' +
+      '<div class="snow-actions"><button type="button" class="snow-send" id="snowCommentSend">書き込む</button>' +
+      '<span class="snow-note" id="snowMsg"></span></div>';
+    card.innerHTML = html;
+    document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+    document.getElementById('snowCommentSend').addEventListener('click', function(){
+      var ta = document.getElementById('snowComment');
+      var bd = ta.value.trim(), msg = document.getElementById('snowMsg');
+      if(!bd){ msg.textContent = '書いてね。'; return; }
+      this.disabled = true; msg.textContent = '書いてるよ…';
+      snowRpc('gardener_snow_comment', {p_snow_id:id, p_body:bd}).then(function(){
+        return loadSnow();
+      }).then(function(){ openSnow(id); })
+      .catch(function(){ msg.textContent = '書けなかったみたい。'; });
+    });
+  }).catch(function(){
+    if(snowSelected !== id) return;
+    card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
+      '<h2>❄ おた雪</h2><p class="snow-note">開けなかったみたい。</p>';
+    document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+  });
+}
+function openSnowCreate(){
+  snowSelected = null;
+  engine.setSnow(snowList, null);
+  var card = snowCardEl();
+  card.className = 'snow-card on';
+  card.innerHTML = '<button type="button" class="snow-close" id="snowClose" aria-label="閉じる">✕</button>' +
+    '<h2>❄ おた雪を降らせる</h2>' +
+    '<textarea id="snowNew" maxlength="2000" placeholder="ここに書いてね（2000字まで）"></textarea>' +
+    '<div class="snow-actions"><button type="button" class="snow-send" id="snowNewSend">降らせる</button>' +
+    '<span class="snow-note" id="snowMsg"></span></div>';
+  document.getElementById('snowClose').addEventListener('click', closeSnowCard);
+  document.getElementById('snowNewSend').addEventListener('click', function(){
+    var bd = document.getElementById('snowNew').value.trim();
+    var msg = document.getElementById('snowMsg');
+    if(!bd){ msg.textContent = '書いてね。'; return; }
+    this.disabled = true; msg.textContent = '降らせてるよ…';
+    snowRpc('gardener_snow_create', {p_kind:'single', p_body:bd}).then(function(newId){
+      return loadSnow().then(function(){ openSnow(newId); });
+    }).catch(function(){ msg.textContent = '降らせなかったみたい。'; });
+  });
+  document.getElementById('snowNew').focus();
+}
+
 /* ---------- 裏庭の情景（🍆部屋の屋外アイソメ） ---------- */
 var cv = document.getElementById('cv');
 function fitCanvas(){
@@ -3158,7 +3395,8 @@ var engine = createOutdoorEngine(cv, {
     if(hit.id === 'shed'){ openLibrary(); }
     else if(hit.id === 'gardendoor'){ openGarden(); }
     else if(hit.id === 'shop'){ openShop(); }
-  }
+  },
+  onTapSnow: function (id) { openSnow(id); }
 });
 cv.addEventListener('click', function (e) {
   var rect = cv.getBoundingClientRect();
@@ -3167,6 +3405,9 @@ cv.addEventListener('click', function (e) {
   engine.tapAt(x, y);
 });
 document.getElementById('jumpBtn').addEventListener('click', function () { engine.jump(); });
+document.getElementById('snowBtn').addEventListener('click', openSnowCreate);
+loadSnow();
+setInterval(loadSnow, 60000);
 document.getElementById('komaBtn').addEventListener('click', function () { engine.goKoma(); });
 var lightBtn = document.getElementById('lightBtn');
 lightBtn.addEventListener('click', function () {
@@ -3176,7 +3417,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2026-12-24-2226';
+const BUILD = '2026-12-31-1348';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
