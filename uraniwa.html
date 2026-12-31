@@ -1724,17 +1724,17 @@ function createOutdoorEngine(canvas, opts) {
           ctx.globalAlpha = 0.35 * fade;
           ellipse(ctx, pos.gx, pos.gy + 3.5, 19, 7, '#9fc3e8');
           ctx.globalAlpha = fade;
-          /* 着陸後も記事おた雪と分かるよう、雪塊の縁と札に赤みを残す。
+          /* 着陸後も記事おた雪と分かるよう、雪塊の縁と札にオレンジを残す。
              凍結した雪は氷の青を優先する。 */
           var artGlow = item.is_article && !item.frozen;
           if (artGlow) {
-            ctx.strokeStyle = 'rgba(199,0,0,0.30)'; ctx.lineWidth = 1.2;
+            ctx.strokeStyle = 'rgba(224,122,58,0.28)'; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.ellipse(pos.gx, pos.gy, 21, 10.5, 0, 0, Math.PI * 2); ctx.stroke();
           }
           /* 極小の札。棒は付けず、雪に刺さった形だけ */
           var tw = 5.5, th = 9;
           ctx.fillStyle = item.frozen ? '#a9c8de' : '#fff8e8';
-          ctx.strokeStyle = item.frozen ? '#6f93ad' : (artGlow ? 'rgba(199,0,0,0.8)' : '#b09a6a');
+          ctx.strokeStyle = item.frozen ? '#6f93ad' : (artGlow ? 'rgba(224,122,58,0.65)' : '#b09a6a');
           ctx.lineWidth = 0.8;
           ctx.beginPath();
           ctx.moveTo(pos.gx - tw / 2, pos.gy + 1);
@@ -1742,7 +1742,7 @@ function createOutdoorEngine(canvas, opts) {
           ctx.quadraticCurveTo(pos.gx, pos.gy - th - 1.6, pos.gx + tw / 2, pos.gy - th + 2.4);
           ctx.lineTo(pos.gx + tw / 2, pos.gy + 1);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = item.frozen ? '#5f829e' : (artGlow ? '#c70000' : '#c8a165');
+          ctx.fillStyle = item.frozen ? '#5f829e' : (artGlow ? '#e07a3a' : '#c8a165');
           ctx.beginPath(); ctx.arc(pos.gx, pos.gy - th + 2.2, 0.9, 0, Math.PI * 2); ctx.fill();
           if (item.frozen) {
             ctx.strokeStyle = 'rgba(90,140,180,0.75)'; ctx.lineWidth = 0.9;
@@ -1757,11 +1757,11 @@ function createOutdoorEngine(canvas, opts) {
             return [pos.x + q[0] * Math.cos(tilt) - q[1] * Math.sin(tilt),
                     pos.y + q[0] * Math.sin(tilt) + q[1] * Math.cos(tilt)];
           });
-          /* 記事おた雪だけ輪郭が赤くほんのり光る（2026-12-31決定）。
+          /* 記事おた雪だけ輪郭がオレンジにほんのり光る（2027-01-01、赤は目立ちすぎたため変更）。
              is_article は一覧RPCが返す真偽だけ。本文も種類印も来ない。 */
           if (item.is_article) {
-            ctx.shadowColor = 'rgba(199,0,0,0.55)'; ctx.shadowBlur = 9;
-            poly(ctx, pts, '#ffffff', 'rgba(199,0,0,0.75)', 1.1);
+            ctx.shadowColor = 'rgba(224,122,58,0.45)'; ctx.shadowBlur = 8;
+            poly(ctx, pts, '#ffffff', 'rgba(224,122,58,0.65)', 1.1);
           } else {
             ctx.shadowColor = 'rgba(255,190,120,0.85)'; ctx.shadowBlur = 7;
             poly(ctx, pts, '#ffffff', 'rgba(140,170,205,0.8)', 0.9);
@@ -3449,7 +3449,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2026-12-31-2359';
+const BUILD = '2027-01-01-0028';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
