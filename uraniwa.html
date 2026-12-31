@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
-<title>The Gardener🪴 裏庭（試作）</title>
+<title>The Gardener🪴 裏庭</title>
 <style>
   :root{
     --navy:#052962; --navy-deep:#041f4a; --yellow:#ffe500; --red:#c70000;
@@ -36,7 +36,6 @@
   .back:hover{text-decoration:underline;text-underline-offset:4px}
   .masthead{font-family:var(--serif);font-weight:800;font-size:clamp(19px,3.4vw,26px);text-align:right}
   .masthead .ura{color:var(--garden)}
-  .proto-note{font-size:12px;color:var(--grey);text-align:right;margin-top:2px}
 
   /* ---- 裏庭の情景（🍆部屋の屋外アイソメ） ---- */
   .scene{margin-top:10px;background:linear-gradient(160deg,#4a3016,#33200e 55%,#422a12);
@@ -175,6 +174,8 @@
     display:none}
   .snow-card.on{display:block}
   .snow-card h2{font-size:15px;margin:0 0 4px}
+  /* テスト中だけの日数表示。外すときは .snow-day と snowDayLabel / snowHeading を消す */
+  .snow-day{font-size:12.5px;font-weight:400;color:var(--grey);margin-left:6px}
   .snow-thread{display:flex;flex-direction:column;gap:6px;margin:2px 0 8px}
   .snow-msg{background:#f2f6fb;border-radius:8px;padding:6px 9px;
     font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
@@ -195,7 +196,6 @@
     <a class="back" href="gardener.html">← 紙面にもどる</a>
     <div>
       <div class="masthead">The Gardener🪴 <span class="ura">裏庭</span></div>
-      <div class="proto-note">試作ページ</div>
     </div>
   </header>
 
@@ -3316,25 +3316,41 @@ function snowWhen(iso){
   return (d.getMonth()+1) + '/' + d.getDate() + ' ' +
     ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
 }
+/* テスト中だけ: 何日目か。後で外すときはこの2関数と .snow-day、
+   snowHeading の呼び出しを '<h2>❄ おた雪</h2>' に戻せばよい。 */
+function snowDayLabel(cycleStartedAt){
+  var age = (Date.now() - Date.parse(cycleStartedAt)) / 86400000;
+  if(!isFinite(age)) return '';
+  age = Math.max(0, age);
+  if(age < 7) return (Math.floor(age) + 1) + '日目';
+  if(age < 10) return '着陸' + (Math.floor(age - 7) + 1) + '日目';
+  return '';
+}
+function snowHeading(cycleStartedAt){
+  var label = snowDayLabel(cycleStartedAt);
+  return '<h2>❄ おた雪' +
+    (label ? '<span class="snow-day">' + label + '</span>' : '') + '</h2>';
+}
 function openSnow(id){
   snowSelected = id;
   engine.setSnow(snowList, id);
   var card = snowCardEl();
   card.className = 'snow-card on';
-  card.innerHTML = '<h2>❄ おた雪</h2><p class="snow-note">開いてるよ…</p>';
+  var listed = snowList.filter(function(r){ return r.id === id; })[0];
+  card.innerHTML = snowHeading(listed && listed.cycle_started_at) + '<p class="snow-note">開いてるよ…</p>';
   snowRpc('gardener_snow_thread', {p_snow_id:id}).then(function(rows){
     if(snowSelected !== id) return;
     rows = rows || [];
     var root = rows.filter(function(r){ return r.is_root; })[0];
     if(!root){
-      card.innerHTML =     '<h2>❄ おた雪</h2><p class="snow-note">もう消えたみたい。</p>';
+      card.innerHTML =     snowHeading(listed && listed.cycle_started_at) + '<p class="snow-note">もう消えたみたい。</p>';
       loadSnow(); return;
     }
     if(root.frozen){
-      card.innerHTML =     '<h2>❄ おた雪</h2><p class="snow-note">永久凍結してるよ。読めないし、返せない。</p>';
+      card.innerHTML =     snowHeading(root.cycle_started_at) + '<p class="snow-note">永久凍結してるよ。読めないし、返せない。</p>';
       return;
     }
-    var html =   '<h2>❄ おた雪</h2><div class="snow-thread">';
+    var html =   snowHeading(root.cycle_started_at) + '<div class="snow-thread">';
     rows.forEach(function(r){
       html += '<div class="snow-msg' + (r.is_root ? ' root' : '') + '">' +
         esc(r.body || '') + '<time>' + esc(snowWhen(r.created_at)) + '</time></div>';
@@ -3355,7 +3371,7 @@ function openSnow(id){
     });
   }).catch(function(){
     if(snowSelected !== id) return;
-    card.innerHTML =   '<h2>❄ おた雪</h2><p class="snow-note">開けなかったみたい。</p>';
+    card.innerHTML =   snowHeading(listed && listed.cycle_started_at) + '<p class="snow-note">開けなかったみたい。</p>';
   });
 }
 function openSnowCreate(){
@@ -3425,7 +3441,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2026-12-31-1432';
+const BUILD = '2026-12-31-1442';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
