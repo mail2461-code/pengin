@@ -3550,11 +3550,15 @@ function openSnowForm(articleId){
     .then(function(){
       box.innerHTML=''; box.appendChild(h('h2',null,'❄️ 降ったよ'));
       box.appendChild(h('p',null,'裏庭の丘に降ってるよ。'));
-      var ok=h('button','letter-send','とじる'); ok.addEventListener('click', closeLetterForm);
-      var ac=h('div','letter-actions'); ac.appendChild(ok); box.appendChild(ac);
+      var go=h('button','letter-send','🌱 裏庭へ');
+      go.addEventListener('click', function(){ location.href='uraniwa.html'; });
+      var ok=h('button','letter-cancel','とじる'); ok.addEventListener('click', closeLetterForm);
+      var ac=h('div','letter-actions'); ac.appendChild(go); ac.appendChild(ok); box.appendChild(ac);
     }).catch(function(){ send.disabled=false; msg.textContent='降らせなかったみたい。もう一度試してね。'; });
   });
-  actions.appendChild(send); actions.appendChild(cancel); box.appendChild(actions);
+  var goYard=h('button','letter-cancel','🌱 裏庭へ');
+  goYard.addEventListener('click', function(){ location.href='uraniwa.html'; });
+  actions.appendChild(send); actions.appendChild(cancel); actions.appendChild(goYard); box.appendChild(actions);
   document.getElementById('letterOverlay').classList.add('on');
   bodyIn.focus();
 }
@@ -4358,7 +4362,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2026-12-31-1348';
+const BUILD = '2026-12-31-1607';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{

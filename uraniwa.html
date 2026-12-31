@@ -187,6 +187,9 @@
   .snow-send{background:var(--navy);color:#fff;border:0;font-weight:700;
     font-size:14px;padding:7px 16px;border-radius:999px;cursor:pointer}
   .snow-send:disabled{opacity:.55}
+  .snow-article{display:inline-block;background:none;border:1px solid var(--navy);
+    color:var(--navy);font-weight:700;font-size:14px;padding:6px 15px;
+    border-radius:999px;cursor:pointer;text-decoration:none}
   .snow-note{font-size:13px;color:#555;margin:4px 0}
 </style>
 </head>
@@ -3357,6 +3360,8 @@ function openSnow(id){
     });
     html += '</div><textarea id="snowComment" maxlength="2000" placeholder="ここに書いてね（2000字まで）"></textarea>' +
       '<div class="snow-actions"><button type="button" class="snow-send" id="snowCommentSend">書き込む</button>' +
+      (root.article_id ? '<a class="snow-article" href="gardener.html#' +
+        encodeURIComponent(root.article_id) + '">📰 記事へ</a>' : '') +
       '<span class="snow-note" id="snowMsg"></span></div>';
     card.innerHTML = html;
     document.getElementById('snowCommentSend').addEventListener('click', function(){
@@ -3441,7 +3446,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2026-12-31-1442';
+const BUILD = '2026-12-31-1607';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
