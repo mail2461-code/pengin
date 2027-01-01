@@ -62,6 +62,7 @@
   .expbtn{border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 14px; font-size:13px; cursor:pointer;}
   .expbtn.on{background:#33415c; color:#fff; border-color:#33415c;}
   .msg .bd img.chatimg{display:block; max-width:100%; border-radius:10px; margin-top:6px;}
+  img.chatimg{background-image:conic-gradient(#d9d9d9 25%, #ffffff 0 50%, #d9d9d9 0 75%, #ffffff 0); background-size:16px 16px;}
   .ytwrap{margin:8px 0; max-width:560px; white-space:normal;}
   .ytwrap.shorts{max-width:320px;}
   .ytfacade{position:relative; display:block; width:100%; aspect-ratio:16/9; padding:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#000; cursor:pointer; font-family:inherit;}
@@ -263,7 +264,7 @@
 </div>
 
 <script>
-const BUILD = '2026-12-26-1908';
+const BUILD = '2027-01-01-2008';
 const SB_URL = 'https://slofvjhrlbgiqvwyxqvo.supabase.co';
 const SB_KEY = 'sb_publishable_m7cgZnABDuFA1P0HKQG_4w_KgAXHLrh';
 const ROW_ID = 'be67a0d9-154c-408c-a300-ffcda2800341';
@@ -953,7 +954,7 @@ function awaiLoadImg(file, cb){
     cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     URL.revokeObjectURL(img.src);
-    cb(cv.toDataURL('image/jpeg', 0.82));
+    cb((file.type === 'image/png' || file.type === 'image/webp') ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.82));
   };
   img.src = URL.createObjectURL(file);
 }
@@ -1558,7 +1559,7 @@ function loadImgFile(file){
     cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     URL.revokeObjectURL(img.src);
-    setPendingImg(cv.toDataURL('image/jpeg', 0.82));
+    setPendingImg((file.type === 'image/png' || file.type === 'image/webp') ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.82));
   };
   img.src = URL.createObjectURL(file);
 }
