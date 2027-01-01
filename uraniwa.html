@@ -1253,21 +1253,48 @@ function createOutdoorEngine(canvas, opts) {
       rect(c, B[0] - 1.5, B[1] - 26.5, 3, 3, '#ffd98f');
       lampPts.push([B[0], B[1] - 24]);
     }
-    /* 商店の前の立て看板：「もるーん商店」の入口 */
-    function drawShopSign(c) {
-      var B = oiso(3.35, 2.75);
-      ellipse(c, B[0], B[1], 13, 4.5, 'rgba(20,30,10,0.25)');
-      /* 脚と板 */
-      rect(c, B[0] - 8, B[1] - 6, 2.6, 6, '#38220f');
-      rect(c, B[0] + 5.5, B[1] - 6, 2.6, 6, '#38220f');
-      rect(c, B[0] - 14, B[1] - 30, 28, 25, '#38220f');
-      rect(c, B[0] - 12, B[1] - 28, 24, 21, '#f2ecd9');
-      c.fillStyle = '#7e2f2a';
-      c.font = '7px "DotGothic16", sans-serif';
+    /* アイソメの面（+i方向）に沿った立て看板。
+       板は平行四辺形、文字も面の傾きに合わせて少し斜めに描く。
+       2027-01-01 ぺん銀「看板をオサレにアイソメ化。文字は少々読めなくなってもいい」 */
+    function drawIsoSign(c, ci, cj, width, height, lift, lines, accent) {
+      var B = oiso(ci, cj);
+      function pt(u, h) { return [B[0] + 24 * u, B[1] + 12 * u - h]; }
+      var hw = width / 2, top = lift + height;
+      ellipse(c, B[0], B[1] + 1, width * 15, 5, 'rgba(20,30,10,0.25)');
+      /* 脚（面に沿って2本） */
+      [-hw * 0.68, hw * 0.68].forEach(function (u) {
+        poly(c, [pt(u - 0.055, 0), pt(u + 0.055, 0), pt(u + 0.055, lift + 3), pt(u - 0.055, lift + 3)], '#38220f');
+      });
+      /* 板の厚み（奥行きは -j 方向へ少し） */
+      var d = [3, -1.5];
+      function dp(p) { return [p[0] + d[0], p[1] + d[1]]; }
+      poly(c, [pt(-hw, top), pt(hw, top), dp(pt(hw, top)), dp(pt(-hw, top))], '#5d4630');
+      poly(c, [pt(hw, lift), pt(hw, top), dp(pt(hw, top)), dp(pt(hw, lift))], '#2c1c0e');
+      /* 板と内側 */
+      poly(c, [pt(-hw, lift), pt(hw, lift), pt(hw, top), pt(-hw, top)], '#38220f');
+      var iw = hw - 0.09;
+      poly(c, [pt(-iw, lift + 2.5), pt(iw, lift + 2.5), pt(iw, top - 2.5), pt(-iw, top - 2.5)], '#f2ecd9');
+      /* 下辺の色帯 */
+      poly(c, [pt(-iw, lift + 2.5), pt(iw, lift + 2.5), pt(iw, lift + 5), pt(-iw, lift + 5)], accent);
+      /* 文字：面の傾き（24,12）に合わせる */
+      var center = pt(0, lift + height / 2);
+      c.save();
+      c.transform(0.894, 0.447, 0, 1, center[0], center[1]);
       c.textAlign = 'center';
-      c.fillText('もるーん', B[0], B[1] - 19);
-      c.fillText('商店', B[0], B[1] - 10.5);
-      rect(c, B[0] - 8, B[1] - 16.5, 16, 1, 'rgba(126,47,42,0.5)');
+      c.textBaseline = 'middle';
+      lines.forEach(function (ln) {
+        c.fillStyle = ln.color;
+        c.font = ln.size + 'px "DotGothic16", sans-serif';
+        c.fillText(ln.text, 0, ln.dy);
+      });
+      c.restore();
+    }
+    /* 商店の前の立て看板：「もるーん商店」の入口（アイソメ化 2027-01-01） */
+    function drawShopSign(c) {
+      drawIsoSign(c, 3.35, 2.75, 1.35, 27, 5, [
+        { text: 'もるーん', size: 8, dy: -6, color: '#7e2f2a' },
+        { text: '商店', size: 8, dy: 4.5, color: '#7e2f2a' }
+      ], '#a03d33');
     }
 
 
@@ -1450,21 +1477,13 @@ function createOutdoorEngine(canvas, opts) {
       obox(c, i - 0.95, j + 0.3, i - 0.62, j + 0.58, baseH, baseH + 8, '#7d8a94', '#67737d', '#71808a');
     }
 
-    /* 書庫の立て看板（元御社の小屋。裏庭では書庫になった） */
+    /* 書庫の立て看板（元御社の小屋。裏庭では書庫になった。
+       2027-01-01 書庫パワーアップ記念にアイソメ化し、小屋と一緒に西へ2マス） */
     function drawLibrarySign(c) {
-      var B = oiso(12.15, 2.95);
-      ellipse(c, B[0], B[1], 16, 5, 'rgba(20,30,10,0.25)');
-      rect(c, B[0] - 13, B[1] - 8, 3, 8, '#38220f');
-      rect(c, B[0] + 10, B[1] - 8, 3, 8, '#38220f');
-      rect(c, B[0] - 21, B[1] - 42, 42, 35, '#38220f');
-      rect(c, B[0] - 18.5, B[1] - 39.5, 37, 30, '#f2ecd9');
-      c.fillStyle = '#7e2f2a';
-      c.font = '19px "DotGothic16", sans-serif';
-      c.textAlign = 'center';
-      c.fillText('書庫', B[0], B[1] - 20);
-      c.fillStyle = '#8a6a3a';
-      c.font = '8px "DotGothic16", sans-serif';
-      c.fillText('過去の紙面', B[0], B[1] - 11.5);
+      drawIsoSign(c, 10.15, 2.95, 1.9, 34, 7, [
+        { text: '書庫', size: 19, dy: -5, color: '#7e2f2a' },
+        { text: '過去の紙面', size: 8, dy: 9, color: '#8a6a3a' }
+      ], '#33526b');
     }
 
     /* 丘の上の謎の不思議な扉（ガーデン🪴への入口。看板・説明なし。
@@ -1680,8 +1699,8 @@ function createOutdoorEngine(canvas, opts) {
         { k: 13.1, f: function () { drawBush(c, 9.5, 3.6, 0, 1.0); } },
         { k: 13.4, f: function () { drawBench(c, 4.7, 8.7, 0); } },
         { k: 13.75, f: function () { drawStandAshtray(c); } },
-        { k: 5.6, f: function () { drawShed(c, 12.8, 1.9, 0); } },
-        { k: 15.1, f: function () { drawLibrarySign(c); } },
+        { k: 3.6, f: function () { drawShed(c, 10.8, 1.9, 0); } },
+        { k: 13.1, f: function () { drawLibrarySign(c); } },
         { k: 25.0, f: function () { drawMysteryDoor(c, 18.15, 6.85, HILLH); } },
         { k: 15.5, f: function () { drawTree(c, 5.5, 10.0, 0, 0.95); } },
         { k: 16.15, f: function () { drawLamp(c, 6.45, 9.7, 0); } },
@@ -2155,7 +2174,7 @@ function createOutdoorEngine(canvas, opts) {
     var OUT_ITEMS = (function () {
       return [
         { id: 'shed', name: '書庫', desc: '元御社の小屋。裏庭では書庫になって、過去の紙面が入っている。',
-          rect: (function () { var B = oiso(12.8, 1.9); return [B[0] - 58, B[1] - 54, B[0] + 36, B[1] + 26]; })() },
+          rect: (function () { var B = oiso(10.8, 1.9); return [B[0] - 58, B[1] - 54, B[0] + 36, B[1] + 26]; })() },
         { id: 'gardendoor', name: '謎の扉', desc: '',
           rect: (function () { var B = oup(oiso(18.15, 6.85), HILLH); return [B[0] - 17, B[1] - 47, B[0] + 19, B[1] + 11]; })() },
         { id: 'odoor', name: '家のドア', desc: '部屋の中への入口。タップで中へ戻る。', action: 'room',
@@ -2414,11 +2433,11 @@ function createOutdoorEngine(canvas, opts) {
         /* 商店の立て看板 */
         [3.1, 2.5, 3.6, 3.0],
         /* 物置（北側の庭） */
-        [12.2, 1.4, 13.4, 2.4],
+        [10.2, 1.4, 11.4, 2.4],
         /* 公園のベンチ横のスタンド灰皿 */
         [3.0, 10.3, 3.5, 10.8],
         /* 丘の上の謎の扉と、書庫の立て看板 */
-        [17.4, 6.4, 18.6, 7.4], [11.4, 2.4, 12.6, 3.4],
+        [17.4, 6.4, 18.6, 7.4], [9.4, 2.4, 10.6, 3.4],
         /* 独楽アスレチックの回転台（2026-12-04 増設、看板は2026-12-31撤去） */
         [10.3, 8.5, 12.3, 10.5]
       ]
@@ -2907,7 +2926,7 @@ function createOutdoorEngine(canvas, opts) {
       odoor: [5.9, 3.3], pond: [3.6, 9.5], inn: [6.1, 3.35], shop: [3.3, 3.3],
       office: [17.3, 4.35], town: [1.2, 3.2], hill: [17.0, 8.5],
       komaath: [11.3, 11.6], pier: [10.5, 14.6], shrine: [7.3, 16.7],
-      shed: [12.8, 3.2], gardendoor: [18.15, 7.7], oashtray: [4.2, 10.7]
+      shed: [10.8, 3.2], gardendoor: [18.15, 7.7], oashtray: [4.2, 10.7]
     };
     function tapAt(x, y) {
       /* 画面座標 → ズームした世界の座標 */
@@ -3913,7 +3932,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0910';
+const BUILD = '2027-01-01-0920';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
