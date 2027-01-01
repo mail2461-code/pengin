@@ -85,10 +85,14 @@
   .retry-btn{border:1.5px solid var(--navy);color:var(--navy);font-weight:700;
     border-radius:999px;padding:8px 20px;min-height:42px;margin-left:10px}
 
-  /* カレンダー（小さめ） */
-  .cal-row{display:flex;align-items:flex-start;gap:28px;flex-wrap:wrap}
-  .cal{margin-top:14px;max-width:280px;flex:none;width:280px}
-  .issue-no{margin-top:22px;color:var(--navy-deep);line-height:1}
+  /* カレンダー（小さめ）。右の柱（号数＋終わった糸／倉庫タブのボタン）は
+     折り返さず常にカレンダーの横に置く。iPhone幅ではカレンダー自体を
+     小さくして柱の場所を作る（2027-01-01 編集長「倉庫タブはカレンダーの横に」）。 */
+  .cal-row{display:flex;align-items:flex-start;gap:28px;flex-wrap:nowrap}
+  .cal{margin-top:14px;max-width:280px;flex:0 1 280px;width:280px;min-width:0}
+  .cal-side{display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+    margin-top:22px;flex:none}
+  .issue-no{color:var(--navy-deep);line-height:1}
   .issue-no .no-label{font-family:"Playfair Display",Georgia,serif;font-size:16pt;font-weight:800;letter-spacing:.04em}
   .issue-no .no-num{font-family:"Playfair Display",Georgia,serif;font-size:40pt;font-weight:800;line-height:1.05}
   .issue-no .no-date{color:var(--grey);font-size:12.5px;margin-top:6px}
@@ -125,9 +129,27 @@
   /* 終わった糸の棚（2027-01-01 独楽シリーズが最初）。
      常時開くとその日の新着の邪魔になるので、カレンダーの横の
      ボタンで開閉する（2027-01-01 編集長）。初期は閉じている。 */
-  .fin-toggle{align-self:flex-start;margin-top:22px;border:1.5px solid var(--navy);
+  .fin-toggle{align-self:flex-start;border:1.5px solid var(--navy);
     color:var(--navy);font-weight:700;border-radius:999px;padding:8px 18px;
-    min-height:42px;background:#fff;cursor:pointer}
+    min-height:42px;background:#fff;cursor:pointer;white-space:nowrap}
+  /* 狭い画面（iPhone）: カレンダーを小さくし、号数とボタン2つは
+     右の柱に縦に並べてカレンダーの横に収める。 */
+  @media(max-width:560px){
+    .popup-scroll{padding:22px 14px 36px}
+    .cal-row{gap:12px}
+    .cal{width:156px;flex:none}
+    .cal-side{margin-top:14px;gap:8px}
+    .issue-no .no-label{font-size:13pt}
+    .issue-no .no-num{font-size:30pt}
+    .fin-toggle{padding:7px 11px;min-height:40px;font-size:13.5px}
+    .fin-toggle .fin-n{margin-left:4px}
+  }
+  @media(max-width:360px){
+    .popup-scroll{padding-left:10px;padding-right:10px}
+    .cal-row{gap:10px}
+    .cal{width:138px}
+    .fin-toggle{padding:7px 9px;font-size:12.5px}
+  }
   .fin-toggle:hover{background:#fff6cf}
   .fin-toggle[aria-expanded="true"]{background:var(--navy);color:#fff}
   .fin-toggle .fin-n{font-size:12px;font-weight:700;opacity:.75;margin-left:6px}
@@ -299,11 +321,13 @@
           <div class="cal-grid" id="calGrid"></div>
           <p class="cal-legend"><span class="sw"></span>新着のある日（押せる）／<span class="sw rest"></span>休刊日（お便りだけの日を含む）</p>
         </div>
-        <div class="issue-no" id="issueNo" aria-label="選択した日の号数"></div>
-        <button class="fin-toggle" id="finishedToggle" type="button" hidden
-          aria-expanded="false" aria-controls="finishedBox">終わった糸<span class="fin-n" id="finishedToggleCount"></span> <span id="finishedToggleArrow">▾</span></button>
-        <button class="fin-toggle" id="warehouseTabsToggle" type="button" hidden
-          aria-expanded="false" aria-controls="warehouseTabsBox">倉庫タブ<span class="fin-n" id="warehouseTabsToggleCount"></span> <span id="warehouseTabsToggleArrow">▾</span></button>
+        <div class="cal-side">
+          <div class="issue-no" id="issueNo" aria-label="選択した日の号数"></div>
+          <button class="fin-toggle" id="finishedToggle" type="button" hidden
+            aria-expanded="false" aria-controls="finishedBox">終わった糸<span class="fin-n" id="finishedToggleCount"></span> <span id="finishedToggleArrow">▾</span></button>
+          <button class="fin-toggle" id="warehouseTabsToggle" type="button" hidden
+            aria-expanded="false" aria-controls="warehouseTabsBox">倉庫タブ<span class="fin-n" id="warehouseTabsToggleCount"></span> <span id="warehouseTabsToggleArrow">▾</span></button>
+        </div>
         </div>
 
         <section class="finished" id="finishedBox" aria-label="終わった糸" hidden>
@@ -3932,7 +3956,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0920';
+const BUILD = '2027-01-01-0929';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
