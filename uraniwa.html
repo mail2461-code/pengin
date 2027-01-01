@@ -86,12 +86,15 @@
     border-radius:999px;padding:8px 20px;min-height:42px;margin-left:10px}
 
   /* カレンダー（小さめ）。右の柱（号数＋終わった糸／倉庫タブのボタン）は
-     折り返さず常にカレンダーの横に置く。iPhone幅ではカレンダー自体を
-     小さくして柱の場所を作る（2027-01-01 編集長「倉庫タブはカレンダーの横に」）。 */
-  .cal-row{display:flex;align-items:flex-start;gap:28px;flex-wrap:nowrap}
-  .cal{margin-top:14px;max-width:280px;flex:0 1 280px;width:280px;min-width:0}
+     折り返さず常にカレンダーの横に置く（2027-01-01 編集長「倉庫タブは
+     カレンダーの横に」）。列はグリッドで分け、どちらも minmax(0,…) で
+     中身の文字幅に引っ張られて相手の列へはみ出せない形にする。
+     ボタンも列幅が上限（max-width:100%）で、重なりが起きない。 */
+  .cal-row{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);
+    align-items:start;gap:28px}
+  .cal{margin-top:14px;min-width:0}
   .cal-side{display:flex;flex-direction:column;align-items:flex-start;gap:10px;
-    margin-top:22px;flex:none}
+    margin-top:22px;min-width:0}
   .issue-no{color:var(--navy-deep);line-height:1}
   .issue-no .no-label{font-family:"Playfair Display",Georgia,serif;font-size:16pt;font-weight:800;letter-spacing:.04em}
   .issue-no .no-num{font-family:"Playfair Display",Georgia,serif;font-size:40pt;font-weight:800;line-height:1.05}
@@ -101,11 +104,12 @@
   .cal-nav{width:30px;height:30px;border:1.5px solid var(--navy);border-radius:50%;
     color:var(--navy);font-size:14px;font-weight:700;line-height:1;flex:none}
   .cal-nav:disabled{border-color:var(--line);color:#c4c4c4;cursor:default}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px}
   .cal-dow{text-align:center;font-size:10.5px;font-weight:700;color:var(--grey);padding:1px 0}
   .cal-dow.sun{color:var(--red)} .cal-dow.sat{color:var(--navy)}
   .cal-day{aspect-ratio:1/0.92;border-radius:6px;font-size:12.5px;position:relative;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-width:0;padding:0}
   .cal-day.blank{visibility:hidden}
   .cal-day.off{color:#c9c9c9;background:#fafafa;cursor:default}
   .cal-day.pub{background:#fff6cf;border:1.5px solid var(--navy);color:var(--navy-deep);
@@ -131,28 +135,37 @@
      ボタンで開閉する（2027-01-01 編集長）。初期は閉じている。 */
   .fin-toggle{align-self:flex-start;border:1.5px solid var(--navy);
     color:var(--navy);font-weight:700;border-radius:999px;padding:8px 18px;
-    min-height:42px;background:#fff;cursor:pointer;white-space:nowrap}
-  /* 狭い画面（iPhone）: カレンダーを小さくし、号数とボタン2つは
-     右の柱に縦に並べてカレンダーの横に収める。 */
-  @media(max-width:560px){
+    min-height:42px;background:#fff;cursor:pointer;white-space:nowrap;
+    max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .fin-toggle:hover{background:#fff6cf}
+  .fin-toggle[aria-expanded="true"]{background:var(--navy);color:#fff}
+  .fin-toggle .fin-n{font-size:12px;font-weight:700;opacity:.75;margin-left:6px}
+  /* 狭い画面（iPhone）: カレンダーは幅の46%、右の柱は残り全部。
+     号数とボタン2つは柱に縦に並び、ボタンは柱の幅が上限なので
+     カレンダーへ重ならない。文字は画面幅で少しずつ小さくする。 */
+  @media(max-width:640px){
     .popup-scroll{padding:22px 14px 36px}
-    .cal-row{gap:12px}
-    .cal{width:156px;flex:none}
+    .cal-row{grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:12px}
     .cal-side{margin-top:14px;gap:8px}
+    .cal-head{gap:4px}
+    .cal-title{font-size:13px;white-space:nowrap}
+    .cal-nav{width:24px;height:24px;font-size:12px}
+    .cal-grid{gap:2px}
+    .cal-day{font-size:11.5px}
+    .cal-legend{font-size:10.5px}
+    .issue-no{max-width:100%}
     .issue-no .no-label{font-size:13pt}
     .issue-no .no-num{font-size:30pt}
-    .fin-toggle{padding:7px 11px;min-height:40px;font-size:13.5px}
-    .fin-toggle .fin-n{margin-left:4px}
+    .issue-no .no-date{font-size:11.5px}
+    .fin-toggle{padding:7px 10px;min-height:40px;
+      font-size:clamp(11px,3.4vw,13.5px)}
+    .fin-toggle .fin-n{font-size:11px;margin-left:4px}
   }
   @media(max-width:360px){
     .popup-scroll{padding-left:10px;padding-right:10px}
     .cal-row{gap:10px}
-    .cal{width:138px}
-    .fin-toggle{padding:7px 9px;font-size:12.5px}
+    .fin-toggle{padding:7px 8px}
   }
-  .fin-toggle:hover{background:#fff6cf}
-  .fin-toggle[aria-expanded="true"]{background:var(--navy);color:#fff}
-  .fin-toggle .fin-n{font-size:12px;font-weight:700;opacity:.75;margin-left:6px}
   .finished{margin-top:30px;border-top:2px solid var(--ink);padding-top:14px}
   .finished .day-head{border-top:0;padding-top:0;margin-top:0}
   /* 倉庫タブ（2027-01-01 マクロスΔが最初。指示されたものだけ作る）。
@@ -3956,7 +3969,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0929';
+const BUILD = '2027-01-01-0932';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
