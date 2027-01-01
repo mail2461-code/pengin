@@ -133,6 +133,12 @@
   .fin-toggle .fin-n{font-size:12px;font-weight:700;opacity:.75;margin-left:6px}
   .finished{margin-top:30px;border-top:2px solid var(--ink);padding-top:14px}
   .finished .day-head{border-top:0;padding-top:0;margin-top:0}
+  /* 倉庫タブ（2027-01-01 マクロスΔが最初。指示されたものだけ作る）。
+     終わった糸と同じく、カレンダーの横のボタンで開閉し初期は閉じている。 */
+  .warehouse-tabs{margin-top:30px;border-top:2px solid var(--ink);padding-top:14px}
+  .warehouse-tabs .day-head{border-top:0;padding-top:0;margin-top:0}
+  .wtab-detail{margin-top:18px}
+  .wtab-detail .wtab-head{font-family:var(--serif);font-weight:800;font-size:21px;margin:0 0 4px}
   .fin-row{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;
     padding:13px 2px;border-top:1px solid var(--line);cursor:pointer}
   .fin-row:hover .head-title{text-decoration:underline;text-underline-offset:4px}
@@ -296,6 +302,8 @@
         <div class="issue-no" id="issueNo" aria-label="選択した日の号数"></div>
         <button class="fin-toggle" id="finishedToggle" type="button" hidden
           aria-expanded="false" aria-controls="finishedBox">終わった糸<span class="fin-n" id="finishedToggleCount"></span> <span id="finishedToggleArrow">▾</span></button>
+        <button class="fin-toggle" id="warehouseTabsToggle" type="button" hidden
+          aria-expanded="false" aria-controls="warehouseTabsBox">倉庫タブ<span class="fin-n" id="warehouseTabsToggleCount"></span> <span id="warehouseTabsToggleArrow">▾</span></button>
         </div>
 
         <section class="finished" id="finishedBox" aria-label="終わった糸" hidden>
@@ -303,6 +311,13 @@
           <p class="day-count" id="finishedCount"></p>
           <div id="finishedList"></div>
           <div id="threadBox"></div>
+        </section>
+
+        <section class="warehouse-tabs" id="warehouseTabsBox" aria-label="倉庫タブ" hidden>
+          <h3 class="day-head">倉庫タブ</h3>
+          <p class="day-count" id="warehouseTabsCount"></p>
+          <div id="warehouseTabsList"></div>
+          <div id="warehouseTabBox"></div>
         </section>
 
         <div id="dayBox"></div>
@@ -3379,6 +3394,7 @@ function openArticle(id, backLabel, backTargetId, monthHint){
     document.getElementById('artBack').addEventListener('click', function(){
       hideArticle();
       if(backTargetId === 'finishedBox') setFinishedOpen(true);
+      if(backTargetId === 'warehouseTabsBox') setWarehouseTabsOpen(true);
       var sc1 = document.getElementById('libScroll');
       sc1.scrollTo({ top: document.getElementById(backTargetId || 'dayBox').offsetTop - 20, behavior:'smooth' });
     });
@@ -3507,6 +3523,104 @@ function openThread(id){
   sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
 }
 
+/* ---------- 倉庫タブ（2027-01-01 マクロスΔが最初） ----------
+   倉庫タブは自動では作らない。全子タブを写すと倉庫の中にもう一つ
+   しんぷんができるため、編集長が指示したものだけその都度作る。
+   棚の目録は軽い専用行「ガーデナー・倉庫タブ」だけを読む。
+   記事は articleMonth の月だけ読んで開く（月別読み込みを壊さない）。
+   作り方は archive_tools.py warehouse-tab YYYY-MM <tab-id>（手順書参照）。 */
+var WAREHOUSE_TABS = [];
+function fetchWarehouseTabs(){
+  return fetch(DB_URL + '?title=eq.' + encodeURIComponent('ガーデナー・倉庫タブ') +
+      '&select=content', {
+      headers: { 'apikey': DB_KEY, 'Authorization': 'Bearer ' + DB_KEY },
+      cache: 'no-store'
+    }).then(function(res){
+      if(!res.ok) throw new Error('warehouse tabs index GET ' + res.status);
+      return res.json();
+    }).then(function(rows){
+      var idx = rows && rows.length
+        ? (typeof rows[0].content === 'string' ? JSON.parse(rows[0].content) : rows[0].content)
+        : null;
+      WAREHOUSE_TABS = ((idx && idx.warehouseTabs) || []).filter(function(t){ return t && t.id; });
+      renderWarehouseTabs();
+      return WAREHOUSE_TABS;
+    });
+}
+var WAREHOUSE_TABS_OPEN = false;
+function setWarehouseTabsOpen(open, scroll){
+  WAREHOUSE_TABS_OPEN = !!open;
+  var box = document.getElementById('warehouseTabsBox');
+  var btn = document.getElementById('warehouseTabsToggle');
+  box.hidden = !WAREHOUSE_TABS_OPEN || !WAREHOUSE_TABS.length;
+  btn.setAttribute('aria-expanded', WAREHOUSE_TABS_OPEN ? 'true' : 'false');
+  document.getElementById('warehouseTabsToggleArrow').textContent =
+    WAREHOUSE_TABS_OPEN ? '▴' : '▾';
+  if(WAREHOUSE_TABS_OPEN && scroll){
+    var sc = document.getElementById('libScroll');
+    sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
+  }
+}
+function renderWarehouseTabs(){
+  var box = document.getElementById('warehouseTabsBox');
+  var btn = document.getElementById('warehouseTabsToggle');
+  if(!WAREHOUSE_TABS.length){ box.hidden = true; btn.hidden = true; return; }
+  btn.hidden = false;
+  document.getElementById('warehouseTabsToggleCount').textContent =
+    WAREHOUSE_TABS.length + 'つ';
+  setWarehouseTabsOpen(WAREHOUSE_TABS_OPEN);
+  document.getElementById('warehouseTabsCount').textContent =
+    '指示された子タブだけ、ここに置いてある。';
+  var html = '';
+  WAREHOUSE_TABS.forEach(function(tab){
+    html += '<button type="button" class="fin-row" data-wtab="' + esc(tab.id) + '">' +
+      '<span><span class="head-title">' + esc(tab.label || tab.id) + '</span></span>' +
+      '<span class="fin-meta">' + (tab.articles || []).length + '本</span>' +
+      '</button>';
+  });
+  var list = document.getElementById('warehouseTabsList');
+  list.innerHTML = html;
+  list.querySelectorAll('.fin-row').forEach(function(b){
+    b.addEventListener('click', function(){ openWarehouseTab(b.getAttribute('data-wtab')); });
+  });
+  /* タブが1つだけの間は、開いたらそのまま回が並ぶ */
+  if(WAREHOUSE_TABS.length === 1) openWarehouseTab(WAREHOUSE_TABS[0].id, true);
+}
+function openWarehouseTab(id, noScroll){
+  var tab = null;
+  WAREHOUSE_TABS.forEach(function(t){ if(t.id === id) tab = t; });
+  if(!tab) return;
+  setWarehouseTabsOpen(WAREHOUSE_TABS_OPEN);
+  var arts = (tab.articles || []).slice().sort(function(a, b){
+    return String(agoIso(a) || '') < String(agoIso(b) || '') ? -1 : 1;
+  });
+  var html = '<div class="wtab-detail"><h4 class="wtab-head">' +
+    esc(tab.label || tab.id) + '</h4>' +
+    '<p class="day-count">' + arts.length + '本（古い回から）</p>';
+  arts.forEach(function(e){
+    html += '<button type="button" class="head-row" data-warticle="' + esc(e.id) +
+      '" data-month="' + esc(e.articleMonth || '') + '">' +
+      (e.kick ? '<span class="kick">' + esc(e.kick) + '</span>' : '') +
+      '<span class="head-title">' + esc(e.title || e.id) + '</span>' +
+      (e.stand ? '<span class="head-stand">' + esc(e.stand) + '</span>' : '') +
+      '<span class="head-meta">' + esc(agoText(e)) + '</span>' +
+      '</button>';
+  });
+  html += '</div>';
+  var box = document.getElementById('warehouseTabBox');
+  box.innerHTML = html;
+  box.querySelectorAll('.head-row').forEach(function(b){
+    b.addEventListener('click', function(){
+      openArticle(b.getAttribute('data-warticle'), '← 倉庫タブへ', 'warehouseTabsBox',
+        b.getAttribute('data-month') || null);
+    });
+  });
+  if(!noScroll){
+    var sc = document.getElementById('libScroll');
+    sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
+  }
+}
+
 /* ---------- 全記事 ---------- */
 function renderAll(){
   /* 一覧は本誌の目録（札を含む）から出す。倉庫は開いた記事の月だけ読む */
@@ -3575,6 +3689,7 @@ function openLibrary(){
     var month = calYear + '-' + ('0' + calMonth).slice(-2);
     renderAll();
     fetchFinishedThreads().catch(function(){});
+    fetchWarehouseTabs().catch(function(){});
     return loadMonthView(month).then(function(){
       renderCalendar();
       var inMonth = EDITION_DATES.filter(function(d){ return d.slice(0,7) === month; });
@@ -3632,6 +3747,9 @@ document.addEventListener('keydown', function(e){
 });
 document.getElementById('finishedToggle').addEventListener('click', function(){
   setFinishedOpen(!FINISHED_OPEN, true);
+});
+document.getElementById('warehouseTabsToggle').addEventListener('click', function(){
+  setWarehouseTabsOpen(!WAREHOUSE_TABS_OPEN, true);
 });
 document.getElementById('calPrev').addEventListener('click', function(){ moveMonth(-1); });
 document.getElementById('calNext').addEventListener('click', function(){ moveMonth(1); });
@@ -3795,7 +3913,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0830';
+const BUILD = '2027-01-01-0910';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
