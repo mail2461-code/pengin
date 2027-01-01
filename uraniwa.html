@@ -174,6 +174,9 @@
   .warehouse-tabs .day-head{border-top:0;padding-top:0;margin-top:0}
   .wtab-detail{margin-top:18px}
   .wtab-detail .wtab-head{font-family:var(--serif);font-weight:800;font-size:21px;margin:0 0 4px}
+  .wtab-child{margin-left:18px;width:calc(100% - 18px)}
+  .wtab-back{color:var(--thread,#052962);font-weight:700;font-size:13.5px;
+    padding:6px 2px;cursor:pointer;text-align:left}
   .fin-row{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;
     padding:13px 2px;border-top:1px solid var(--line);cursor:pointer}
   .fin-row:hover .head-title{text-decoration:underline;text-underline-offset:4px}
@@ -3631,7 +3634,7 @@ function renderWarehouseTabs(){
   WAREHOUSE_TABS.forEach(function(tab){
     html += '<button type="button" class="fin-row" data-wtab="' + esc(tab.id) + '">' +
       '<span><span class="head-title">' + esc(tab.label || tab.id) + '</span></span>' +
-      '<span class="fin-meta">' + (tab.articles || []).length + '本</span>' +
+      '<span class="fin-meta">' + warehouseTabCount(tab) + '本</span>' +
       '</button>';
   });
   var list = document.getElementById('warehouseTabsList');
@@ -3640,19 +3643,21 @@ function renderWarehouseTabs(){
     b.addEventListener('click', function(){ openWarehouseTab(b.getAttribute('data-wtab')); });
   });
   /* タブが1つだけの間は、開いたらそのまま回が並ぶ */
-  if(WAREHOUSE_TABS.length === 1) openWarehouseTab(WAREHOUSE_TABS[0].id, true);
+  if(WAREHOUSE_TABS.length === 1 && !(WAREHOUSE_TABS[0].children || []).length)
+    openWarehouseTab(WAREHOUSE_TABS[0].id, true);
 }
-function openWarehouseTab(id, noScroll){
-  var tab = null;
-  WAREHOUSE_TABS.forEach(function(t){ if(t.id === id) tab = t; });
-  if(!tab) return;
-  setWarehouseTabsOpen(WAREHOUSE_TABS_OPEN);
-  var arts = (tab.articles || []).slice().sort(function(a, b){
-    return String(agoIso(a) || '') < String(agoIso(b) || '') ? -1 : 1;
-  });
-  var html = '<div class="wtab-detail"><h4 class="wtab-head">' +
-    esc(tab.label || tab.id) + '</h4>' +
-    '<p class="day-count">' + arts.length + '本（古い回から）</p>';
+function warehouseTabCount(tab){
+  var n = (tab.articles || []).length;
+  (tab.children || []).forEach(function(c){ n += (c.articles || []).length; });
+  return n;
+}
+function findWarehouseTab(id){
+  var found = null;
+  WAREHOUSE_TABS.forEach(function(t){ if(t.id === id) found = t; });
+  return found;
+}
+function warehouseArticleRows(arts){
+  var html = '';
   arts.forEach(function(e){
     html += '<button type="button" class="head-row" data-warticle="' + esc(e.id) +
       '" data-month="' + esc(e.articleMonth || '') + '">' +
@@ -3662,19 +3667,85 @@ function openWarehouseTab(id, noScroll){
       '<span class="head-meta">' + esc(agoText(e)) + '</span>' +
       '</button>';
   });
-  html += '</div>';
-  var box = document.getElementById('warehouseTabBox');
-  box.innerHTML = html;
+  return html;
+}
+function bindWarehouseArticles(box){
   box.querySelectorAll('.head-row').forEach(function(b){
     b.addEventListener('click', function(){
       openArticle(b.getAttribute('data-warticle'), '← 倉庫タブへ', 'warehouseTabsBox',
         b.getAttribute('data-month') || null);
     });
   });
+}
+function sortedWarehouseArticles(tab){
+  return (tab.articles || []).slice().sort(function(a, b){
+    return String(agoIso(a) || '') < String(agoIso(b) || '') ? -1 : 1;
+  });
+}
+function openWarehouseTab(id, noScroll){
+  var tab = findWarehouseTab(id);
+  if(!tab) return;
+  setWarehouseTabsOpen(WAREHOUSE_TABS_OPEN);
+  var box = document.getElementById('warehouseTabBox');
+  /* スポンサーのような大タブは、子タブ（みゅず・もるんもるん・テイル等）を並べる。
+     子タブを押すとその回が古い回から並ぶ（2027-01-02 編集長決定）。 */
+  if((tab.children || []).length){
+    var html = '<div class="wtab-detail"><h4 class="wtab-head">' +
+      esc(tab.label || tab.id) + '</h4>' +
+      '<p class="day-count">' + warehouseTabCount(tab) + '本</p>';
+    tab.children.forEach(function(child){
+      html += '<button type="button" class="fin-row wtab-child" data-wchild="' +
+        esc(child.id) + '">' +
+        '<span><span class="head-title">' + esc(child.label || child.id) + '</span></span>' +
+        '<span class="fin-meta">' + (child.articles || []).length + '本</span>' +
+        '</button>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+    box.querySelectorAll('[data-wchild]').forEach(function(b){
+      b.addEventListener('click', function(){
+        openWarehouseChild(id, b.getAttribute('data-wchild'));
+      });
+    });
+  } else {
+    var arts = sortedWarehouseArticles(tab);
+    var html2 = '<div class="wtab-detail"><h4 class="wtab-head">' +
+      esc(tab.label || tab.id) + '</h4>' +
+      '<p class="day-count">' + arts.length + '本（古い回から）</p>';
+    html2 += warehouseArticleRows(arts);
+    html2 += '</div>';
+    box.innerHTML = html2;
+    bindWarehouseArticles(box);
+  }
   if(!noScroll){
     var sc = document.getElementById('libScroll');
     sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
   }
+}
+function openWarehouseChild(parentId, childId){
+  var tab = findWarehouseTab(parentId);
+  if(!tab) return;
+  var child = null;
+  (tab.children || []).forEach(function(c){ if(c.id === childId) child = c; });
+  if(!child) return;
+  setWarehouseTabsOpen(WAREHOUSE_TABS_OPEN);
+  var arts = sortedWarehouseArticles(child);
+  var html = '<div class="wtab-detail">' +
+    '<button type="button" class="wtab-back" data-wback="' + esc(parentId) + '">' +
+    '← ' + esc(tab.label || tab.id) + 'へ</button>' +
+    '<h4 class="wtab-head">' + esc(child.label || child.id) + '</h4>' +
+    '<p class="day-count">' + arts.length + '本（古い回から）</p>';
+  html += warehouseArticleRows(arts);
+  html += '</div>';
+  var box = document.getElementById('warehouseTabBox');
+  box.innerHTML = html;
+  var back = box.querySelector('[data-wback]');
+  if(back) back.addEventListener('click', function(){
+    openWarehouseTab(back.getAttribute('data-wback'), true);
+  });
+  bindWarehouseArticles(box);
+  var sc = document.getElementById('libScroll');
+  sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
 }
 
 /* ---------- 全記事 ---------- */
@@ -3969,7 +4040,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-01-0932';
+const BUILD = '2027-01-02-0755';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
