@@ -432,6 +432,12 @@
   .sheet .body table.body-table th,.sheet .body table.body-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
   .sheet .body table.body-table th{background:#f4f1ea;font-weight:800;white-space:nowrap}
   .sheet .body table.body-table td:first-child{font-weight:700;white-space:nowrap}
+  .sheet .body .body-chart{margin:0 0 1.4em;font-family:var(--serif)}
+  .sheet .body .body-chart-title{font-weight:800;font-size:16px;margin:0 0 .6em}
+  .sheet .body .chart-row{display:grid;grid-template-columns:minmax(64px,auto) 1fr auto;gap:10px;align-items:center;margin:0 0 6px;font-size:14.5px}
+  .sheet .body .chart-bar{background:var(--navy);height:18px;min-width:2px}
+  .sheet .body .chart-val{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sheet .body .body-chart svg{width:100%;height:auto;display:block}
   .sheet .body p a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
   .sheet .body p.pdf-link a{display:inline-block;padding:.45em 1em;border:1.5px solid #8a76c9;border-radius:999px;color:#6b5c9e;text-decoration:none;font-family:var(--sans,sans-serif);font-size:15px;line-height:1.4}
   body.lang-en .sheet .body p{font-family:Georgia,"Shippori Mincho B1",serif;font-size:18px;line-height:1.75}
@@ -3378,8 +3384,64 @@ last = m.index + m[0].length;
 }
 if(last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
 }
+/* 本文の表・グラフの書き方（2027-01-02決定）
+   表: 1段落に改行で並べ、各行を「｜」で区切る。1行目が見出し行。
+       例) 置き場｜何が入るか\n本誌｜今月分
+   棒グラフ: 1行目「📊 題名」、続けて「ラベル｜数値」を改行で並べる。
+   折れ線:   1行目「📈 題名」、続けて「ラベル｜数値」を改行で並べる。 */
+function chartData(lines){
+  var m = lines[0] && lines[0].match(/^\s*(📊|📈)\s*(.*)$/);
+  if(!m || lines.length < 3) return null;
+  var rows = [];
+  for(var i=1;i<lines.length;i++){
+    var parts = lines[i].split('｜');
+    if(parts.length < 2) return null;
+    var v = parseFloat(String(parts[1]).replace(/[^0-9.\-]/g,''));
+    if(!isFinite(v)) return null;
+    rows.push({label:parts[0].trim(), value:v, text:parts.slice(1).join('｜').trim()});
+  }
+  return {kind:m[1], title:m[2].trim(), rows:rows};
+}
+function bodyChart(c){
+  var wrap = h('div','body-chart');
+  if(c.title) wrap.appendChild(h('div','body-chart-title',c.title));
+  var max = Math.max.apply(null, c.rows.map(function(r){return r.value;}).concat([0]));
+  var min = Math.min.apply(null, c.rows.map(function(r){return r.value;}).concat([0]));
+  if(c.kind === '📊'){
+    c.rows.forEach(function(r){
+      var row = h('div','chart-row');
+      row.appendChild(h('span',null,r.label));
+      var bar = h('div','chart-bar');
+      bar.style.width = (max > 0 ? Math.max(1, r.value/max*100) : 0) + '%';
+      row.appendChild(bar);
+      row.appendChild(h('span','chart-val',r.text));
+      wrap.appendChild(row);
+    });
+  } else {
+    var W=640,H=260,P=36;
+    var span = (max-min) || 1;
+    var pts = c.rows.map(function(r,i){
+      var x = P + (c.rows.length===1 ? (W-2*P)/2 : i*(W-2*P)/(c.rows.length-1));
+      var y = H-P - (r.value-min)/span*(H-2*P);
+      return [x,y];
+    });
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+c.title.replace(/"/g,'&quot;')+'">'
+      + '<line x1="'+P+'" y1="'+(H-P)+'" x2="'+(W-P)+'" y2="'+(H-P)+'" stroke="#999" stroke-width="1"/>'
+      + '<polyline fill="none" stroke="#052962" stroke-width="3" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';
+    c.rows.forEach(function(r,i){
+      svg += '<circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="5" fill="#c70000"/>'
+        + '<text x="'+pts[i][0].toFixed(1)+'" y="'+(pts[i][1]-12)+'" text-anchor="middle" font-size="15">'+r.text.replace(/</g,'&lt;')+'</text>'
+        + '<text x="'+pts[i][0].toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="14" fill="#555">'+r.label.replace(/</g,'&lt;')+'</text>';
+    });
+    svg += '</svg>';
+    var div = h('div'); div.innerHTML = svg; wrap.appendChild(div);
+  }
+  return wrap;
+}
 function bodyParagraph(p){
 var lines = String(p).split('\n').filter(function(x){ return x.trim(); });
+var chart = chartData(lines);
+if(chart) return bodyChart(chart);
 if(lines.length >= 2 && lines.every(function(x){ return x.split('｜').length >= 2; })){
   var wrap = h('div','body-table-wrap');
   var table = h('table','body-table');
@@ -4407,7 +4469,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2027-01-02-0946';
+const BUILD = '2027-01-02-0951';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
