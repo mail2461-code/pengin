@@ -239,6 +239,11 @@
   .art-stand{font-size:16.5px;line-height:1.9;color:#333;margin:0 0 18px}
   .art-img{display:block;max-width:100%;height:auto;margin:0 0 18px;border-radius:8px}
   .art-body p{font-family:var(--serif);font-size:16.5px;line-height:2;margin:0 0 1.1em}
+  .art-body .body-table-wrap{overflow-x:auto;margin:0 0 1.3em}
+  .art-body table.body-table{border-collapse:collapse;width:100%;font-family:var(--serif);font-size:15px;line-height:1.7}
+  .art-body table.body-table th,.art-body table.body-table td{border:1px solid #ddd;padding:8px 10px;text-align:left;vertical-align:top}
+  .art-body table.body-table th{background:#f4f1ea;font-weight:800;white-space:nowrap}
+  .art-body table.body-table td:first-child{font-weight:700;white-space:nowrap}
   .art-body a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;word-break:break-all}
   .art-src{font-size:13.5px;color:var(--grey);margin-top:22px}
   .art-src a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
@@ -3080,6 +3085,18 @@ function esc(s){
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+function bodyParaHtml(p){
+  var lines = String(p).split('\n').filter(function(x){ return x.trim(); });
+  if(lines.length >= 2 && lines.every(function(x){ return x.split('｜').length >= 2; })){
+    return '<div class="body-table-wrap"><table class="body-table">' + lines.map(function(line, ri){
+      var tag = ri === 0 ? 'th' : 'td';
+      return '<tr>' + line.split('｜').map(function(cell){
+        return '<' + tag + '>' + linkify(esc(cell.trim())) + '</' + tag + '>';
+      }).join('') + '</tr>';
+    }).join('') + '</table></div>';
+  }
+  return '<p>' + linkify(esc(p)).replace(/\n/g,'<br>') + '</p>';
+}
 function linkify(escaped){
   return escaped.replace(/(https?:\/\/[^\s<]+)/g,
     '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -3430,9 +3447,7 @@ function openArticle(id, backLabel, backTargetId, monthHint){
         '<p class="art-by">' + esc(a.by || agoText(a)) + '</p>' +
         (a.img ? '<img class="art-img" data-art-img="' + esc(a.img) + '" alt="' + esc(a.alt || '') + '">' : '') +
         (a.stand ? '<p class="art-stand">' + esc(a.stand) + '</p>' : '') +
-        '<div class="art-body">' + paras.map(function(p){
-          return '<p>' + linkify(esc(p)) + '</p>';
-        }).join('') + '</div>';
+        '<div class="art-body">' + paras.map(bodyParaHtml).join('') + '</div>';
       if(a.src && a.src.url){
         html += '<p class="art-src">出典: <a href="' + esc(a.src.url) +
           '" target="_blank" rel="noopener">' + esc(a.src.label || a.src.url) + '</a></p>';
@@ -3943,7 +3958,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-02-0933';
+const BUILD = '2027-01-02-0946';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{

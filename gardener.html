@@ -427,6 +427,11 @@
   .sheet img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:20px}
   .sheet img.contain{aspect-ratio:auto;max-height:70vh;object-fit:contain;background:#f4f1ea}
   .sheet .body p{font-family:var(--serif);font-size:17.5px;line-height:2.05;margin:0 0 1.2em}
+  .sheet .body .body-table-wrap{overflow-x:auto;margin:0 0 1.4em}
+  .sheet .body table.body-table{border-collapse:collapse;width:100%;font-family:var(--serif);font-size:15.5px;line-height:1.7}
+  .sheet .body table.body-table th,.sheet .body table.body-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  .sheet .body table.body-table th{background:#f4f1ea;font-weight:800;white-space:nowrap}
+  .sheet .body table.body-table td:first-child{font-weight:700;white-space:nowrap}
   .sheet .body p a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
   .sheet .body p.pdf-link a{display:inline-block;padding:.45em 1em;border:1.5px solid #8a76c9;border-radius:999px;color:#6b5c9e;text-decoration:none;font-family:var(--sans,sans-serif);font-size:15px;line-height:1.4}
   body.lang-en .sheet .body p{font-family:Georgia,"Shippori Mincho B1",serif;font-size:18px;line-height:1.75}
@@ -3374,6 +3379,22 @@ last = m.index + m[0].length;
 if(last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
 }
 function bodyParagraph(p){
+var lines = String(p).split('\n').filter(function(x){ return x.trim(); });
+if(lines.length >= 2 && lines.every(function(x){ return x.split('｜').length >= 2; })){
+  var wrap = h('div','body-table-wrap');
+  var table = h('table','body-table');
+  lines.forEach(function(line, ri){
+    var tr = h('tr');
+    line.split('｜').forEach(function(cell){
+      var td = h(ri === 0 ? 'th' : 'td');
+      appendLinkedText(td, cell.trim());
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  });
+  wrap.appendChild(table);
+  return wrap;
+}
 var el = h('p');
 String(p).split('\n').forEach(function(line, i){
 if(i) el.appendChild(h('br'));
@@ -4386,7 +4407,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2027-01-02-0933';
+const BUILD = '2027-01-02-0946';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
