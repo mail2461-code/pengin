@@ -250,6 +250,14 @@
   .art-body .chart-bar{background:var(--navy,#052962);height:18px;min-width:2px}
   .art-body .chart-val{font-variant-numeric:tabular-nums;white-space:nowrap}
   .art-body .body-chart svg{width:100%;height:auto;display:block}
+  .art-body h4.body-h{font-family:var(--serif);font-weight:800;font-size:20px;line-height:1.5;margin:1.3em 0 .6em}
+  .art-body h5.body-h{font-family:var(--serif);font-weight:800;font-size:17px;line-height:1.5;margin:1.2em 0 .5em}
+  .art-body blockquote.body-quote{margin:0 0 1.1em;padding:.1em 0 .1em 1em;border-left:3px solid #ddd;color:#444;font-family:var(--serif);font-size:16px;line-height:1.95}
+  .art-body ul.body-list{margin:0 0 1.1em;padding-left:1.3em;font-family:var(--serif);font-size:16.5px;line-height:2}
+  .art-body .body-imgs{display:grid;gap:12px;margin:0 0 1.3em}
+  .art-body .body-imgs figure{margin:0;min-width:0}
+  .art-body .body-imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:8px}
+  .art-body .body-imgs figcaption{font-size:13px;color:#666;text-align:center;margin-top:6px;line-height:1.6}
   .art-body a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;word-break:break-all}
   .art-src{font-size:13.5px;color:var(--grey);margin-top:22px}
   .art-src a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
@@ -3094,7 +3102,10 @@ function esc(s){
 /* 本文の表・グラフの書き方（2027-01-02決定）
    表: 1段落に改行で並べ、各行を「｜」で区切る。1行目が見出し行。
    棒グラフ: 1行目「📊 題名」、続けて「ラベル｜数値」。
-   折れ線:   1行目「📈 題名」、続けて「ラベル｜数値」。 */
+   折れ線:   1行目「📈 題名」、続けて「ラベル｜数値」。
+   見出し: 行頭「## 」(大)・「### 」(小)。引用: 行頭「> 」。
+   箇条書き: 行頭「・」か「- 」。太字: **太字**。
+   画像横並び: 「🖼 db:画像id｜説明」を改行で2行（説明省略可、1行なら1枚）。 */
 function chartHtml(lines){
   var m = lines[0] && lines[0].match(/^\s*(📊|📈)\s*(.*)$/);
   if(!m || lines.length < 3) return null;
@@ -3138,19 +3149,68 @@ function bodyParaHtml(p){
   var lines = String(p).split('\n').filter(function(x){ return x.trim(); });
   var chart = chartHtml(lines);
   if(chart) return chart;
+  var imgs = bodyImagesHtml(lines);
+  if(imgs) return imgs;
   if(lines.length >= 2 && lines.every(function(x){ return x.split('｜').length >= 2; })){
     return '<div class="body-table-wrap"><table class="body-table">' + lines.map(function(line, ri){
       var tag = ri === 0 ? 'th' : 'td';
       return '<tr>' + line.split('｜').map(function(cell){
-        return '<' + tag + '>' + linkify(esc(cell.trim())) + '</' + tag + '>';
+        return '<' + tag + '>' + richText(cell.trim()) + '</' + tag + '>';
       }).join('') + '</tr>';
     }).join('') + '</table></div>';
   }
-  return '<p>' + linkify(esc(p)).replace(/\n/g,'<br>') + '</p>';
+  if(lines.some(function(x){ return bodyLineKind(x) !== 'p'; })) return bodyRichHtml(lines);
+  return '<p>' + richText(p).replace(/\n/g,'<br>') + '</p>';
 }
 function linkify(escaped){
   return escaped.replace(/(https?:\/\/[^\s<]+)/g,
     '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+function richText(text){
+  return linkify(esc(text)).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+function bodyImagesHtml(lines){
+  var items = [];
+  for(var i=0;i<lines.length;i++){
+    var m = lines[i].match(/^\s*🖼\s*([^\s｜]+)\s*(?:｜(.*))?$/);
+    if(!m) return null;
+    items.push({src:m[1], cap:(m[2]||'').trim()});
+  }
+  if(!items.length) return null;
+  return '<div class="body-imgs" style="grid-template-columns:repeat(' + items.length + ',1fr)">'
+    + items.map(function(it){
+        return '<figure><img data-art-img="' + esc(it.src) + '" alt="' + esc(it.cap) + '">'
+          + (it.cap ? '<figcaption>' + richText(it.cap) + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div>';
+}
+function bodyLineKind(line){
+  if(/^\s*###\s+/.test(line)) return 'h5';
+  if(/^\s*##\s+/.test(line)) return 'h4';
+  if(/^\s*>\s?/.test(line)) return 'quote';
+  if(/^\s*(・|-\s)/.test(line)) return 'list';
+  return 'p';
+}
+function bodyRichHtml(lines){
+  var html = '', i = 0;
+  while(i < lines.length){
+    var kind = bodyLineKind(lines[i]);
+    if(kind === 'h4' || kind === 'h5'){
+      html += '<' + kind + ' class="body-h">' + richText(lines[i].replace(/^\s*#{2,3}\s+/, '')) + '</' + kind + '>'; i++;
+    } else if(kind === 'quote'){
+      var q = [];
+      while(i < lines.length && bodyLineKind(lines[i]) === 'quote'){ q.push(richText(lines[i].replace(/^\s*>\s?/, ''))); i++; }
+      html += '<blockquote class="body-quote">' + q.join('<br>') + '</blockquote>';
+    } else if(kind === 'list'){
+      var lis = '';
+      while(i < lines.length && bodyLineKind(lines[i]) === 'list'){ lis += '<li>' + richText(lines[i].replace(/^\s*(・|-\s)/, '')) + '</li>'; i++; }
+      html += '<ul class="body-list">' + lis + '</ul>';
+    } else {
+      var ps = [];
+      while(i < lines.length && bodyLineKind(lines[i]) === 'p'){ ps.push(richText(lines[i])); i++; }
+      html += '<p>' + ps.join('<br>') + '</p>';
+    }
+  }
+  return html;
 }
 function agoText(a){
   if(!a || !a.ago) return '';
@@ -3506,8 +3566,9 @@ function openArticle(id, backLabel, backTargetId, monthHint){
     }
     box.innerHTML = html;
     box.className = 'article on';
-    var artImg = box.querySelector('img[data-art-img]');
-    if(artImg) setArtImgSrc(artImg, artImg.getAttribute('data-art-img'));
+    box.querySelectorAll('img[data-art-img]').forEach(function(el){
+      setArtImgSrc(el, el.getAttribute('data-art-img'));
+    });
     document.getElementById('artBack').addEventListener('click', function(){
       hideArticle();
       /* 自動スクロールはしない（2027-01-02編集長「そこは人間がやった方が混乱しない」） */
@@ -4009,7 +4070,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-02-0951';
+const BUILD = '2027-01-02-0955';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{

@@ -438,6 +438,14 @@
   .sheet .body .chart-bar{background:var(--navy);height:18px;min-width:2px}
   .sheet .body .chart-val{font-variant-numeric:tabular-nums;white-space:nowrap}
   .sheet .body .body-chart svg{width:100%;height:auto;display:block}
+  .sheet .body h3.body-h{font-family:var(--serif);font-weight:800;font-size:21px;line-height:1.5;margin:1.3em 0 .6em}
+  .sheet .body h4.body-h{font-family:var(--serif);font-weight:800;font-size:18px;line-height:1.5;margin:1.2em 0 .5em}
+  .sheet .body blockquote.body-quote{margin:0 0 1.2em;padding:.1em 0 .1em 1em;border-left:3px solid var(--line);color:#444;font-family:var(--serif);font-size:17px;line-height:2}
+  .sheet .body ul.body-list{margin:0 0 1.2em;padding-left:1.3em;font-family:var(--serif);font-size:17.5px;line-height:2.05}
+  .sheet .body .body-imgs{display:grid;gap:12px;margin:0 0 1.4em}
+  .sheet .body .body-imgs figure{margin:0;min-width:0}
+  .sheet .body .body-imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;margin:0;display:block}
+  .sheet .body .body-imgs figcaption{font-size:13.5px;color:#666;text-align:center;margin-top:6px;line-height:1.6}
   .sheet .body p a{color:var(--navy);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
   .sheet .body p.pdf-link a{display:inline-block;padding:.45em 1em;border:1.5px solid #8a76c9;border-radius:999px;color:#6b5c9e;text-decoration:none;font-family:var(--sans,sans-serif);font-size:15px;line-height:1.4}
   body.lang-en .sheet .body p{font-family:Georgia,"Shippori Mincho B1",serif;font-size:18px;line-height:1.75}
@@ -3372,6 +3380,15 @@ try { return new URL(url).hostname.replace(/^www\./, ''); }
 catch(e){ return lang === 'en' ? 'Link' : 'リンク'; }
 }
 function appendLinkedText(el, text){
+var re = /\*\*([^*]+)\*\*/g, last = 0, m;
+while((m = re.exec(text))){
+if(m.index > last) appendLinkedPlain(el, text.slice(last, m.index));
+var strong = h('strong'); appendLinkedPlain(strong, m[1]); el.appendChild(strong);
+last = m.index + m[0].length;
+}
+if(last < text.length) appendLinkedPlain(el, text.slice(last));
+}
+function appendLinkedPlain(el, text){
 var re = /https?:\/\/[^\s<>"'）」』、。]+/g, last = 0, m;
 while((m = re.exec(text))){
 var url = m[0], trail = '';
@@ -3388,7 +3405,11 @@ if(last < text.length) el.appendChild(document.createTextNode(text.slice(last)))
    表: 1段落に改行で並べ、各行を「｜」で区切る。1行目が見出し行。
        例) 置き場｜何が入るか\n本誌｜今月分
    棒グラフ: 1行目「📊 題名」、続けて「ラベル｜数値」を改行で並べる。
-   折れ線:   1行目「📈 題名」、続けて「ラベル｜数値」を改行で並べる。 */
+   折れ線:   1行目「📈 題名」、続けて「ラベル｜数値」を改行で並べる。
+   見出し:   行頭「## 」(大)・「### 」(小)。引用: 行頭「> 」。
+   箇条書き: 行頭「・」か「- 」。太字: **太字**。
+   画像横並び: 「🖼 db:画像id｜説明」を改行で2行並べる（説明は省略可。
+     db: のほか assets/... や https://... も可。1行だけなら1枚表示）。 */
 function chartData(lines){
   var m = lines[0] && lines[0].match(/^\s*(📊|📈)\s*(.*)$/);
   if(!m || lines.length < 3) return null;
@@ -3438,10 +3459,81 @@ function bodyChart(c){
   }
   return wrap;
 }
+
+function bodyImages(lines){
+  var items = [];
+  for(var i=0;i<lines.length;i++){
+    var m = lines[i].match(/^\s*🖼\s*([^\s｜]+)\s*(?:｜(.*))?$/);
+    if(!m) return null;
+    items.push({src:m[1], cap:(m[2]||'').trim()});
+  }
+  if(!items.length) return null;
+  var wrap = h('div','body-imgs');
+  wrap.style.gridTemplateColumns = 'repeat(' + items.length + ',1fr)';
+  items.forEach(function(it){
+    var fig = h('figure');
+    var img = h('img'); img.alt = it.cap; setImgSrc(img, it.src);
+    fig.appendChild(img);
+    if(it.cap){ var cap = h('figcaption'); appendLinkedText(cap, it.cap); fig.appendChild(cap); }
+    wrap.appendChild(fig);
+  });
+  return wrap;
+}
+function bodyLineKind(line){
+  if(/^\s*###\s+/.test(line)) return 'h4';
+  if(/^\s*##\s+/.test(line)) return 'h3';
+  if(/^\s*>\s?/.test(line)) return 'quote';
+  if(/^\s*(・|-\s)/.test(line)) return 'list';
+  return 'p';
+}
+function bodyRich(lines){
+  var frag = document.createDocumentFragment();
+  var i = 0;
+  while(i < lines.length){
+    var kind = bodyLineKind(lines[i]);
+    if(kind === 'h3' || kind === 'h4'){
+      var hd = h(kind, 'body-h');
+      appendLinkedText(hd, lines[i].replace(/^\s*#{2,3}\s+/, ''));
+      frag.appendChild(hd); i++;
+    } else if(kind === 'quote'){
+      var bq = h('blockquote','body-quote'); var first = true;
+      while(i < lines.length && bodyLineKind(lines[i]) === 'quote'){
+        if(!first) bq.appendChild(h('br')); first = false;
+        appendLinkedText(bq, lines[i].replace(/^\s*>\s?/, '')); i++;
+      }
+      frag.appendChild(bq);
+    } else if(kind === 'list'){
+      var ul = h('ul','body-list');
+      while(i < lines.length && bodyLineKind(lines[i]) === 'list'){
+        var li = h('li');
+        appendLinkedText(li, lines[i].replace(/^\s*(・|-\s)/, ''));
+        ul.appendChild(li); i++;
+      }
+      frag.appendChild(ul);
+    } else {
+      var el = h('p'); var firstP = true;
+      while(i < lines.length && bodyLineKind(lines[i]) === 'p'){
+        if(!firstP) el.appendChild(h('br')); firstP = false;
+        var line = lines[i];
+        var m = line.match(/^\s*🔗\s*(.*?)\s*(https?:\/\/[^\s<>"'）」』、。]+)\s*$/);
+        if(m){ el.appendChild(document.createTextNode('🔗 ')); el.appendChild(bodyLink(m[2], m[1] || urlLabel(m[2]))); i++; continue; }
+        m = line.match(/^\s*(https?:\/\/[^\s<>"'）」』、。]+)\s*$/);
+        if(m){ el.appendChild(document.createTextNode('🔗 ')); el.appendChild(bodyLink(m[1], urlLabel(m[1]))); i++; continue; }
+        m = line.match(/^\s*([^。！？、,]{1,40}?)[：:]\s*(https?:\/\/[^\s<>"'）」』、。]+)\s*$/);
+        if(m){ el.appendChild(document.createTextNode(m[1] + '：')); el.appendChild(bodyLink(m[2], urlLabel(m[2]))); i++; continue; }
+        appendLinkedText(el, line); i++;
+      }
+      frag.appendChild(el);
+    }
+  }
+  return frag;
+}
 function bodyParagraph(p){
 var lines = String(p).split('\n').filter(function(x){ return x.trim(); });
 var chart = chartData(lines);
 if(chart) return bodyChart(chart);
+var imgs = bodyImages(lines);
+if(imgs) return imgs;
 if(lines.length >= 2 && lines.every(function(x){ return x.split('｜').length >= 2; })){
   var wrap = h('div','body-table-wrap');
   var table = h('table','body-table');
@@ -3457,6 +3549,7 @@ if(lines.length >= 2 && lines.every(function(x){ return x.split('｜').length >=
   wrap.appendChild(table);
   return wrap;
 }
+if(lines.some(function(x){ return bodyLineKind(x) !== 'p'; })) return bodyRich(lines);
 var el = h('p');
 String(p).split('\n').forEach(function(line, i){
 if(i) el.appendChild(h('br'));
@@ -4469,7 +4562,7 @@ $('#pekisapoClose').addEventListener('click', ahHide);
 })();
 </script>
 <script>
-const BUILD = '2027-01-02-0951';
+const BUILD = '2027-01-02-0955';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
