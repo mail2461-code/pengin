@@ -3308,16 +3308,12 @@ function moveMonth(delta){
     monthLoading = false;
     calYear = y; calMonth = m;
     renderCalendar();
-    var inMonth = EDITION_DATES.filter(function(d){ return d.slice(0,7) === month; });
-    if(inMonth.length) selectDate(inMonth[inMonth.length - 1]);
-    else {
-      selectedDate = null;
-      document.getElementById('dayBox').innerHTML =
-        '<p class="day-count">この月の新着はまだ無い。</p>';
-      document.getElementById('issueNo').innerHTML = '';
-      hideArticle();
-      renderCalendar();
-    }
+    /* 日付は自動で選ばない（オール手動） */
+    selectedDate = null;
+    document.getElementById('dayBox').innerHTML =
+      '<p class="day-count">カレンダーの日付か、フィルターの棚を選んでね。</p>';
+    document.getElementById('issueNo').innerHTML = '';
+    renderCalendar();
   }).catch(function(){
     monthLoading = false;
     renderCalendar();
@@ -3383,7 +3379,6 @@ function selectDate(iso){
   document.getElementById('issueNo').innerHTML =
     '<div class="no-label">No.</div><div class="no-num">' + issueNo + '</div>' +
     '<div class="no-date">' + esc(fmtDate(iso)) + '</div>';
-  hideArticle();
   var edition = STATE.editions[iso] || {};
   var heads = edition.heads || {};
   var labels = tabLabels(edition);
@@ -3449,12 +3444,9 @@ function openArticle(id, backLabel, backTargetId, monthHint){
     if(artImg) setArtImgSrc(artImg, artImg.getAttribute('data-art-img'));
     document.getElementById('artBack').addEventListener('click', function(){
       hideArticle();
-      if(backTargetId === 'finishedBox') setFinishedOpen(true);
-      var sc1 = document.getElementById('libScroll');
-      sc1.scrollTo({ top: document.getElementById(backTargetId || 'dayBox').offsetTop - 20, behavior:'smooth' });
+      /* 自動スクロールはしない（2027-01-02編集長「そこは人間がやった方が混乱しない」） */
     });
-    var sc2 = document.getElementById('libScroll');
-    sc2.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
+    /* 倉庫はオール手動（2027-01-02編集長）。開いてもスクロールしない */
   });
 }
 
@@ -3491,7 +3483,7 @@ function fetchFinishedThreads(){
     });
 }
 var FINISHED_OPEN = false;
-function setFinishedOpen(open, scroll){
+function setFinishedOpen(open){
   FINISHED_OPEN = !!open;
   var box = document.getElementById('finishedBox');
   var btn = document.getElementById('finishedToggle');
@@ -3499,10 +3491,6 @@ function setFinishedOpen(open, scroll){
   btn.setAttribute('aria-expanded', FINISHED_OPEN ? 'true' : 'false');
   document.getElementById('finishedToggleArrow').textContent =
     FINISHED_OPEN ? '▴' : '▾';
-  if(FINISHED_OPEN && scroll){
-    var sc = document.getElementById('libScroll');
-    sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
-  }
 }
 function renderFinished(){
   var box = document.getElementById('finishedBox');
@@ -3534,8 +3522,6 @@ function openThread(id){
   var th = null;
   FINISHED_THREADS.forEach(function(t){ if(t.id === id) th = t; });
   if(!th) return;
-  setFinishedOpen(true);
-  hideArticle();
   var html = '<article class="th-detail" style="--thread:' + esc(th.color || '#052962') + '">' +
     '<span class="th-kick">' + esc(jaText(th.kick)) + '</span>' +
     '<h4 class="th-title">' + esc(jaText(th.title)) + '</h4>' +
@@ -3574,8 +3560,6 @@ function openThread(id){
         btn.getAttribute('data-month') || null);
     });
   });
-  var sc = document.getElementById('libScroll');
-  sc.scrollTo({ top: box.offsetTop - 20, behavior:'smooth' });
 }
 
 /* ---------- フィルター（2027-01-02 編集長決定） ----------
@@ -3658,10 +3642,13 @@ function selectFilter(parentId, childId){
   FILTER_PARENT = parentId;
   FILTER_CHILD = childId;
   renderFilter();
-  hideArticle();
   if(!FILTER_PARENT){
-    /* 全部に戻したら、選択中の日の新着へ */
-    if(selectedDate) selectDate(selectedDate);
+    /* 全部に戻したら日付は自動で選ばない（オール手動）。人間がカレンダーを押す */
+    selectedDate = null;
+    renderCalendar();
+    document.getElementById('issueNo').innerHTML = '';
+    document.getElementById('dayBox').innerHTML =
+      '<p class="day-count">カレンダーの日付か、フィルターの棚を選んでね。</p>';
     return;
   }
   var parent = null;
@@ -3692,8 +3679,7 @@ function selectFilter(parentId, childId){
       openArticle(btn.getAttribute('data-id'), '← 一覧へ', 'filterBox');
     });
   });
-  var sc = document.getElementById('libScroll');
-  sc.scrollTo({ top: document.getElementById('filterBox').offsetTop - 20, behavior:'smooth' });
+  /* 自動スクロールはしない（2027-01-02編集長） */
 }
 
 /* ---------- 書庫ポップアップ ---------- */
@@ -3741,15 +3727,12 @@ function openLibrary(){
     renderFilter();
     fetchFinishedThreads().catch(function(){});
     return loadMonthView(month).then(function(){
+      /* 日付は自動で選ばない（オール手動） */
+      selectedDate = null;
+      document.getElementById('dayBox').innerHTML =
+        '<p class="day-count">カレンダーの日付か、フィルターの棚を選んでね。</p>';
+      document.getElementById('issueNo').innerHTML = '';
       renderCalendar();
-      var inMonth = EDITION_DATES.filter(function(d){ return d.slice(0,7) === month; });
-      if(inMonth.length) selectDate(inMonth[inMonth.length - 1]);
-      else {
-        selectedDate = null;
-        document.getElementById('dayBox').innerHTML =
-          '<p class="day-count">この月の新着はまだ無い。</p>';
-        document.getElementById('issueNo').innerHTML = '';
-      }
     });
   }).catch(function(){
     libLoading = false;
@@ -3796,7 +3779,7 @@ document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){ closeLibrary(); closeGarden(); closeShop(); }
 });
 document.getElementById('finishedToggle').addEventListener('click', function(){
-  setFinishedOpen(!FINISHED_OPEN, true);
+  setFinishedOpen(!FINISHED_OPEN);
 });
 document.getElementById('calPrev').addEventListener('click', function(){ moveMonth(-1); });
 document.getElementById('calNext').addEventListener('click', function(){ moveMonth(1); });
@@ -3960,7 +3943,7 @@ lightBtn.addEventListener('click', function () {
 });
 </script>
 <script>
-const BUILD = '2027-01-02-0918';
+const BUILD = '2027-01-02-0929';
 (function(){var e=document.getElementById('buildVer'); if(e) e.textContent='ver. '+BUILD;})();
 (async () => {
   try{
